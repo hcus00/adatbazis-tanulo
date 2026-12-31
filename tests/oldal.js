@@ -10,6 +10,18 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   let at = ""; p.on("pageerror", (e) => fail(at + ": " + e.message + " " + (e.stack || "").split("\n")[1])); p.on("console", (m) => { if (m.type() === "error") fail(at + ": konzol: " + m.text()); });
   await p.goto(U); await p.waitForTimeout(300);
   const N = await p.evaluate(() => [1, 2].map((y) => topics(y).length));
+  /* egy feladat megoldása a felületen, a mintamegoldással */
+  const SOLVE = `window.SOLVE = (q, P, j, box) => {
+          if (q.k === "racs" || q.k === "sql") { const r = box.querySelector(".rn"), E = editors[r.id]; if (q.k === "racs") { E.g = QBE.parse(q.m, E.D); qbDraw(r.id); qbView(r.id, "ds"); qbView(r.id, "sql"); qbView(r.id, "d"); qbCheck(r.id); } else { r.querySelector("textarea").value = q.m; sqRun(r.id); sqCheck(r.id); } }
+          else if (q.k === "kapcsolat") { const r = box.querySelector(".rn"), E = editors[r.id]; E.fk.forEach((f) => { qbLink(r.id, f.b, f.bf, f.a, f.af); document.querySelector("#qbm .btn").click(); }); qbCheck(r.id); }
+          else if (q.k === "tabla") { const r = box.querySelector(".rn"); q.sol.forEach((s, i) => { const x = r.querySelectorAll("select")[i]; x.value = s[1][0]; x.onchange(); if (s[2]) r.querySelectorAll("input")[i].click(); }); tdCheck(r.id); }
+          else if (q.k === "import") { const r = box.querySelector(".rn"), I = q.imp, set = (n, v) => r.querySelector('input[name="' + r.id + n + '"][value="' + v + '"]').click(); set("sep", I.sep); set("enc", I.enc); const h = () => r.querySelector("[role=switch]"); if (h().checked !== I.hdr) h().click(); I.types.forEach((t, i) => { const x = r.querySelectorAll("thead select")[i]; x.value = t; x.onchange(); }); const k = [...r.querySelectorAll("select")].pop(); k.value = String(I.key); k.onchange(); imCheck(r.id); }
+          else if (q.pz) { const o = $("pz_" + elemId(P, j)), L = [...o.children]; q.pz.forEach((s) => { const k = L.findIndex((x) => x && x.querySelector(".pl").textContent === s); o.append(L[k]); L[k] = null; }); box.querySelector(".chk").click(); }
+          else if (q.tr) { box.querySelectorAll("input.tc").forEach((x) => { const v = q.tr.rows[+x.dataset.r][+x.dataset.c]; x.value = v === "NULL" || v === "" ? "-" : v; }); box.querySelector(".chk").click(); }
+          else if (q.o) box.querySelector('.o[data-i="' + q.a + '"]').click();
+          else { $("in_" + elemId(P, j)).value = q.i[0]; box.querySelector(".chk").click(); }
+  };`;
+  await p.evaluate(SOLVE);
   let n = 0;
   for (const y of [1, 2].filter((y) => on(["access", "sql"][y - 1]))) for (let i = 0; i < N[y - 1]; i++) {
     at = (y === 1 ? "access " : "sql ") + (i + 1);
@@ -20,14 +32,7 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
         const f = $("f_" + elemId(P, j)); if (!f) { out.push("nincs a lapon: " + q.q); return; }
         const box = f.parentNode;
         try {
-          if (q.k === "racs" || q.k === "sql") { const r = box.querySelector(".rn"), E = editors[r.id]; if (q.k === "racs") { E.g = QBE.parse(q.m, E.D); qbDraw(r.id); qbView(r.id, "ds"); qbView(r.id, "sql"); qbView(r.id, "d"); qbCheck(r.id); } else { r.querySelector("textarea").value = q.m; sqRun(r.id); sqCheck(r.id); } }
-          else if (q.k === "kapcsolat") { const r = box.querySelector(".rn"), E = editors[r.id]; E.fk.forEach((f) => { qbLink(r.id, f.b, f.bf, f.a, f.af); document.querySelector("#qbm .btn").click(); }); qbCheck(r.id); }
-          else if (q.k === "tabla") { const r = box.querySelector(".rn"); q.sol.forEach((s, i) => { const x = r.querySelectorAll("select")[i]; x.value = s[1][0]; x.onchange(); if (s[2]) r.querySelectorAll("input")[i].click(); }); tdCheck(r.id); }
-          else if (q.k === "import") { const r = box.querySelector(".rn"), I = q.imp, set = (n, v) => r.querySelector('input[name="' + r.id + n + '"][value="' + v + '"]').click(); set("sep", I.sep); set("enc", I.enc); const h = () => r.querySelector("[role=switch]"); if (h().checked !== I.hdr) h().click(); I.types.forEach((t, i) => { const x = r.querySelectorAll("thead select")[i]; x.value = t; x.onchange(); }); const k = [...r.querySelectorAll("select")].pop(); k.value = String(I.key); k.onchange(); imCheck(r.id); }
-          else if (q.pz) { const o = $("pz_" + elemId(P, j)), L = [...o.children]; q.pz.forEach((s) => { const k = L.findIndex((x) => x && x.querySelector(".pl").textContent === s); o.append(L[k]); L[k] = null; }); box.querySelector(".chk").click(); }
-          else if (q.tr) { box.querySelectorAll("input.tc").forEach((x) => { const v = q.tr.rows[+x.dataset.r][+x.dataset.c]; x.value = v === "NULL" || v === "" ? "-" : v; }); box.querySelector(".chk").click(); }
-          else if (q.o) box.querySelector('.o[data-i="' + q.a + '"]').click();
-          else { $("in_" + elemId(P, j)).value = q.i[0]; box.querySelector(".chk").click(); }
+          SOLVE(q, P, j, box);
         } catch (e) { out.push(e.message + " @ " + q.q); }
         if (!solved(P, j)) out.push("nem fogadta el: " + q.q + " → " + box.innerText.slice(-200));
       });
@@ -40,7 +45,7 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   }
   if (on("resz")) {
   /* a rács igazi egérrel: tábla hozzáadása, mező húzása a rácsba, feltétel beírása, futtatás */
-  at = "rács egérrel"; await p.evaluate(() => { localStorage.clear(); }); await p.goto(U); await p.waitForTimeout(300); await p.evaluate(() => ws("konyvtar"));
+  at = "rács egérrel"; await p.evaluate(() => { localStorage.clear(); }); await p.goto(U); await p.waitForTimeout(300); await p.evaluate(SOLVE); await p.evaluate(() => ws("konyvtar"));
   const B = (t) => p.locator(".qb button", { hasText: t }).first();
   await B("Tábla").click(); for (const t of ["diak", "kolcsonzes"]) await p.locator("#qbm button", { hasText: new RegExp("^" + t + "$") }).click(); await p.locator("#qbm button", { hasText: "Kész" }).click();
   if (await p.locator(".qbl path").count() < 1) fail("nem lett automatikus illesztés");
@@ -59,6 +64,27 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   /* Adatnyomozó mindkét módon */
   for (const my of [false, true]) { at = "nyomozó " + my; const r = await p.evaluate((my) => { State.cs = {}; CS.my = my; const o = []; CASES.forEach((l, i) => { caseLevel(i); const r = document.querySelector("#v .rn") || document.querySelector(".rn"); if (my) { r.querySelector("textarea").value = l.m; sqCheck(r.id); } else { editors[r.id].g = QBE.parse(l.g, editors[r.id].D); qbDraw(r.id); qbCheck(r.id); } if (csStars(l.id) !== 3) o.push(l.t + ": " + csStars(l.id)); }); return o; }, my); r.forEach((x) => fail(at + " " + x)); }
 
+  /* digitális feladatlap: véletlen összeállítások, azonnali és beadás utáni értékeléssel */
+  at = "digitális lap";
+  for (let k = 0; k < 6; k++) { const r = await p.evaluate(async (k) => {
+      const c = shDefault(); c.g = Object.keys(TOPICS).filter((x) => x[0] === String(k % 2 + 1)); SHEET_TYPES.forEach((t) => { c.n[t.k] = 4; });
+      const o = { t: "Próba", g: c.g, n: c.n, p: c.p, seed: "ABC" + k, nf: k > 3 ? 1 : 0, b: c.band };
+      history.replaceState(null, "", "#lap=" + b64e(JSON.stringify(o))); if (!route()) return "nem nyílt meg";
+      LAP.L.forEach((x, j) => { const f = $("f_" + elemId("0-0", j)), q = x.it.q; if (LAP.nf && q.o) lapSel(j, q.a, f.parentNode.querySelector('.o[data-i="' + q.a + '"]')); else SOLVE(q, "0-0", j, f.parentNode); });
+      if (LAP.nf) { lapFinish(); await new Promise((z) => setTimeout(z, 1500)); }
+      return LAP.L.length > 10 && lapDone() === LAP.L.length ? "" : lapDone() + "/" + LAP.L.length + " " + LAP.L.filter((_, j) => !LAP.ok[j]).map((x) => x.it.kind + ":" + x.it.q.q).join(" | ");
+    }, k); if (r) fail(at + " " + k + ": " + r); }
+
+  /* a hibás megoldást nem szabad elfogadni: a WHERE, HAVING, illetve LIMIT elhagyása */
+  at = "hibás megoldás"; const w = await p.evaluate(() => { const o = []; let n = 0; Object.keys(TOPICS).filter((k) => k !== "0-0").forEach((P) => TOPICS[P].t.forEach((q) => {
+      if (q.k === "racs") { const g = QBE.parse(q.m, SQL.make(DBS[q.db])); if (!g.cols.some((c) => (c.crit || []).some(Boolean))) return; g.cols.forEach((c) => { c.crit = []; }); n++; let r; try { r = CHK.task(q, g); } catch (e) { return; } if (r.ok) o.push(P + " " + q.q); }
+      if (q.k === "sql" && /^\s*SELECT/i.test(q.m)) { const m = q.m.replace(/\n(WHERE|HAVING|LIMIT)[^\n]*(?=\n|$)/, ""); if (m === q.m || (m.match(/\(/g) || []).length !== (m.match(/\)/g) || []).length) return; n++; if (CHK.task(q, m).ok) o.push(P + " " + q.q); } })); return [n, o]; });
+  /* itt a feltétel csak a szándékot mutatja, az AVG magától is kihagyja a hiányzó értéket */
+  w[1].filter((x) => !/kiszállításra/.test(x)).forEach((x) => fail("elfogadta a hiányos megoldást: " + x)); console.log(w[0] + " hiányos megoldás kipróbálva");
+
+  /* kvíz végig, projektek megnyitása */
+  at = "kvíz"; await p.evaluate(() => { quiz(); qzStart(); for (let i = 0; i < 200 && document.querySelector("#qzgo"); i++) qzNext(); if (!document.querySelector(".qzend")) throw new Error("nem ért véget"); });
+  at = "projektek"; await p.evaluate(() => { projects(); PROJECTS.forEach((x) => { project(x.id); if (!document.querySelector("#v").innerText.includes(x.t)) throw new Error(x.id); }); });
   }
   if (on("mobil")) {
   /* aloldalak három szélességben, világos és sötét módban */

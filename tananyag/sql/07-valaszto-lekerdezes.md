@@ -97,13 +97,13 @@ ORDER BY alapitva;
 nevek: Csapat, Alapítva
 ~ Új oszlopnév: `mező AS név`.
 %% sql webshop
-Mely városokból vannak **ismert e-mail-című** vevőink? Minden város egyszer szerepeljen!
+Mely városokban laknak azok a vevőink, akiknek **nem ismerjük az e-mail-címét**? Minden város egyszer szerepeljen!
 ```sql
 SELECT DISTINCT varos
 FROM vevo
-WHERE email IS NOT NULL;
+WHERE email IS NULL;
 ```
-~ Kitöltött mező: `IS NOT NULL`.
+~ Üres mező: `IS NULL`.
 %% sql konyvtar fo
 Készíts listát a könyvtár **1900 után megjelent regényeinek szerzőiről**! Az oszlop neve `Szerző` legyen, minden szerző egyszer szerepeljen, ábécérendben!
 ```sql

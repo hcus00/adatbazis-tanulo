@@ -105,17 +105,17 @@ LIMIT 1, 1;
 ```
 ~ Hagyd ki az elsőt.
 %% sql webshop hiba
-A cél: a **3 legolcsóbb, raktáron lévő** termék neve és ára. Javítsd ki!
+A cél: a **3 legolcsóbb** olyan termék neve és ára, amelyből **legalább 100 darab** van raktáron. Javítsd ki!
 ```start
 SELECT TOP 3 nev, ar
 FROM termek
-WHERE keszlet > 0
+WHERE keszlet >= 100
 ORDER BY ar;
 ```
 ```sql
 SELECT nev, ar
 FROM termek
-WHERE keszlet > 0
+WHERE keszlet >= 100
 ORDER BY ar
 LIMIT 3;
 ```

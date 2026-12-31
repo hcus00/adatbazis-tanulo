@@ -132,13 +132,13 @@ oltott @hid | Igaz
 nevek: Felirat
 ~ Az összefűzés jele az `&`, a zárójel és a szóköz idézőjelek közé kerül.
 %% racs mozi fo
-Melyik **három vetítés** hozta a legtöbb bevételt? A **film címe**, a **dátum** és a `Bevétel` oszlop jelenjen meg! Csak azokat a vetítéseket vedd figyelembe, amelyeken a terem **legalább fele** megtelt.
+Melyik **három vetítés** hozta a legtöbb bevételt? A **film címe**, a **dátum** és a `Bevétel` oszlop jelenjen meg! Csak azokat a vetítéseket vedd figyelembe, amelyeken a terem **legfeljebb 90 százalékig** telt meg.
 ```racs
 T film, vetites, terem
 cim
 datum
 Bevétel: [jegyar]*[nezo] @desc
-Arány: [nezo]/[ferohely] @hid | >=0,5
+Arány: [nezo]/[ferohely] @hid | <=0,9
 TOP 3
 ```
 nevek: Bevétel

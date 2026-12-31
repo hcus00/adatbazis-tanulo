@@ -1019,3 +1019,4 @@ pre.qsq{margin:6px 0;white-space:pre-wrap}
 .rtw table.exp{margin:0;font-size:15px}
 .rtw table.exp td,.rtw table.exp th{width:auto;white-space:normal}
 .csst{border-left:4px solid var(--ac);padding:4px 14px;margin:12px 0}
+@media print{#ach,#toast{display:none!important}}
