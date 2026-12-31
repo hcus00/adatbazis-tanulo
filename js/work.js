@@ -143,7 +143,7 @@ function imCheck(id) {
   if (R.enc !== q.enc) m.push("A <b>kódolás</b> nem jó: az előnézetben hibásan jelennek meg az ékezetes betűk.");
   if (R.hdr !== q.hdr) m.push(q.hdr ? "Az első sor a <b>mezőneveket</b> tartalmazza, ezt jelezni kell, különben rekordként kerül a táblába." : "Az első sorban már adat van, nem mezőnév, így elveszne egy rekord.");
   if (R.sep === q.sep) {
-    q.types.forEach(function (t, i) { if (t.split("/").indexOf(R.t[i]) < 0) m.push("A(z) " + (i + 1) + ". mező típusa nem „" + R.t[i] + "”: nézd meg az értékeit!"); });
+    q.types.forEach(function (t, i) { if (R.t[i] !== t) m.push("A(z) " + (i + 1) + ". mező típusa nem „" + R.t[i] + "”: nézd meg az értékeit!"); });
     if (R.key !== String(q.key)) m.push(q.key === "auto" ? "Egyik mező sem egyedi, ezért az Accessre kell bízni a kulcsot." : "Az <b>elsődleges kulcs</b> az a mező legyen, amely minden rekordban más.");
   }
   wgOut(id, m);

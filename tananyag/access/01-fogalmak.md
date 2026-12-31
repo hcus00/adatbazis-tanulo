@@ -14,7 +14,7 @@ Az **adatbázis** ezért több, egymással összekapcsolt táblában tárolja az
 | **mező** (oszlop) | egyféle tulajdonság | `nev`, `osztaly`
 | **mezőérték** | egy cella tartalma | `10.A`
 Itt a `diak` tábla. Kattints egy mezőnévre a rendezéshez, vagy keress benne!
-adatlap: konyvtar.diak
+abra: adatlap:konyvtar.diak
 ## Adattípusok
 Minden mezőnek van típusa: ez dönti el, mit lehet beleírni, és mit lehet vele kezdeni.
 | Access-típus | Mire való? | Példa

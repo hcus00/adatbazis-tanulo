@@ -367,7 +367,7 @@ function trCheck(p, j) {
   if (locked(p, j)) return;
   var q = TOPICS[p].t[j], T = q.tr, tb = $("f_" + elemId(p, j)).parentNode, wrong = 0, empty = 0;
   tb.querySelectorAll("input.tc").forEach(function (inp) {
-    var ok = trNz(inp.value) === trNz(T.rows[+inp.dataset.r][+inp.dataset.c]);
+    var ok = inp.value.trim() !== "" && trNz(inp.value) === trNz(T.rows[+inp.dataset.r][+inp.dataset.c]);
     if (inp.value.trim() === "") empty++;
     inp.classList.toggle("ok", ok); inp.classList.toggle("no", !ok);
     if (!ok) wrong++;
@@ -376,8 +376,8 @@ function trCheck(p, j) {
   bad(p, j);
   $("f_" + elemId(p, j)).innerHTML = wrong + " cella nem jó" + (empty ? " (ebből " + empty + " üres)" : "") + ". " + (q.h || "Menj végig a tábla sorain egyenként: melyik felel meg a feltételnek?");
 }
-/* a szóközök, a kis- és nagybetű, a tizedesvessző/pont nem számít */
-function trNz(x) { return String(x).replace(/\s+/g, "").toLowerCase().replace(/,(?=\d)/g, ".").replace(/^['"]|['"]$/g, ""); }
+/* a szóközök, a kis- és nagybetű, a tizedesvessző/pont nem számít; a hiányzó adat jele: - vagy NULL */
+function trNz(x) { return String(x).replace(/\s+/g, "").toLowerCase().replace(/,(?=\d)/g, ".").replace(/^['"]|['"]$/g, "").replace(/^([-–]|null|üres)$/, ""); }
 
 /* Válaszlehetőség szövege: ha a szerző HTML-t írt bele (<code>, &lt; ...), azt megjelenítjük, különben szövegként kezeljük. */
 function optHtml(o) {

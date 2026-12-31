@@ -64,11 +64,11 @@ function glFilter() {
   var ok = function (txt, k) { return (!y || k.split("-")[0] === y) && T.every(function (t) { return fold(txt).indexOf(t) >= 0; }); };
   var h, n;
   if (tab === "sz") {
-    var L = (window.GLOS || []).filter(function (g) { return ok(g[0] + " " + g[1], g[2]); });
+    var L = (window.GLOS || []).filter(function (g) { return ok(g[0] + " " + g[1].replace(/<[^>]*>/g, ""), g[2]); });
     L.sort(function (a, b) { return a[0].localeCompare(b[0], "hu"); });
     n = L.length;
     h = L.map(function (g) {
-      return '<div class="gli"><b>' + esc(g[0]) + "</b><p>" + esc((g[1])) + "</p>" + refLink(g[2]) + "</div>";
+      return '<div class="gli"><b>' + esc(g[0]) + "</b><p>" + g[1] + "</p>" + refLink(g[2]) + "</div>";
     }).join("");
     $("glc").textContent = n + " szó" + (T.length || y ? " a szűrésnek megfelelően" : "");
   } else {

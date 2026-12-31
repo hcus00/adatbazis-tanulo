@@ -2,7 +2,7 @@
 ## Gyors válasz lekérdezés nélkül
 Egy egyszerű kérdéshez nem mindig kell lekérdezés. Az Adatlap nézetben a mezőnév melletti nyíllal **rendezhetsz** és **szűrhetsz**, a <kbd>Ctrl</kbd>+<kbd>F</kbd> pedig **keres**.
 Próbáld ki itt is: kattints a mezőnevekre, és írj a keresőbe!
-adatlap: mozi.film
+abra: adatlap:mozi.film
 ## Rendezés
 | Típus | Növekvő sorrend
 | szám | kicsitől a nagyig: 79, 84, 92…

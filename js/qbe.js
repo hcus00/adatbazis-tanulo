@@ -9,6 +9,12 @@ function qbHtml(g, opt) {
   function relAll() { var x = QBE.empty(); D.tables.forEach(function (t) { x.tables.push({ name: t.name, alias: t.name }); }); return x; }
   if (q.vw) CHK.addViews(D, q);
   E.g0 = opt.rel ? relAll() : typeof g === "string" ? QBE.parse(g, D) : g || QBE.empty();
+  if (opt.rel) {   /* a táblák láncban egymás mellett, hogy a kapcsolat vonala ne fusson át egy harmadik kártya mögött */
+    var nb = function (n) { return E.fk.filter(function (f) { return f.a === n || f.b === n; }).map(function (f) { return f.a === n ? f.b : f.a; }); }, all = E.g0.tables, seen = [];
+    var walk = function (n) { if (seen.indexOf(n) >= 0) return; seen.push(n); nb(n).forEach(walk); };
+    all.slice().sort(function (x, y) { return nb(x.alias).length - nb(y.alias).length; }).forEach(function (t) { walk(t.alias); });
+    all.sort(function (x, y) { return seen.indexOf(x.alias) - seen.indexOf(y.alias); });
+  }
   E.g = dk && DRAFT[dk] ? DRAFT[dk] : QBE.clone(E.g0);
   if (E.g.vw) CHK.addViews(D, E.g);
   var b = function (act, txt, ttl, cls) { return '<button type="button" class="qbt ' + (cls || "") + '" onclick="' + act + "('" + id + '\')"' + (ttl ? ' title="' + ttl + '"' : "") + ">" + txt + "</button>"; };
@@ -229,7 +235,7 @@ function qbGrid(id) {
   var sel = function (k, p, lab, L, cur) { return "<select" + at(k, p, null, lab) + ">" + L.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join("") + "</select>"; };
   var h = '<datalist id="' + id + 'dl">' + g.tables.map(function (t) { return ["*"].concat(qbFieldsOf(E, t).map(function (c) { return c.n; })).map(function (f) { return "<option>" + esc(t.alias + "." + f) + "</option>"; }).join(""); }).join("") + "</datalist>";
   h += '<table class="qbt2"><colgroup><col style="width:104px">' + w.map(function (x) { return '<col style="width:' + x + 'px">'; }).join("") + "</colgroup><tbody>" +
-    '<tr class="qop"><th><span class="sr">Oszlopműveletek</span></th>' + w.map(function (_, k) { return "<td>" + (C[k] && qbUsed(C[k]) ? '<button type="button" onclick="qbMove(\'' + id + "'," + k + ',-1)" aria-label="' + (k + 1) + '. oszlop balra" title="Balra"' + (k ? "" : " disabled") + ">◀</button><button type=\"button\" onclick=\"qbDel('" + id + "'," + k + ')" aria-label="' + (k + 1) + '. oszlop törlése" title="Oszlop törlése">✕</button><button type="button" onclick="qbMove(\'' + id + "'," + k + ',1)" aria-label="' + (k + 1) + '. oszlop jobbra" title="Jobbra"' + (k < C.length - 1 ? "" : " disabled") + ">▶</button>" : "") + "</td>"; }).join("") + "</tr>" +
+    '<tr class="qop"><th><span class="sr">Oszlopműveletek</span></th>' + w.map(function (_, k) { return "<td>" + (C[k] && qbUsed(C[k]) ? '<button type="button" onclick="qbMove(\'' + id + "'," + k + ',-1)" aria-label="' + (k + 1) + '. oszlop balra" title="Balra"' + (k ? "" : " disabled") + ">‹</button><button type=\"button\" onclick=\"qbDel('" + id + "'," + k + ')" aria-label="' + (k + 1) + '. oszlop törlése" title="Oszlop törlése">✕</button><button type="button" onclick="qbMove(\'' + id + "'," + k + ',1)" aria-label="' + (k + 1) + '. oszlop jobbra" title="Jobbra"' + (k < C.length - 1 ? "" : " disabled") + ">›</button>" : "") + "</td>"; }).join("") + "</tr>" +
     row("Mező:", function (k, c) { return cell(k, '<input list="' + id + 'dl" value="' + v(c.f) + '"' + at(k, "f", null, "mező") + ' spellcheck="false" autocapitalize="off" autocomplete="off">'); }) +
     row("Tábla:", function (k, c) { return cell(k, sel(k, "t", "tábla", [["", ""]].concat(g.tables.map(function (t) { return [t.alias, t.alias]; })), c.t)); }) +
     (g.totals ? row("Összesítés:", function (k, c) { return cell(k, c.f ? sel(k, "total", "összesítés", QBE.TOTALS, c.total || "group") : ""); }, "qto") : "") +

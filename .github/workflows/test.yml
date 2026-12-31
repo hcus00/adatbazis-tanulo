@@ -1,0 +1,35 @@
+name: Tesztek
+
+# Minden feltöltésnél lefut: a generált fájlok frissek-e, az oldal SQL-motorja ugyanazt adja-e, mint egy valódi MariaDB,
+# és egy böngészőben minden feladat megoldható-e.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  teszt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: A generált adatok egyeznek a tananyag/ forrásfájlokkal
+        run: node tools/build.mjs --check
+      - name: MariaDB telepítése
+        run: |
+          sudo systemctl stop mysql || true
+          sudo apt-get update
+          sudo apt-get remove -y --purge 'mysql-*' || true
+          sudo rm -rf /var/lib/mysql /etc/mysql
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y mariadb-server mariadb-client
+          sudo systemctl start mariadb
+      - name: Összehasonlítás a MariaDB-vel
+        run: sudo "$(which node)" tests/mariadb.js
+      - name: Böngészős végigpróba
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tests/oldal.js

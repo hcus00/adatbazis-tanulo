@@ -1,0 +1,72 @@
+/* Végigkattintja az oldalt egy valódi böngészőben: minden téma minden feladatát megoldja a mintamegoldással, és minden aloldalt megnyit.
+   Használat: node tests/oldal.js [access|sql|resz|mobil]   (rész nélkül mindet)
+    (kell hozzá a playwright csomag és egy Chromium) */
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
+const R = path.join(__dirname, ".."), TY = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
+let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split(/[?#]/)[0]).replace(/\/$/, "/index.html")); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "Content-Type": TY[path.extname(f)] || "text/plain" }); r.end(e ? "" : d); }); }).listen(0);
+  const U = "http://localhost:" + srv.address().port + "/", b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" }), p = await c.newPage(), W = process.argv[2], on = (x) => !W || W === x; p.setDefaultTimeout(5000);
+  let at = ""; p.on("pageerror", (e) => fail(at + ": " + e.message + " " + (e.stack || "").split("\n")[1])); p.on("console", (m) => { if (m.type() === "error") fail(at + ": konzol: " + m.text()); });
+  await p.goto(U); await p.waitForTimeout(300);
+  const N = await p.evaluate(() => [1, 2].map((y) => topics(y).length));
+  let n = 0;
+  for (const y of [1, 2].filter((y) => on(["access", "sql"][y - 1]))) for (let i = 0; i < N[y - 1]; i++) {
+    at = (y === 1 ? "access " : "sql ") + (i + 1);
+    await p.evaluate(([y, i]) => openL(y, i), [y, i]);
+    const res = await p.evaluate(([y, i]) => {
+      const P = y + "-" + i, T = TOPICS[P], out = [];
+      T.t.forEach((q, j) => {
+        const f = $("f_" + elemId(P, j)); if (!f) { out.push("nincs a lapon: " + q.q); return; }
+        const box = f.parentNode;
+        try {
+          if (q.k === "racs" || q.k === "sql") { const r = box.querySelector(".rn"), E = editors[r.id]; if (q.k === "racs") { E.g = QBE.parse(q.m, E.D); qbDraw(r.id); qbView(r.id, "ds"); qbView(r.id, "sql"); qbView(r.id, "d"); qbCheck(r.id); } else { r.querySelector("textarea").value = q.m; sqRun(r.id); sqCheck(r.id); } }
+          else if (q.k === "kapcsolat") { const r = box.querySelector(".rn"), E = editors[r.id]; E.fk.forEach((f) => { qbLink(r.id, f.b, f.bf, f.a, f.af); document.querySelector("#qbm .btn").click(); }); qbCheck(r.id); }
+          else if (q.k === "tabla") { const r = box.querySelector(".rn"); q.sol.forEach((s, i) => { const x = r.querySelectorAll("select")[i]; x.value = s[1][0]; x.onchange(); if (s[2]) r.querySelectorAll("input")[i].click(); }); tdCheck(r.id); }
+          else if (q.k === "import") { const r = box.querySelector(".rn"), I = q.imp, set = (n, v) => r.querySelector('input[name="' + r.id + n + '"][value="' + v + '"]').click(); set("sep", I.sep); set("enc", I.enc); const h = () => r.querySelector("[role=switch]"); if (h().checked !== I.hdr) h().click(); I.types.forEach((t, i) => { const x = r.querySelectorAll("thead select")[i]; x.value = t; x.onchange(); }); const k = [...r.querySelectorAll("select")].pop(); k.value = String(I.key); k.onchange(); imCheck(r.id); }
+          else if (q.pz) { const o = $("pz_" + elemId(P, j)), L = [...o.children]; q.pz.forEach((s) => { const k = L.findIndex((x) => x && x.querySelector(".pl").textContent === s); o.append(L[k]); L[k] = null; }); box.querySelector(".chk").click(); }
+          else if (q.tr) { box.querySelectorAll("input.tc").forEach((x) => { const v = q.tr.rows[+x.dataset.r][+x.dataset.c]; x.value = v === "NULL" || v === "" ? "-" : v; }); box.querySelector(".chk").click(); }
+          else if (q.o) box.querySelector('.o[data-i="' + q.a + '"]').click();
+          else { $("in_" + elemId(P, j)).value = q.i[0]; box.querySelector(".chk").click(); }
+        } catch (e) { out.push(e.message + " @ " + q.q); }
+        if (!solved(P, j)) out.push("nem fogadta el: " + q.q + " → " + box.innerText.slice(-200));
+      });
+      return out;
+    }, [y, i]);
+    n += await p.evaluate(([y, i]) => TOPICS[y + "-" + i].t.length, [y, i]);
+    res.filter((x) => typeof x === "string").forEach((x) => fail(at + ": " + x));
+    res.filter((x) => typeof x !== "string").forEach((x) => console.log(at, x.slice(1).join(" ")));
+    const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": vízszintesen túllóg " + ov + " képponttal");
+  }
+  if (on("resz")) {
+  /* a rács igazi egérrel: tábla hozzáadása, mező húzása a rácsba, feltétel beírása, futtatás */
+  at = "rács egérrel"; await p.evaluate(() => { localStorage.clear(); }); await p.goto(U); await p.waitForTimeout(300); await p.evaluate(() => ws("konyvtar"));
+  const B = (t) => p.locator(".qb button", { hasText: t }).first();
+  await B("Tábla").click(); for (const t of ["diak", "kolcsonzes"]) await p.locator("#qbm button", { hasText: new RegExp("^" + t + "$") }).click(); await p.locator("#qbm button", { hasText: "Kész" }).click();
+  if (await p.locator(".qbl path").count() < 1) fail("nem lett automatikus illesztés");
+  const drag = async (a, z) => { const x = await a.boundingBox(), y = await z.boundingBox(); await p.mouse.move(x.x + 20, x.y + 8); await p.mouse.down(); await p.mouse.move(x.x + 40, x.y + 30, { steps: 4 }); await p.mouse.move(y.x + 20, y.y + 8, { steps: 8 }); await p.mouse.up(); };
+  await p.locator(".qbg").scrollIntoViewIfNeeded();
+  await drag(p.locator('.qbk[data-a="diak"] li[data-f="nev"]'), p.locator('.qbg td[data-c="0"]').nth(1));
+  await p.locator('.qbk[data-a="kolcsonzes"] li[data-f="kivitel"]').dblclick();
+  await p.locator('.qbg [data-p="c"][data-c="1"][data-r="0"], .qbg [data-p="crit"][data-c="1"][data-r="0"]').first().fill("Is Not Null"); await p.keyboard.press("Tab"); await p.waitForTimeout(100);
+  const sql = await p.locator(".qbs").innerText(); if (!/SELECT diak.nev, kolcsonzes.kivitel[\s\S]*INNER JOIN[\s\S]*IS NOT NULL/i.test(sql)) fail("a rács SQL-je: " + sql);
+  await B("Futtatás").click(); if (!(await p.locator(".qb .rout2 td").count())) fail("nincs eredmény");
+
+  /* minden érettségi feladatsor beadása a mintamegoldással: teljes pontszám */
+  const nE = await p.evaluate(() => EX.length);
+  for (let i = 0; i < nE; i++) { at = "érettségi " + (i + 1); await p.evaluate((i) => { exSetup(i); }, i); await p.locator("button", { hasText: "Indítás" }).click(); const t = await p.evaluate((i) => { EX[i].parts.forEach((q, j) => { const id = examState.ids[j]; exTab(j); if (q.k === "racs") { editors[id].g = QBE.parse(q.m, editors[id].D); qbDraw(id); } else $(id).querySelector("textarea").value = q.m; }); exSubmit(); return document.querySelector("#exres h3").textContent; }, i); if (!/100%/.test(t)) fail(at + ": " + t + await p.evaluate(() => [...document.querySelectorAll(".exl .mid,.exl .no")].map((x) => x.innerText).join())); }
+
+  /* Adatnyomozó mindkét módon */
+  for (const my of [false, true]) { at = "nyomozó " + my; const r = await p.evaluate((my) => { State.cs = {}; CS.my = my; const o = []; CASES.forEach((l, i) => { caseLevel(i); const r = document.querySelector("#v .rn") || document.querySelector(".rn"); if (my) { r.querySelector("textarea").value = l.m; sqCheck(r.id); } else { editors[r.id].g = QBE.parse(l.g, editors[r.id].D); qbDraw(r.id); qbCheck(r.id); } if (csStars(l.id) !== 3) o.push(l.t + ": " + csStars(l.id)); }); return o; }, my); r.forEach((x) => fail(at + " " + x)); }
+
+  }
+  if (on("mobil")) {
+  /* aloldalak három szélességben, világos és sötét módban */
+  const PG = await p.evaluate(() => ["home", "info", "play", "ws", "cases", "exams", "projects", "sheet", "quiz", "daily", "cheat", "gloss", "awards", "review", "map"].filter((f) => typeof window[f] === "function"));
+  for (const w of [360, 820, 1280]) { await p.setViewportSize({ width: w, height: 800 }); for (const f of PG) { at = f + " " + w; await p.evaluate((f) => window[f](), f); await p.waitForTimeout(80); const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": túllóg " + ov); } }
+  await p.setViewportSize({ width: 360, height: 800 });
+  for (const y of [1, 2]) for (let i = 0; i < N[y - 1]; i++) { at = "mobil " + y + "-" + (i + 1); await p.evaluate(([y, i]) => openL(y, i), [y, i]); const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": túllóg " + ov); }
+  console.log("aloldalak: " + PG.join(", "));
+  }
+  console.log(n + " feladat átnézve, " + bad + " hiba"); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+})();

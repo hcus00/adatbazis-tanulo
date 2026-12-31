@@ -182,7 +182,7 @@ function lesson(file, idp) {
       sec[4].h.push([t, inl(p[1]), inl(p[2])]);
     }
     else if ((m = /^abra: (.*)/.exec(s))) { flush(); sec[2].push(["abra", m[1]]); }
-    else if ((m = /^\| ?(.*)/.exec(s))) { flush(); const last = sec[2][sec[2].length - 1], row = m[1].replace(/\|\s*$/, "").split(" | ").map(c => inl(c.trim())); if (last && last[0] === "abra" && last[2]) last[2].push(row); else sec[2].push(["abra", "", [row]]); }
+    else if ((m = /^\| ?(.*)/.exec(s))) { flush(); const last = sec[2][sec[2].length - 1], row = m[1].replace(/^\|/, " |").replace(/\|\s*$/, "").split(" | ").map(c => inl(c.trim())); if (last && last[0] === "abra" && last[2]) last[2].push(row); else sec[2].push(["abra", "", [row]]); }
     else buf.push(inl(s));
   });
   flush();
@@ -217,7 +217,7 @@ out["js/data/erettsegi.js"] = HEAD + "var EX=[\n" + EX.map(e => JSON.stringify(e
 const ids = new Set(); ["access", "sql"].forEach(d => files(d).forEach((f, i) => ids.add(d + "/" + slug(f))));
 where = "tananyag/szotar.txt";
 const KEY = {}; ["access", "sql"].forEach((d, y) => files(d).forEach((f, i) => { KEY[d + "/" + slug(f)] = (y + 1) + "-" + i; }));
-const GL = fs.existsSync(ROOT + "/" + where) ? fs.readFileSync(ROOT + "/" + where, "utf8").split("\n").filter(l => l.trim() && l[0] !== "#").map(l => { const p = l.split(" || "); if (p.length !== 3 || !KEY[p[2].trim()]) { err("hibás sor: " + l); return null; } return [p[0], p[1], KEY[p[2].trim()]]; }).filter(Boolean) : [];
+const GL = fs.existsSync(ROOT + "/" + where) ? fs.readFileSync(ROOT + "/" + where, "utf8").split("\n").filter(l => l.trim() && l[0] !== "#").map(l => { const p = l.split(" || "); if (p.length !== 3 || !KEY[p[2].trim()]) { err("hibás sor: " + l); return null; } return [p[0], inl(p[1]), KEY[p[2].trim()]]; }).filter(Boolean) : [];
 out["js/data/szotar.js"] = HEAD + "var GLOS=" + JSON.stringify(GL) + ";\n";
 
 warns.forEach(w => console.log("  ⚠ " + w));

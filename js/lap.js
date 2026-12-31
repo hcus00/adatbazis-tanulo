@@ -163,7 +163,7 @@ function lapEvalOne(j) {
     return Promise.resolve(false);
   }
   if (q.tr) {
-    return Promise.resolve([].every.call(b.querySelectorAll("input.tc"), function (i) { return trNz(i.value) === trNz(q.tr.rows[+i.dataset.r][+i.dataset.c]); }));
+    return Promise.resolve([].every.call(b.querySelectorAll("input.tc"), function (i) { return i.value.trim() !== "" && trNz(i.value) === trNz(q.tr.rows[+i.dataset.r][+i.dataset.c]); }));
   }
   if (q.o) return Promise.resolve(LAP.sel[j] === q.a);
   e = $("in_" + f);

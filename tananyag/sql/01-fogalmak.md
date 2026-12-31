@@ -15,7 +15,7 @@ abra: db:webshop
 A kapcsolótáblában saját adat is lehet, ami a **párosra** jellemző: a `db` nem a termék, nem is a rendelés tulajdonsága, hanem annak, hogy *ebben* a rendelésben *ebből* a termékből mennyi van.
 ## Összetett kulcs
 A `tetel` táblában a `rendelesid` ismétlődik, a `termekid` is. A **kettő együtt** viszont egyedi: ugyanabban a rendelésben egy termék csak egyszer szerepel. Az ilyen, több mezőből álló kulcs az **összetett kulcs**.
-adatlap: webshop.tetel
+abra: adatlap:webshop.tetel
 ## Mit rontanánk el egyetlen táblával?
 A felesleges ismétlődés a **redundancia**. Három hibalehetőséget hoz:
 - **módosítási:** a vevő új címét minden sorban át kell írni;
