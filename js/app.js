@@ -253,7 +253,7 @@ function home() {
     '<div class="bar"><i style="width:' + n / L.length * 100 + '%"></i></div>' +
     mscHome() +
     (nx >= 0 ? '<button class="btn go" onclick="lesson(' + nx + ')">▶ ' + (n ? "Folytatás" : "Kezdés") + ": " + (nx + 1) + ". " + L[nx].n + "</button>" : "") +
-    '<div class="tools">' + btnHtml("🗃️ Access műhely", "ws()", "gh") + btnHtml("⌨️ SQL-szerkesztő", "play()", "gh") + btnHtml("🕵️ Adatnyomozó", "cases()", "gh") + btnHtml("🧩 Mini-projektek", "projects()", "gh") +
+    '<div class="tools">' + btnHtml("🗃️ Műhely", "muhely()", "gh") + btnHtml("🕵️ Adatnyomozó", "cases()", "gh") + btnHtml("🧩 Mini-projektek", "projects()", "gh") +
       btnHtml("🎓 Érettségi mód", "exams()", "gh") +
     (mk ? '<button class="btn gh rv" onclick="review()">🔁 Ismétlő (' + mk + ")</button>" : "") + "</div></div></aside>" +
     '<div class="mn"><div class="mhr"><h2 class="mh">' + GRADE_NAME[curGrade] + "</h2>" +
@@ -272,7 +272,7 @@ var elemId = function (p, j) { return p + "-" + j; };
 /* Lekérdezéses feladat: rács, SQL-szerkesztő, kapcsolatok, táblatervezés vagy importálás */
 function codeTask(q, p, j) {
   var o = { task: [p, j], q: q, db: q.db, ck: true };
-  return (q.k === "import" || q.k === "tabla" ? "" : dbBox(q.db, q.k !== "sql")) + (q.k === "racs" ? qbHtml(q.st || null, o) : q.k === "kapcsolat" ? (o.rel = 1, qbHtml(null, o)) : q.k === "tabla" ? tdHtml(o) : q.k === "import" ? imHtml(o) : sqHtml(q.st || "", o)) + hintBox(q, p, j);
+  return (q.k === "import" || q.k === "tabla" ? "" : dbBox(q.db, q.k !== "sql", false, q.k === "kapcsolat")) + (q.k === "racs" ? qbHtml(q.st || null, o) : q.k === "kapcsolat" ? (o.rel = 1, qbHtml(null, o)) : q.k === "tabla" ? tdHtml(o) : q.k === "import" ? imHtml(o) : sqHtml(q.st || "", o)) + hintBox(q, p, j);
 }
 
 /* ---- lépcsőzetes tippek (kódolós és hibakereső feladatokhoz) ----

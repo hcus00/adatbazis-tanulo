@@ -4,6 +4,10 @@
  * és ettől látják a diákok az „új” jelzést az Információ gombon, amíg meg nem nyitják az Újdonságok lapot).
  */
 var NEWS = [
+  { v: "2027.01.01", d: "2027. január 1.", t: "Kapcsolatvonalak és közös Műhely", i: [
+    "🔗 Az adatbázisok ábráján <b>vonal</b> köti össze a kapcsolódó mezőket.",
+    "🗃️ Az Access műhely és az SQL-szerkesztő egy helyen, a <b>Műhely</b> két fülén található.",
+    "📚 A szöveges feltételeknél megjelent a <b>relációs jelek</b> használata, új feladatokkal."] },
   { v: "2026.12.31", d: "2026. december 31.", t: "Elindult az AdatTanuló", i: [
     "🗃️ <b>Access blokk</b> (középszint): lekérdezéstervező-rács, kapcsolatok, importálás, és minden rácshoz azonnali <b>SQL-fordítás</b>.",
     "💻 <b>SQL blokk</b> (emelt szint): a XAMPP-ban lévő MariaDB nyelvjárása és hibaüzenetei, táblák létrehozásától a segédlekérdezésekig.",

@@ -7,6 +7,7 @@ id	nev	osztaly	szuletett
 2	Szűcs Bence	10.B	2009.11.02.
 ```
 A mezők között itt láthatatlan **tabulátor** van. Más fájlokban pontosvesszővel vagy vesszővel találkozhatsz.
+@kulcs Az érettségin a forrásfájl közép- és emelt szinten is mindig **tabulátorokkal tagolt, UTF-8 kódolású szövegfájl**. Ezt a két beállítást jegyezd meg!
 @kulcs Importálás előtt nyisd meg a fájlt Jegyzettömbben, és nézd meg: mi a határoló, mi van az első sorban, jók-e az ékezetek?
 ## A varázsló lépései
 **Külső adatok → Új adatforrás → Fájlból → Szövegfájl**, majd tallózd ki a fájlt. A **Szövegimportáló varázsló** ezeket kérdezi:

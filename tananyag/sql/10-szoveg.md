@@ -5,6 +5,16 @@ Magyar egybevetés (`utf8_hungarian_ci`) mellett a kis- és nagybetű egyenlőne
 SELECT cim FROM konyv
 WHERE szerzo = 'szabó magda';
 ```
+## Relációs jelek szövegnél
+A `<`, `>`, `<=`, `>=` és a `BETWEEN` szövegnél az **ábécérendet** (az egybevetés sorrendjét) követi, a `<>` pedig minden eltérő értéket megad:
+```sql konyvtar
+SELECT nev, telepules
+FROM diak
+WHERE nev >= 'K' AND nev < 'N' AND telepules <> 'Kalocsa'
+ORDER BY nev;
+```
+Ez a K, L és M kezdetű neveket adja. A `BETWEEN 'K' AND 'M'` kihagyná például a Molnárt, mert az az „M” után áll.
+@hiba `WHERE osztaly > '9'` nem találja a 10.A-t || Szövegnél karakterenként hasonlítunk: az „1” kisebb, mint a „9”, ezért `'10.A' < '9.A'`. || Mintával szűrj (`osztaly NOT LIKE '9.%'`), a számot pedig szám típusú mezőben tárold.
 ## LIKE
 | Jel | Jelentése | Accessben
 | `%` | akárhány karakter (nulla is) | `*`
@@ -46,6 +56,7 @@ FROM diak
 ORDER BY nev;
 ```
 ## Összefoglalás
+- `<`, `>` szövegnél: ábécérend.
 - `LIKE` + `%` (akárhány) és `_` (egy).
 - Összefűzés: `CONCAT`, nem `+`.
 - Hossz: `CHAR_LENGTH`, nem `LENGTH`.
@@ -136,3 +147,20 @@ ORDER BY jelzet, cim;
 nevek: jelzet
 ~ Három függvényt ágyazz egymásba: `LEFT`, `UPPER`, `CONCAT`.
 ~ `CONCAT(UPPER(LEFT(szerzo, 3)), '-', ev)`
+
+%% teszt
+Mi az eredménye: `SELECT '10.A' < '9.A';`?
++ 1 (igaz)
+- 0 (hamis)
+- NULL
+- hibaüzenet
+= Szövegeket hasonlítunk, karakterenként: az `1` előbb áll, mint a `9`.
+%% sql konyvtar
+Listázd ki azokat a **nem kalocsai** diákokat, akiknek a neve **F és K közötti betűvel** kezdődik (mindkét betű beletartozik)! A név és a település jelenjen meg, név szerint!
+```sql
+SELECT nev, telepules
+FROM diak
+WHERE nev >= 'F' AND nev < 'L' AND telepules <> 'Kalocsa'
+ORDER BY nev;
+```
+~ A felső határ az a betű legyen, amely már nem kell.

@@ -11,11 +11,11 @@ Statikus oldal: sima HTML, CSS és JavaScript, **nincs szerver és nincs telepí
 
 | | |
 | --- | --- |
-| **Tananyag** | 38 téma, 387 feladat, 11 mintaadatbázis |
+| **Tananyag** | 38 téma, 391 feladat, 11 mintaadatbázis |
 | **Feladattípusok** | teszt, beírós, eredménytábla kitöltése, sorbarendezős, hibakereső, tervezőrácsos, SQL-írós, kapcsolatok létrehozása, tábla tervezése, szövegimportálás |
 | **Ellenőrzés** | a megoldás eredményét hasonlítja össze, ezért minden helyes út elfogadott; más adatokkal is kipróbálja, így a „beégetett” válasz kiderül |
 | **Érettségi mód** | 6 középszintű (15 pont) és 4 emelt szintű (35 pont) saját feladatsor, időmérővel és részpontokkal |
-| **Szabad gyakorlás** | Access műhely, SQL-szerkesztő, megosztás linkkel, 8 mini-projekt, Adatnyomozó játék |
+| **Szabad gyakorlás** | Műhely két füllel (Access műhely, SQL-szerkesztő), megosztás linkkel, 8 mini-projekt, Adatnyomozó játék |
 | **Tanároknak** | feladatlap-generátor (nyomtatható vagy linkkel kiosztható), kvíz kivetítőre, letölthető adatbázisok (`adatok/`) Accesshez és phpMyAdminhoz |
 | **Motiváció** | XP, szintek, napi cél, napi rejtvény, jelvények, kabala |
 

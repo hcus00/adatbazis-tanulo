@@ -931,7 +931,8 @@ table.rt{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
 .rt input.tc.no{border-color:var(--bad)}
 .rtn{margin:2px 0 10px;font-size:13px;color:var(--mut)}
 .lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;cursor:pointer;text-decoration:underline}
-.sch{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.sch{position:relative;display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px 56px;margin:12px 0;padding-right:34px}
+.sch .qbl{width:100%;height:100%}.sct{position:relative}
 .sct{flex:0 1 auto;min-width:170px;border:1px solid var(--bd);border-radius:10px;background:var(--card);overflow:hidden}
 .scn{display:block;padding:7px 12px;background:color-mix(in srgb,var(--ac) 14%,var(--card));border-bottom:1px solid var(--bd)}
 .sct ul{list-style:none;margin:0;padding:4px 0}
@@ -990,7 +991,7 @@ pre.sqs{margin:12px 0 0;padding:8px 12px;font-size:13px}
 .qbe0{padding:22px 16px;margin:0;color:var(--mut);text-align:center}
 .qbg{margin-top:10px;overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .qbg:focus{outline:none}
-.qbt2{border-collapse:collapse;table-layout:fixed;width:max-content;font-size:14px}
+.qbt2{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:100%;font-size:14px}
 .qbt2 th{position:sticky;left:0;z-index:1;padding:4px 8px;text-align:right;font-weight:600;font-size:13px;color:var(--mut);background:var(--bg);border-right:1px solid var(--bd)}
 .qbt2 td{border:1px solid var(--bd);border-top-color:color-mix(in srgb,var(--bd) 60%,transparent);padding:0;height:32px}
 .qbt2 input:not([type=checkbox]),.qbt2 select{width:100%;height:32px;padding:0 8px;border:0;border-radius:0;background:transparent;color:var(--tx);font:inherit;font-size:14px}
@@ -1011,7 +1012,9 @@ pre.qsq{margin:6px 0;white-space:pre-wrap}
 .qnt.er{color:var(--bad)}
 .qjt{display:flex;gap:8px;align-items:flex-start;margin:8px 0}
 .qstw{margin:12px 0}.qsi{margin:0 0 4px;font-size:14px}
-.qst{border-collapse:collapse;font-size:14px}
+.qst{border-collapse:collapse;width:100%;font-size:14px}
+/* a rács üresen maradó oszlopai a jobb szélig, mint az Accessben */
+.qst td.fil{width:100%;min-width:0;padding:0;background:repeating-linear-gradient(to right,transparent 0 91px,var(--bd) 91px 92px);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .qst th{padding:4px 10px;text-align:right;font-weight:600;font-size:13px;color:var(--mut);background:var(--bg);white-space:nowrap}
 .qst td{border:1px solid var(--bd);padding:4px 10px;min-width:92px;white-space:nowrap}
 @media(max-width:700px){.qb{padding:8px 6px}.qbk li{min-height:32px}.qbk button{width:32px;height:32px}.qbt2 td{height:38px}.qbt2 input:not([type=checkbox]),.qbt2 select{height:38px;font-size:16px}}

@@ -30,22 +30,56 @@ function dbCol(s) { var p = s.split(" "); return { n: p[0], t: p[1].replace("?",
 var AC_TYPE = { int: "Szám", dec: "Szám (dupla)", str: "Rövid szöveg", date: "Dátum/idő", time: "Dátum/idő", datetime: "Dátum/idő", bool: "Igen/Nem" };
 var MY_TYPE = { int: "INT", dec: "DOUBLE", str: "VARCHAR", date: "DATE", time: "TIME", datetime: "DATETIME", bool: "BOOLEAN" };
 function dbType(c, ac) { return ac ? (c.ai ? "Számláló" : AC_TYPE[c.t]) : MY_TYPE[c.t] + (c.t === "str" ? "(" + (c.len || 50) + ")" : ""); }
-/* a táblák kártyái; a kapcsolatokat az idegen kulcs melletti nyíl és felirat jelöli (szöveggel is olvasható) */
-function dbSchema(d, ac) {
-  var D = DBS[d];
-  return '<div class="sch">' + Object.keys(D.t).map(function (n) {
+/* a táblák nevei láncban: az összekapcsoltak egymás mellé kerülnek, így a vonal ritkán fut egy harmadik mögött. L: [[tábla, tábla], …] */
+function dbOrder(T, L) {
+  var nb = function (n) { return L.filter(function (f) { return f[0] !== f[1] && (f[0] === n || f[1] === n); }).map(function (f) { return f[0] === n ? f[1] : f[0]; }); }, seen = [];
+  var walk = function (n) { if (seen.indexOf(n) >= 0) return; seen.push(n); nb(n).forEach(walk); };
+  T.slice().sort(function (x, y) { return nb(x).length - nb(y).length; }).forEach(walk);
+  return seen;
+}
+/* a táblák kártyái, közöttük a meglévő kapcsolatok vonalai (1 – ∞). norel: a kapcsolatok nem látszanak (ahol azokat a diáknak kell létrehoznia) */
+function dbSchema(d, ac, norel) {
+  var D = DBS[d], L = [];
+  Object.keys(D.t).forEach(function (n) { D.t[n].c.forEach(function (s) { var c = dbCol(s); if (c.ref) L.push([n, c.ref.split(".")[0]]); }); });
+  return '<div class="sch">' + (norel ? "" : '<svg class="qbl" aria-hidden="true"></svg>') + dbOrder(Object.keys(D.t), norel ? [] : L).map(function (n) {
     return '<div class="sct"><b class="scn">' + n + '</b><ul>' + D.t[n].c.map(function (s, i) {
       var c = dbCol(s);
-      return '<li title="' + esc(D.t[n].i[i]) + '"><span class="scf">' + (c.pk ? '<span class="pk" title="elsődleges kulcs">🔑</span>' : "") + "<code>" + c.n + "</code></span><small>" + dbType(c, ac) +
-        (c.ref ? '</small><small class="fk">🔗 ' + c.ref : "") + "</small></li>";
+      return '<li data-f="' + n + "." + c.n + '"' + (c.ref && !norel ? ' data-r="' + c.ref + '"' : "") + ' title="' + esc(D.t[n].i[i]) + '"><span class="scf">' + (c.pk ? '<span class="pk" title="elsődleges kulcs">🔑</span>' : "") + "<code>" + c.n + "</code></span><small>" + dbType(c, ac) +
+        (c.ref && !norel ? '</small><small class="fk">→ ' + c.ref : "") + "</small></li>";
     }).join("") + "</ul></div>";
   }).join("") + "</div>";
 }
+function dbLines(b) {
+  var s = b.querySelector(".qbl"); if (!s || !b.clientWidth) return;
+  var A = b.getBoundingClientRect(), h = "", lane = 0, C = [].map.call(b.querySelectorAll(".sct"), function (x) { return x.getBoundingClientRect(); });
+  var pt = function (li) { var K = li.closest(".sct").getBoundingClientRect(), L = li.getBoundingClientRect(); return { l: K.left - A.left, r: K.right - A.left, t: K.top, y: L.top - A.top + 13 }; };
+  b.querySelectorAll("li[data-r]").forEach(function (li) {
+    var z = b.querySelector('li[data-f="' + li.dataset.r + '"]'); if (!z) return;
+    var p = pt(z), q = pt(li), d, dp = 1, dq = 1;   /* p: az „1”, q: a „∞” oldal */
+    if (Math.abs(p.t - q.t) < 2 && p.l !== q.l) { if (p.r < q.l) dq = -1; else dp = -1; }
+    var x1 = dp > 0 ? p.r : p.l, x2 = dq > 0 ? q.r : q.l;
+    if (dp !== dq) d = "M" + x1 + " " + p.y + "h" + dp * 14 + "L" + (x2 + dq * 14) + " " + q.y + "H" + x2;
+    else {   /* egymás alatti kártyák vagy önmagára mutató tábla: a vonal a kártyák jobb szélén kerül */
+      var y0 = Math.min(p.y, q.y) + A.top, y1 = Math.max(p.y, q.y) + A.top, m = 0;
+      C.forEach(function (c) { if (c.bottom > y0 && c.top < y1 && c.right - A.left >= Math.min(p.l, q.l)) m = Math.max(m, c.right - A.left); });
+      if (z.parentNode === li.parentNode) m = p.r + 6;
+      m = Math.min(m + 18 + 6 * (lane++ % 3), b.clientWidth - 1);
+      d = "M" + x1 + " " + p.y + "H" + m + "V" + q.y + "H" + x2;
+    }
+    h += '<path class="ln" d="' + d + '"/><text x="' + (x1 + dp * 8) + '" y="' + (p.y - 4) + '">1</text><text x="' + (x2 + dq * 8) + '" y="' + (q.y - 4) + '">∞</text>';
+  });
+  s.innerHTML = h;
+}
+/* a frissen megjelenő ábrák megrajzolása, és újrarajzolás, ha változik a méretük (kinyitás, ablakméret, nyomtatás) */
+if (window.ResizeObserver) {
+  var SCH_RO = new ResizeObserver(function (L) { L.forEach(function (x) { dbLines(x.target); }); });
+  new MutationObserver(function () { document.querySelectorAll(".sch:not([data-ro])").forEach(function (b) { b.dataset.ro = 1; SCH_RO.observe(b); }); }).observe(document.documentElement, { childList: true, subtree: true });
+}
 /* „Az adatbázis” lenyitható doboz a feladatok fölött: szerkezet, a mezők jelentése és az adatok */
-function dbBox(d, ac, open) {
+function dbBox(d, ac, open, norel) {
   if (!d) return "";
   var D = DBS[d], T = Object.keys(D.t);
-  return '<details class="dbx"' + (open ? " open" : "") + '><summary>🗄️ Az adatbázis: ' + esc(D.c) + " <small>(" + T.join(", ") + ")</small></summary><p>" + esc(D.d) + "</p>" + dbSchema(d, ac) +
+  return '<details class="dbx"' + (open ? " open" : "") + '><summary>🗄️ Az adatbázis: ' + esc(D.c) + " <small>(" + T.join(", ") + ")</small></summary><p>" + esc(D.d) + "</p>" + dbSchema(d, ac, norel) +
     '<div class="dbt" role="group" aria-label="Táblák adatai">' + T.map(function (n) { return '<button type="button" class="chip" aria-pressed="false" onclick="dbPeek(this,\'' + d + "','" + n + "'," + (ac ? 1 : 0) + ')">📄 ' + n + " adatai</button>"; }).join("") +
     '<button type="button" class="chip" aria-pressed="false" onclick="dbMean(this,\'' + d + '\')">ℹ️ A mezők jelentése</button></div><div class="dbp"></div></details>';
 }

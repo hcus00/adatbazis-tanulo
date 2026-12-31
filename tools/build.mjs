@@ -177,12 +177,12 @@ function lesson(file, idp) {
     else if ((m = /^@kulcs (.*)/.exec(s))) { flush(); sec[4].k.push(inl(m[1])); }
     else if ((m = /^@hiba (.*)/.exec(s))) {
       flush(); const p = m[1].split(" || "); if (p.length !== 3) return err("@hiba: 3 rész kell: " + s);
-      let t = p[0]; const z = /^!(\w+) (.*)/.exec(t);
+      let t = p[0].replace(/`/g, ""); const z = /^!(\w+) (.*)/.exec(t);
       if (z) { try { CHK.runSql(z[2], { db: z[1] }); err("ennek hibáznia kellene: " + z[2]); } catch (x) { t = "#" + x.code + " - " + x.en; } }
       sec[4].h.push([t, inl(p[1]), inl(p[2])]);
     }
     else if ((m = /^abra: (.*)/.exec(s))) { flush(); sec[2].push(["abra", m[1]]); }
-    else if ((m = /^\| ?(.*)/.exec(s))) { flush(); const last = sec[2][sec[2].length - 1], row = m[1].replace(/^\|/, " |").replace(/\|\s*$/, "").split(" | ").map(c => inl(c.trim())); if (last && last[0] === "abra" && last[2]) last[2].push(row); else sec[2].push(["abra", "", [row]]); }
+    else if ((m = /^\| ?(.*)/.exec(s))) { flush(); const last = sec[2][sec[2].length - 1], row = m[1].replace(/^\|/, " |").replace(/\|\s*$/, "").split(" | ").map(c => inl(c.trim())); if (last && last[0] === "abra" && last[2]) { if (row.length === last[2][0].length - 1 && /\|\s*$/.test(s)) row.push(""); if (row.length !== last[2][0].length) err("a táblázat sorai nem egyforma hosszúak (két táblázat közé szöveg kell): " + s); last[2].push(row); } else sec[2].push(["abra", "", [row]]); }
     else buf.push(inl(s));
   });
   flush();

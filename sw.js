@@ -5,7 +5,7 @@
 var APP = "adt-app";
 /* Ha új fájlt veszel fel az index.html-be, ide is írd be (a node tools/build.mjs ellenőrzi). */
 var SHELL = [
-  "./", "index.html", "manifest.webmanifest", "css/style.css",
+  "./", "index.html", "manifest.webmanifest", "css/style.css", "favicon.ico",
   "js/config.js", "js/data/db.js", "js/engine/sql.js", "js/engine/access.js", "js/util.js", "js/icons.js", "js/check.js", "js/dbui.js", "js/qbe.js", "js/work.js", "js/sound.js", "js/game.js", "js/mascot.js", "js/data/access.js", "js/data/sql.js", "js/data/erettsegi.js", "js/data/szotar.js", "js/exam.js", "js/feedback.js", "js/info.js", "js/sheet.js", "js/ref.js", "js/proj.js", "js/case.js", "js/daily.js", "js/quiz.js", "js/map.js", "js/lap.js", "js/app.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"
 ];
