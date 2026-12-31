@@ -1,0 +1,7 @@
+id	nev	jarmu
+1	Bíró Kornél	robogó
+2	Szalai Petra	autó
+3	Magyar Zalán	kerékpár
+4	Fodor Dominik	autó
+5	Őri Csenge	robogó
+6	Lukács Ákos	kerékpár

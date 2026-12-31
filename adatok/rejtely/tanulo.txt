@@ -1,0 +1,61 @@
+id	nev	nem	osztaly	magassag	haj	taska	szekreny
+1	Orsós Petra	lány	11.A	158	fekete	szürke	61
+2	Gulyás Márk	fiú	10.B	169	barna	szürke	
+3	Horváth Nóra	lány	10.A	190	fekete	piros	28
+4	Balogh Hanna	lány	12.B	183	barna	zöld	54
+5	Magyar Márk	fiú	12.B	153	vörös	zöld	
+6	Horváth Luca	lány	9.B	186	barna	piros	60
+7	Pintér Kata	lány	11.B	154	vörös	szürke	6
+8	Farkas Zoé	lány	12.A	173	fekete	fekete	
+9	Szilágyi Zsófia	lány	9.B	186	barna	szürke	8
+10	Szűcs Balázs	fiú	10.B	167	barna	piros	12
+11	Juhász Ákos	fiú	12.B	182	barna	szürke	26
+12	Papp Kristóf	fiú	10.A	152	barna	piros	
+13	Juhász Boglárka	lány	12.B	185	szőke	kék	28
+14	Juhász Áron	fiú	9.B	162	barna	zöld	5
+15	Kiss Ákos	fiú	10.B	162	barna	kék	29
+16	Molnár Réka	lány	9.B	158	barna	szürke	49
+17	Pintér Dávid	fiú	10.B	191	szőke	szürke	
+18	Kocsis Gergő	fiú	11.A	190	barna	fekete	2
+19	Juhász Zoé	lány	9.A	155	barna	piros	6
+20	Németh Luca	lány	11.B	185	fekete	fekete	72
+21	Tóth Ágnes	lány	12.B	167	vörös	zöld	40
+22	Varga Zalán	fiú	11.A	164	barna	fekete	20
+23	Szilágyi Fanni	lány	10.A	194	fekete	szürke	
+24	Kis Marcell	fiú	9.A	165	barna	zöld	44
+25	Sipos Dominik	fiú	9.B	190	vörös	szürke	34
+26	Juhász Petra	lány	12.B	153	vörös	kék	18
+27	Juhász Tamás	fiú	10.A	191	szőke	zöld	10
+28	Tóth Kornél	fiú	10.B	157	barna	fekete	14
+29	Szabó Hanna	lány	12.B	160	barna	szürke	53
+30	Varga Ágnes	lány	11.B	161	fekete	piros	33
+31	Rácz Petra	lány	10.B	180	barna	kék	21
+32	Szalai Hanna	lány	11.A	172	barna	szürke	4
+33	Balázs Hanna	lány	12.A	181	vörös	fekete	10
+34	Kis Luca	lány	9.A	170	fekete	kék	12
+35	Ács Zalán	fiú	10.B	161	barna	szürke	50
+36	Szalai Péter	fiú	10.A	176	barna	piros	7
+37	Török Kornél	fiú	11.B	178	vörös	zöld	58
+38	Szalai Máté	fiú	10.A	189	szőke	szürke	
+39	Rácz Dorina	lány	11.A	169	fekete	fekete	21
+40	Takács Viktória	lány	11.A	157	barna	piros	6
+41	Király Zoé	lány	9.B	177	barna	fekete	32
+42	Pintér Dorina	lány	11.B	164	barna	szürke	45
+43	Farkas Péter	fiú	10.A	183	szőke	kék	63
+44	Nagy Csenge	lány	12.B	165	fekete	zöld	11
+45	Tóth Kinga	lány	12.A	157	vörös	fekete	59
+46	Horváth Hanna	lány	9.B	182	barna	zöld	52
+47	Magyar Zalán	fiú	12.A	192	vörös	fekete	23
+48	Szilágyi Dominik	fiú	9.B	164	fekete	fekete	52
+49	Varga Hanna	lány	11.B	170	fekete	szürke	32
+50	Simon Márk	fiú	10.A	173	barna	szürke	42
+51	Gál Hanna	lány	10.B	183	barna	zöld	54
+52	Lakatos Botond	fiú	11.B	174	barna	zöld	
+53	Kiss Áron	fiú	12.A	181	barna	piros	19
+54	Papp Nóra	lány	10.B	178	barna	zöld	28
+55	Fehér Petra	lány	9.B	158	barna	kék	41
+56	Tóth Hanna	lány	12.B	189	barna	piros	
+57	Varga Bence	fiú	9.A	168	barna	kék	28
+58	Farkas Ákos	fiú	12.B	177	fekete	kék	53
+59	Bíró Áron	fiú	10.A	164	barna	zöld	53
+60	Szabó Csenge	lány	12.B	193	fekete	fekete	32

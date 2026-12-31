@@ -1,0 +1,7 @@
+id	nev	nap
+1	Robotika	hétfő
+2	Sakk	kedd
+3	Énekkar	szerda
+4	Röplabda	csütörtök
+5	Kémia	szerda
+6	Fotó	péntek

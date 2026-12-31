@@ -1,0 +1,37 @@
+id	nev	email	varos
+1	Lakatos Kata		Kalocsa
+2	Juhász Zalán	zalan.juhasz@posta.example	Pécs
+3	Király Emma		Szeged
+4	Simon Milán		Budapest
+5	Kiss Balázs		Kalocsa
+6	Sipos Balázs	balazs.sipos@iskola.example	Szeged
+7	Magyar Nóra	nora.magyar@levelezo.example	Budapest
+8	Mészáros Kristóf	kristof.meszaros@levelezo.example	Szeged
+9	Kocsis Kata	kata.kocsis@iskola.example	Baja
+10	Simon Zoltán	zoltan.simon@iskola.example	Kecskemét
+11	Gál Zsófia	zsofia.gal@iskola.example	Kalocsa
+12	Rácz Kornél	kornel.racz@posta.example	Paks
+13	Horváth Dominik	dominik.horvath@iskola.example	Baja
+14	Molnár Bence	bence.molnar@iskola.example	Kalocsa
+15	Katona Dorina	dorina.katona@posta.example	Pécs
+16	Sipos Péter	peter.sipos@iskola.example	Solt
+17	Katona Viktória	viktoria.katona@levelezo.example	Budapest
+18	Gál Emma	emma.gal@levelezo.example	Budapest
+19	Molnár Nóra	nora.molnar@posta.example	Budapest
+20	Balázs Luca	luca.balazs@levelezo.example	Kecskemét
+21	Rácz Milán	milan.racz@iskola.example	Budapest
+22	Lukács Ádám	adam.lukacs@posta.example	Budapest
+23	Fodor Milán	milan.fodor@iskola.example	Baja
+24	Oláh Levente	levente.olah@levelezo.example	Szeged
+25	Ács Dorina		Kalocsa
+26	Németh Luca	luca.nemeth@iskola.example	Kecskemét
+27	Simon Eszter	eszter.simon@posta.example	Pécs
+28	Ács Fanni	fanni.acs@levelezo.example	Paks
+29	Szabó Ágnes	agnes.szabo@levelezo.example	Baja
+30	Molnár Léna	lena.molnar@levelezo.example	Kecskemét
+31	Szalai Nóra	nora.szalai@posta.example	Kecskemét
+32	Kis Péter	peter.kis@levelezo.example	Paks
+33	Szabó Botond		Szeged
+34	Király Ádám	adam.kiraly@iskola.example	Budapest
+35	Török Zsófia	zsofia.torok@levelezo.example	Baja
+36	Király Kinga	kinga.kiraly@iskola.example	Budapest

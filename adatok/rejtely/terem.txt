@@ -1,0 +1,9 @@
+id	nev	emelet
+1	Aula	0
+2	Tornaterem	0
+3	Könyvtár	1
+4	Informatikaterem	2
+5	Kémialabor	2
+6	Kupaszoba	1
+7	Büfé	0
+8	Fizika szertár	2

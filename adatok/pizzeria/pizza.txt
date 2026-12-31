@@ -1,0 +1,13 @@
+id	nev	ar	vega
+1	Margherita	2190	-1
+2	Szalámis	2590	0
+3	Sonkás-gombás	2690	0
+4	Hawaii	2790	0
+5	Négysajtos	2890	-1
+6	Vegetáriánus	2690	-1
+7	Csípős kolbászos	2890	0
+8	Tonhalas	3190	0
+9	Magyaros	2990	0
+10	Zöldséges light	2490	-1
+11	Csokis desszertpizza	2290	-1
+12	Séf kedvence	3690	0

@@ -1,0 +1,91 @@
+id	nev	nem	szulev	egyesulet
+1	Kovács Zalán	férfi	1988	
+2	Kis Petra	nő	1971	Bácska AC
+3	Sipos Kristóf	férfi	2011	
+4	Farkas Máté	férfi	1973	
+5	László Hanna	nő	1998	Napkelte SE
+6	Takács Dorina	nő	2005	Kalocsai FK
+7	Fekete Eszter	nő	1988	
+8	Fehér Ádám	férfi	1975	
+9	Kiss Boglárka	nő	1989	
+10	Ács Dorina	nő	1991	
+11	Fehér Kata	nő	1999	Napkelte SE
+12	Nagy Ádám	férfi	1983	
+13	Szűcs Boglárka	nő	1965	Napkelte SE
+14	Bíró Márk	férfi	1981	Bácska AC
+15	Horváth Eszter	nő	1979	Napkelte SE
+16	Török Nóra	nő	1976	Bácska AC
+17	Fehér Gergő	férfi	2006	Duna-parti Futók
+18	László Petra	nő	1998	Napkelte SE
+19	Fehér Tamás	férfi	1976	
+20	Kovács Dominik	férfi	1990	Bácska AC
+21	Fodor Dominik	férfi	1982	
+22	Németh Kinga	nő	1968	Hajrá Paks
+23	Molnár Kornél	férfi	1961	Kalocsai FK
+24	Balázs Eszter	nő	1967	
+25	Szalai Gergő	férfi	1996	
+26	Pintér Dorina	nő	1978	
+27	Nagy Gergő	férfi	1993	Duna-parti Futók
+28	Lukács Hanna	nő	1992	Duna-parti Futók
+29	Őri Zoltán	férfi	1956	Bácska AC
+30	Oláh Balázs	férfi	1997	Kalocsai FK
+31	Magyar Zalán	férfi	1993	
+32	Ács Zsófia	nő	1986	Napkelte SE
+33	Gulyás Fanni	nő	1977	Bácska AC
+34	Balogh Áron	férfi	1964	Duna-parti Futók
+35	Tóth Emma	nő	1999	Duna-parti Futók
+36	Papp Petra	nő	1993	
+37	Simon Kristóf	férfi	1979	Bácska AC
+38	Molnár Ákos	férfi	1961	Hajrá Paks
+39	Magyar Lili	nő	2003	Napkelte SE
+40	László Nóra	nő	1979	
+41	Fehér Kristóf	férfi	1992	Kalocsai FK
+42	Takács Léna	nő	1964	
+43	Lukács Ádám	férfi	1978	Duna-parti Futók
+44	Kovács Eszter	nő	1979	Hajrá Paks
+45	Király Kornél	férfi	1961	Hajrá Paks
+46	Fehér Péter	férfi	1962	
+47	Bíró Dominik	férfi	1974	
+48	Gulyás Bence	férfi	1987	Napkelte SE
+49	Török Emma	nő	1983	
+50	Lukács Ákos	férfi	1997	Hajrá Paks
+51	Bíró Ádám	férfi	1976	Kalocsai FK
+52	Szalai Hanna	nő	1989	
+53	Kovács Gergő	férfi	2003	Hajrá Paks
+54	Németh Dávid	férfi	1977	Napkelte SE
+55	Kocsis Dominik	férfi	2002	Napkelte SE
+56	Lakatos Dorina	nő	2008	Duna-parti Futók
+57	Kis Ágnes	nő	2005	
+58	Török Tamás	férfi	1955	
+59	Őri Dorina	nő	2003	Kalocsai FK
+60	Ács Zoé	nő	2002	Bácska AC
+61	Bíró Eszter	nő	1998	
+62	Szabó Zoé	nő	1976	
+63	Bíró Ágnes	nő	2006	Duna-parti Futók
+64	Bíró Tamás	férfi	1994	
+65	Sipos Léna	nő	1959	
+66	Fodor Tamás	férfi	1972	
+67	Bíró Dorina	nő	1957	Kalocsai FK
+68	Gulyás Luca	nő	1994	
+69	Magyar Fanni	nő	1989	Duna-parti Futók
+70	Szalai Emma	nő	1983	Kalocsai FK
+71	Horváth Csenge	nő	2003	Bácska AC
+72	Simon Zoltán	férfi	1992	Napkelte SE
+73	Magyar Tamás	férfi	1960	Hajrá Paks
+74	Szilágyi Zalán	férfi	1983	Duna-parti Futók
+75	Gulyás Dávid	férfi	1978	Hajrá Paks
+76	Tóth Kristóf	férfi	1955	Kalocsai FK
+77	Rácz Léna	nő	1972	Duna-parti Futók
+78	Tóth Zoé	nő	1976	
+79	László Luca	nő	2004	Bácska AC
+80	Lukács Gergő	férfi	1976	
+81	Lukács Viktória	nő	1983	Kalocsai FK
+82	Simon Dorina	nő	1978	Bácska AC
+83	Juhász Tamás	férfi	1997	
+84	Sipos Péter	férfi	1955	
+85	Lakatos Nóra	nő	1968	Hajrá Paks
+86	Ács Hanna	nő	2000	Duna-parti Futók
+87	Lukács Dorina	nő	1961	Bácska AC
+88	Simon Nóra	nő	1971	Napkelte SE
+89	Juhász Márk	férfi	2004	Bácska AC
+90	Farkas Kristóf	férfi	2003	Hajrá Paks
