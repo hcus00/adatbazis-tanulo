@@ -17,7 +17,12 @@ SQL.make = (D, s) => { const d = make0(D, s); if (REV) d.tables.forEach(t => { t
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 /* `kód`, **félkövér**, [szöveg](link) */
-const inl = s => esc(s).split(/(`[^`]+`)/).map(x => /^`[^`]+`$/.test(x) ? "<code>" + x.slice(1, -1) + "</code>" : x.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')).join("");
+const inl = s => {   /* előbb a kódrészleteket tesszük félre, így félkövér szövegen belül is állhatnak */
+  const C = [];
+  return esc(s).replace(/`([^`]+)`/g, (_, c) => { C.push("<code>" + c + "</code>"); return "\u0001" + (C.length - 1) + "\u0002"; })
+    .replace(/&lt;kbd&gt;(.*?)&lt;\/kbd&gt;/g, "<kbd>$1</kbd>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\u0001(\d+)\u0002/g, (_, k) => C[k]);
+};
 
 /* sorok -> elemek: {t:"code",lang,db,s} | {t:"l",s} */
 function lex(txt) {
@@ -177,12 +182,12 @@ function lesson(file, idp) {
     else if ((m = /^@kulcs (.*)/.exec(s))) { flush(); sec[4].k.push(inl(m[1])); }
     else if ((m = /^@hiba (.*)/.exec(s))) {
       flush(); const p = m[1].split(" || "); if (p.length !== 3) return err("@hiba: 3 rész kell: " + s);
-      let t = p[0]; const z = /^!(\w+) (.*)/.exec(t);
+      let t = p[0].replace(/`/g, ""); const z = /^!(\w+) (.*)/.exec(t);
       if (z) { try { CHK.runSql(z[2], { db: z[1] }); err("ennek hibáznia kellene: " + z[2]); } catch (x) { t = "#" + x.code + " - " + x.en; } }
       sec[4].h.push([t, inl(p[1]), inl(p[2])]);
     }
     else if ((m = /^abra: (.*)/.exec(s))) { flush(); sec[2].push(["abra", m[1]]); }
-    else if ((m = /^\| ?(.*)/.exec(s))) { flush(); const last = sec[2][sec[2].length - 1], row = m[1].replace(/^\|/, " |").replace(/\|\s*$/, "").split(" | ").map(c => inl(c.trim())); if (last && last[0] === "abra" && last[2]) last[2].push(row); else sec[2].push(["abra", "", [row]]); }
+    else if ((m = /^\| ?(.*)/.exec(s))) { flush(); const last = sec[2][sec[2].length - 1], row = m[1].replace(/^\|/, " |").replace(/\|\s*$/, "").split(" | ").map(c => inl(c.trim())); if (last && last[0] === "abra" && last[2]) { if (row.length === last[2][0].length - 1 && /\|\s*$/.test(s)) row.push(""); if (row.length !== last[2][0].length) err("a táblázat sorai nem egyforma hosszúak (két táblázat közé szöveg kell): " + s); last[2].push(row); } else sec[2].push(["abra", "", [row]]); }
     else buf.push(inl(s));
   });
   flush();
@@ -220,6 +225,8 @@ const KEY = {}; ["access", "sql"].forEach((d, y) => files(d).forEach((f, i) => {
 const GL = fs.existsSync(ROOT + "/" + where) ? fs.readFileSync(ROOT + "/" + where, "utf8").split("\n").filter(l => l.trim() && l[0] !== "#").map(l => { const p = l.split(" || "); if (p.length !== 3 || !KEY[p[2].trim()]) { err("hibás sor: " + l); return null; } return [p[0], inl(p[1]), KEY[p[2].trim()]]; }).filter(Boolean) : [];
 out["js/data/szotar.js"] = HEAD + "var GLOS=" + JSON.stringify(GL) + ";\n";
 
+/* bent maradt jelölés a kész szövegekben (tippek, magyarázatok, szószedet is) */
+["access", "sql", "erettsegi", "szotar"].forEach(f => { const t = out["js/data/" + f + ".js"].replace(/<code>.*?<\/code>/g, ""); (t.match(/.{0,30}(\*\*|&lt;\/?(kbd|b|i|code|p|br|a)\b).{0,20}/g) || []).forEach(x => err("nyers jelölés (js/data/" + f + ".js): " + x)); });
 warns.forEach(w => console.log("  ⚠ " + w));
 errs.forEach(e => console.log("  ✘ " + e));
 if (errs.length) { console.log(errs.length + " hiba"); process.exitCode = 1; if (!process.argv.includes("--force")) process.exit(1); }

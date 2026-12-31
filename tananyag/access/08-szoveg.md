@@ -7,6 +7,22 @@ cim
 szerzo | "Szabó Magda"
 ```
 Az idézőjelet az Access magától is kiteszi.
+## Relációs jelek szövegnél
+A relációs jelek szövegre is működnek. Ilyenkor nem a nagyságot, hanem az **ábécérendet** hasonlítjuk össze:
+| Feltétel | Jelentése
+| `<>"Kalocsa"` | minden, ami nem Kalocsa
+| `<"C"` | az ábécében a C előtt áll: A vagy B kezdetű
+| `>="T"` | T-vel vagy későbbi betűvel kezdődik
+| `>="K" And <"N"` | K, L vagy M kezdetű
+A könyvek, amelyek szerzője a névsorban T-nél vagy utána áll:
+```racs konyvtar
+T konyv
+szerzo @asc | >="T"
+cim
+```
+@kulcs Szövegnél a `<` jelentése „előbb áll az ábécében”, a `>` jelentése „később áll”.
+A `Between "A" And "C"` csapda: a Balázs benne van, de a Csaba már nincs, mert a „C” után áll. Kezdőbetűknél ezért jobb a `>="A" And <"D"`.
+@hiba `>"9"` a 9. évfolyam fölötti osztályokra || Szövegnél karakterenként hasonlítunk: az „1” előbb van, mint a „9”, ezért a „10.A” kisebb, mint a „9.A”. || Számjegyekkel kezdődő szövegnél mintát használj, például `Not Like "9.*"`.
 ## Mintaillesztés: Like
 Gyakran csak a szöveg egy részét ismerjük. Ekkor **mintát** adunk meg, amelyben a **helyettesítő karakterek** bármit jelenthetnek:
 | Jel | Mit helyettesít? | Példa | Illeszkedik rá
@@ -14,6 +30,7 @@ Gyakran csak a szöveg egy részét ismerjük. Ekkor **mintát** adunk meg, amel
 | `?` | pontosan egy karaktert | `9.?` | 9.A, 9.B
 | `#` | pontosan egy számjegyet | `19##` | 1945, 1999
 | `[…]` | a felsoroltak egyikét | `[ab]*` | alma, banán
+A leggyakoribb minták:
 | Feltétel | Jelentése
 | `Like "Kov*"` | Kov kezdetű
 | `Like "*né"` | né végű
@@ -38,6 +55,7 @@ Figyelj a szóközre: `A*` minden a-val kezdődő cím (Abigél is), `A *` viszo
 Nézd meg a fordítást: a MariaDB-ben a `*` helyett **`%`**, a `?` helyett **`_`** áll. A Like szó közös.
 ## Összefoglalás
 - `=`: a teljes szöveg egyezik. `Like`: a minta illeszkedik.
+- `<`, `>`: ábécérend szerinti összehasonlítás. `<>`: minden más.
 - `*` akárhány, `?` pontosan egy karakter.
 - `szó*` kezdete, `*szó` vége, `*szó*` bárhol.
 - Tagadás: `Not Like`.
@@ -132,3 +150,20 @@ faj
 ```
 ~ A két kezdőbetű között VAGY, a végződésre ÉS NEM kapcsolat van.
 ~ Zárójellel, vagy két külön sorban oldható meg. Két sornál a tagadást mindkettőbe írd be!
+
+%% teszt
+Melyik név felel meg a `<"C"` feltételnek?
++ Balázs Emma
+- Czakó Péter
+- Dobos Anna
+- Zsoldos Bence
+= Az ábécében C előtt csak az A és a B kezdetűek állnak.
+%% racs webshop
+Listázd ki azokat a termékeket, amelyek neve **K és R közötti betűvel** kezdődik (mindkét betű beletartozik)! A név és az ár jelenjen meg, név szerint!
+```racs
+T termek
+nev @asc | >="K" And <"S"
+ar
+```
+~ Két relációs jelet kell `And` művelettel összekapcsolni.
+~ Az R kezdetűek még kellenek: melyik betű elé kell esnie a névnek?

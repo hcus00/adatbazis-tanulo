@@ -22,6 +22,8 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
           else { $("in_" + elemId(P, j)).value = q.i[0]; box.querySelector(".chk").click(); }
   };`;
   await p.evaluate(SOLVE);
+  /* látható szövegben maradt jelölés: <címke>, **, ` */
+  const RAW = () => { const v = document.querySelector("#v").cloneNode(true); v.querySelectorAll("code,pre,.pl,script,textarea,.qst,.sqe").forEach((x) => x.remove()); return (v.textContent.match(/.{0,20}(<\/?[a-z]+[^>]*>|\*\*|`|&[a-z]+;).{0,20}/g) || []); };
   let n = 0;
   for (const y of [1, 2].filter((y) => on(["access", "sql"][y - 1]))) for (let i = 0; i < N[y - 1]; i++) {
     at = (y === 1 ? "access " : "sql ") + (i + 1);
@@ -41,6 +43,7 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
     n += await p.evaluate(([y, i]) => TOPICS[y + "-" + i].t.length, [y, i]);
     res.filter((x) => typeof x === "string").forEach((x) => fail(at + ": " + x));
     res.filter((x) => typeof x !== "string").forEach((x) => console.log(at, x.slice(1).join(" ")));
+    (await p.evaluate(RAW)).forEach((x) => fail(at + ": nyers jelölés: " + x));
     const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": vízszintesen túllóg " + ov + " képponttal");
   }
   if (on("resz")) {
@@ -56,6 +59,20 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   await p.locator('.qbg [data-p="c"][data-c="1"][data-r="0"], .qbg [data-p="crit"][data-c="1"][data-r="0"]').first().fill("Is Not Null"); await p.keyboard.press("Tab"); await p.waitForTimeout(100);
   const sql = await p.locator(".qbs").innerText(); if (!/SELECT diak.nev, kolcsonzes.kivitel[\s\S]*INNER JOIN[\s\S]*IS NOT NULL/i.test(sql)) fail("a rács SQL-je: " + sql);
   await B("Futtatás").click(); if (!(await p.locator(".qb .rout2 td").count())) fail("nincs eredmény");
+
+  /* a Műhely fülei: váltáskor egyik munka sem vész el; a kapcsolatok vonala kirajzolódik */
+  at = "műhely"; await p.evaluate(() => { const d = document.querySelector("#v .qb"), g = editors[d.id].g; home(); MUH.ws = { d: "konyvtar", g: g }; [...document.querySelectorAll(".tools .btn")].find((b) => /Műhely/.test(b.textContent)).click(); }); if (!await p.locator("#v .qb").count()) fail("a Műhely menüpont nem az Access műhelyt nyitja"); await p.evaluate(() => { muhTab("play"); }); await p.locator(".sqe textarea").fill("SELECT 42;"); await p.locator("#v .tabs button", { hasText: "Access" }).click();
+  if (await p.locator('.qbg input[data-p="crit"]').nth(1).inputValue() !== "Is Not Null") fail("a rács elveszett fülváltáskor");
+  await p.locator("#v .tabs button", { hasText: "SQL" }).click(); if (await p.locator(".sqe textarea").inputValue() !== "SELECT 42;") fail("az SQL-kód elveszett fülváltáskor");
+  await p.locator(".dbx summary").first().click(); await p.waitForTimeout(200); if (await p.locator(".sch .ln").count() !== 2) fail("a kapcsolatok vonala hiányzik");
+
+  /* adatlap: a mezőnév melletti nyíl menüje */
+  at = "adatlap szűrő"; await p.evaluate(() => { openL(1, 3); }); const T = p.locator(".ds").first(), rec = () => T.locator(".rtn").innerText(), F = await p.evaluate(() => { const C = DBS.mozi.t.film; const k = (n) => C.c.findIndex((x) => x.startsWith(n + " ")); return { all: C.r.length, vig: C.r.filter((x) => x[k("mufaj")] === "vígjáték").length, both: C.r.filter((x) => x[k("mufaj")] === "vígjáték" && x[k("perc")] > 100).length }; });
+  const nyil = (n) => T.locator(".dsa[aria-label^='" + n + ":']");
+  await nyil("mufaj").click(); await p.locator("#dsma").uncheck(); await p.locator('#dsm .dsc[value="vígjáték"]').check(); await p.locator("#dsm .btn", { hasText: "OK" }).click(); if (!(await rec()).includes("Rekord: " + F.vig + " /")) fail("értéklista: " + await rec());
+  await nyil("perc").click(); await p.locator("#dsmo").selectOption(">"); await p.locator("#dsmv").fill("100"); await p.keyboard.press("Enter"); if (!(await rec()).includes("Rekord: " + F.both + " /")) fail("feltétel: " + await rec());
+  await T.locator(".dst").click(); if (!(await rec()).includes("Rekord: " + F.all + " /")) fail("szűrő ki: " + await rec());
+  await nyil("perc").click(); await p.keyboard.press("Escape"); if (await p.locator("#dsm").count()) fail("Escape nem zárja a menüt");
 
   /* minden érettségi feladatsor beadása a mintamegoldással: teljes pontszám */
   const nE = await p.evaluate(() => EX.length);
@@ -88,8 +105,8 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   }
   if (on("mobil")) {
   /* aloldalak három szélességben, világos és sötét módban */
-  const PG = await p.evaluate(() => ["home", "info", "play", "ws", "cases", "exams", "projects", "sheet", "quiz", "daily", "cheat", "gloss", "awards", "review", "map"].filter((f) => typeof window[f] === "function"));
-  for (const w of [360, 820, 1280]) { await p.setViewportSize({ width: w, height: 800 }); for (const f of PG) { at = f + " " + w; await p.evaluate((f) => window[f](), f); await p.waitForTimeout(80); const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": túllóg " + ov); } }
+  const PG = await p.evaluate(() => ["home", "info", "muhely", "play", "ws", "cases", "exams", "projects", "sheet", "quiz", "daily", "cheat", "gloss", "awards", "review", "map"].filter((f) => typeof window[f] === "function"));
+  for (const w of [360, 820, 1280]) { await p.setViewportSize({ width: w, height: 800 }); for (const f of PG) { at = f + " " + w; await p.evaluate((f) => window[f](), f); await p.waitForTimeout(80); (await p.evaluate(RAW)).forEach((x) => fail(at + ": nyers jelölés: " + x)); const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": túllóg " + ov); } }
   await p.setViewportSize({ width: 360, height: 800 });
   for (const y of [1, 2]) for (let i = 0; i < N[y - 1]; i++) { at = "mobil " + y + "-" + (i + 1); await p.evaluate(([y, i]) => openL(y, i), [y, i]); const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": túllóg " + ov); }
   console.log("aloldalak: " + PG.join(", "));

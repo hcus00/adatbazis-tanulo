@@ -9,12 +9,7 @@ function qbHtml(g, opt) {
   function relAll() { var x = QBE.empty(); D.tables.forEach(function (t) { x.tables.push({ name: t.name, alias: t.name }); }); return x; }
   if (q.vw) CHK.addViews(D, q);
   E.g0 = opt.rel ? relAll() : typeof g === "string" ? QBE.parse(g, D) : g || QBE.empty();
-  if (opt.rel) {   /* a táblák láncban egymás mellett, hogy a kapcsolat vonala ne fusson át egy harmadik kártya mögött */
-    var nb = function (n) { return E.fk.filter(function (f) { return f.a === n || f.b === n; }).map(function (f) { return f.a === n ? f.b : f.a; }); }, all = E.g0.tables, seen = [];
-    var walk = function (n) { if (seen.indexOf(n) >= 0) return; seen.push(n); nb(n).forEach(walk); };
-    all.slice().sort(function (x, y) { return nb(x.alias).length - nb(y.alias).length; }).forEach(function (t) { walk(t.alias); });
-    all.sort(function (x, y) { return seen.indexOf(x.alias) - seen.indexOf(y.alias); });
-  }
+  if (opt.rel) { var ord = dbOrder(E.g0.tables.map(function (t) { return t.alias; }), E.fk.map(function (f) { return [f.a, f.b]; })); E.g0.tables.sort(function (x, y) { return ord.indexOf(x.alias) - ord.indexOf(y.alias); }); }
   E.g = dk && DRAFT[dk] ? DRAFT[dk] : QBE.clone(E.g0);
   if (E.g.vw) CHK.addViews(D, E.g);
   var b = function (act, txt, ttl, cls) { return '<button type="button" class="qbt ' + (cls || "") + '" onclick="' + act + "('" + id + '\')"' + (ttl ? ' title="' + ttl + '"' : "") + ">" + txt + "</button>"; };
@@ -225,7 +220,7 @@ function qbUsed(c) { return c.f || c.sort || c.crit.some(function (x) { return x
 function qbGrid(id) {
   var E = editors[id], g = E.g, C = g.cols, i, nr = 3, W = $(id).clientWidth;
   while (C.length && !qbUsed(C[C.length - 1])) C.pop();
-  var n = Math.max(C.length + 1, W > 760 ? 5 : 3);
+  var n = Math.max(C.length + 1, 3, Math.floor((W - 130) / 132));   /* a rács kitölti a rendelkezésre álló helyet */
   C.forEach(function (c) { c.crit.forEach(function (x, r) { if (x && x.trim()) nr = Math.max(nr, r + 2); }); });
   var cell = function (k, h, cls) { return '<td data-c="' + k + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + h + "</td>"; };
   var at = function (k, p, r, lab) { return ' data-c="' + k + '" data-p="' + p + '"' + (r != null ? ' data-r="' + r + '"' : "") + ' aria-label="' + (k + 1) + ". oszlop, " + lab + '" onchange="qbSet(\'' + id + '\',this)"'; };

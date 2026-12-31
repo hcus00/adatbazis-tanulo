@@ -10,6 +10,26 @@ function dbDl(d, ac) {
   return '<p class="mut dbdl">Valódi programban is kipróbálnád? ' + (ac ? "Accessbe importálható szövegfájlok (UTF-8, tabulátorral tagolt): " + Object.keys(DBS[d].t).map(function (t) { return '<a href="adatok/' + d + "/" + t + '.txt" download>' + t + ".txt</a>"; }).join(", ") : 'Importáld a phpMyAdminban: <a href="adatok/' + d + '.sql" download>' + d + ".sql</a>") + "</p>";
 }
 
+/* ---- Műhely: két fül, az Access műhely és az SQL-szerkesztő. Fülváltáskor mindkettő megőrzi a munkát (az oldal elhagyásáig) ---- */
+var MUH = { t: "", ws: null, play: null };
+function muhely() { muhOpen(MUH.t || (curGrade === 2 ? "play" : "ws")); }
+function muhOpen(t) {
+  var x = MUH[t];
+  if (t === "ws") return x ? ws(x.d, x.g) : ws();
+  play(x ? x.d : null, x ? x.s : null);
+  if (x && x.S) { editors[PLAY].S = x.S; sqFreeUp(editors[PLAY]); }
+}
+function muhTab(t) {
+  if (t === MUH.t) return;
+  var e = document.querySelector("#v .rn"), E = e && editors[e.id];
+  if (E && E.qb) MUH.ws = { d: E.dbn, g: E.g }; else if (E) MUH.play = { d: E.db || "", s: sqVal(e.id), S: E.S };
+  muhOpen(t);
+}
+function muhTabs(t) {
+  MUH.t = t;
+  return '<div class="tabs" role="group" aria-label="Szerkesztő">' + [["ws", "Access műhely"], ["play", "SQL-szerkesztő"]].map(function (x) { return '<button class="' + (x[0] === t ? "on" : "") + '" aria-pressed="' + (x[0] === t) + '" onclick="muhTab(\'' + x[0] + '\')">' + x[1] + "</button>"; }).join("") + "</div>";
+}
+
 /* ---- Access műhely ---- */
 function ws(d, g, shared) {
   reviewMode = false; scrollTo(0, 0);
@@ -17,7 +37,7 @@ function ws(d, g, shared) {
   d = d || "konyvtar";
   var vw = QSV[d];
   g = g || QBE.empty(); if (vw) g.vw = Object.assign({}, vw, g.vw);
-  setV(pgCard("", "🗃️ Access műhely", "home()", "Összes téma") + (shared ? '<p class="fb shr">🔗 Ezt a lekérdezést linken kaptad. Nyugodtan módosítsd, a küldő példánya nem változik.</p>' : "") +
+  setV(pgCard("", "🗃️ Műhely", "home()", "Összes téma") + muhTabs("ws") + (shared ? '<p class="fb shr">🔗 Ezt a lekérdezést linken kaptad. Nyugodtan módosítsd, a küldő példánya nem változik.</p>' : "") +
     '<div class="tx"><p>Szabad gyakorlás a lekérdezéstervezővel: válassz adatbázist, add hozzá a táblákat, és húzd (vagy a <b>＋</b> gombbal tedd) a mezőket a rácsba. Az SQL-fordítás folyamatosan frissül. A mentett lekérdezések más lekérdezések forrásai is lehetnek. <a href="#" onclick="info(\'sze\');return false">Részletek</a></p></div>' +
     dbSel(d, "ws") + '<div id="wsq"></div>' + dbBox(d, 1) + qbHtml(g, { db: d, free: true }) + dbDl(d, 1) + "</div>", "nar wide");
   ws.d = d; wsQs(); rnInit();
@@ -41,7 +61,7 @@ function play(d, s, shared) {
   State.pl = 1; checkBadges(); save();
   if (d == null) d = "konyvtar";
   var st = s != null ? s : d ? "SELECT *\nFROM " + Object.keys(DBS[d].t)[0] + "\nLIMIT 10;" : "CREATE DATABASE proba\n  CHARACTER SET utf8 COLLATE utf8_hungarian_ci;\nUSE proba;\n\nCREATE TABLE nevek (\n  id INT PRIMARY KEY AUTO_INCREMENT,\n  nev VARCHAR(50)\n);\nINSERT INTO nevek (nev) VALUES ('Anna'), ('Bence');\nSELECT * FROM nevek;";
-  setV(pgCard("", "⌨️ SQL-szerkesztő", "home()", "Összes téma") + (shared ? '<p class="fb shr">🔗 Ezt az SQL-kódot linken kaptad. Futtasd, módosítsd, a küldő példánya nem változik.</p>' : "") +
+  setV(pgCard("", "🗃️ Műhely", "home()", "Összes téma") + muhTabs("play") + (shared ? '<p class="fb shr">🔗 Ezt az SQL-kódot linken kaptad. Futtasd, módosítsd, a küldő példánya nem változik.</p>' : "") +
     '<div class="tx"><p>Itt bármilyen utasítást kipróbálhatsz, akár többet is egyszerre, pontosvesszővel elválasztva. A szerkesztő a MariaDB nyelvjárását és hibaüzeneteit követi. Az adatbázis <b>megőrzi a változásokat</b>, amíg vissza nem állítod vagy el nem hagyod az oldalt. <a href="#" onclick="info(\'sze\');return false">Részletek</a></p></div>' +
     dbSel(d, "play", true) + dbBox(d, 0) + sqHtml(st, { db: d, free: true }) + '<div id="plst"></div><p><button class="btn gh" onclick="plReset()">🔄 Az adatbázis visszaállítása</button> <button class="btn gh" onclick="plDump()">📥 Az adatbázis mentése .sql fájlba</button></p>' + dbDl(d, 0) + "</div>", "nar wide");
   rnInit();
@@ -61,11 +81,11 @@ function qbStatic(g, d, vw, blank) {
   var D = SQL.make(DBS[d]);
   if (vw) CHK.addViews(D, { vw: vw });
   g = typeof g === "string" ? QBE.parse(g, D) : g;
-  var C = g.cols, row = function (l, f) { return '<tr><th scope="row">' + l + "</th>" + C.map(function (c, i) { return "<td>" + (blank ? "&nbsp;" : f(c, i)) + "</td>"; }).join("") + (blank ? "<td>&nbsp;</td>" : "") + "</tr>"; }, TT = {}, nr = 1;
+  var C = g.cols, row = function (l, f) { return '<tr><th scope="row">' + l + "</th>" + C.map(function (c, i) { return "<td>" + (blank ? "&nbsp;" : f(c, i)) + "</td>"; }).join("") + (blank ? "<td>&nbsp;</td>" : '<td class="fil"></td>') + "</tr>"; }, TT = {}, nr = 1;
   QBE.TOTALS.forEach(function (t) { TT[t[0]] = t[1]; });
   C.forEach(function (c) { nr = Math.max(nr, c.crit.length); });
   if (blank) nr = 2;
-  var h = '<div class="rtw"><table class="qst">' + row("Mező:", function (c) { return esc(c.f); }) + row("Tábla:", function (c) { return esc(c.t); }) + (g.totals || blank ? row("Összesítés:", function (c) { return TT[c.total] || ""; }) : "") +
+  var h = '<div class="rtw"><table class="qst' + (blank ? " bl" : "") + '">' + row("Mező:", function (c) { return esc(c.f); }) + row("Tábla:", function (c) { return esc(c.t); }) + (g.totals || blank ? row("Összesítés:", function (c) { return TT[c.total] || ""; }) : "") +
     row("Rendezés:", function (c) { return { asc: "Növekvő", desc: "Csökkenő" }[c.sort] || ""; }) + row("Megjelenítés:", function (c) { return c.show !== false ? "☑" : "☐"; });
   for (var r = 0; r < nr; r++) (function (r) { h += row(r ? "vagy:" : "Feltétel:", function (c) { return esc(c.crit[r] || ""); }); })(r);
   if (blank) return h + "</table></div>";
