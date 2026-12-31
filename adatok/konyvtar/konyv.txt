@@ -1,0 +1,41 @@
+id	cim	szerzo	mufaj	ev	oldal
+1	Egri csillagok	Gárdonyi Géza	regény	1901	560
+2	A Pál utcai fiúk	Molnár Ferenc	regény	1906	220
+3	Abigél	Szabó Magda	regény	1970	430
+4	Toldi	Arany János	elbeszélő költemény	1846	120
+5	A kis herceg	Antoine de Saint-Exupéry	mese	1943	96
+6	Harry Potter és a bölcsek köve	J. K. Rowling	fantasy	1997	336
+7	Harry Potter és a Titkok Kamrája	J. K. Rowling	fantasy	1998	320
+8	A hobbit	J. R. R. Tolkien	fantasy	1937	310
+9	A Gyűrűk Ura	J. R. R. Tolkien	fantasy	1954	1200
+10	Tüskevár	Fekete István	regény	1957	380
+11	Vuk	Fekete István	regény	1965	140
+12	Az ember tragédiája	Madách Imre	dráma	1861	200
+13	Bánk bán	Katona József	dráma	1820	150
+14	Dűne	Frank Herbert	sci-fi	1965	680
+15	Galaxis útikalauz stopposoknak	Douglas Adams	sci-fi	1979	240
+16	Az ajtó	Szabó Magda	regény	1987	300
+17	Az arany ember	Jókai Mór	regény	1872	540
+18	A kőszívű ember fiai	Jókai Mór	regény	1869	620
+19	Légy jó mindhalálig	Móricz Zsigmond	regény	1920	290
+20	Árvácska	Móricz Zsigmond	regény	1941	180
+21	Édes Anna	Kosztolányi Dezső	regény	1926	260
+22	Pacsirta	Kosztolányi Dezső	regény	1924	190
+23	Sorstalanság	Kertész Imre	regény	1975	330
+24	Rómeó és Júlia	William Shakespeare	dráma	1597	140
+25	Hamlet	William Shakespeare	dráma	1603	190
+26	Alapítvány	Isaac Asimov	sci-fi	1951	270
+27	Én, a robot	Isaac Asimov	sci-fi	1950	250
+28	Solaris	Stanisław Lem	sci-fi	1961	230
+29	Állatfarm	George Orwell	regény	1945	130
+30	1984	George Orwell	regény	1949	350
+31	János vitéz	Petőfi Sándor	elbeszélő költemény	1845	90
+32	A helység kalapácsa	Petőfi Sándor	elbeszélő költemény	1844	70
+33	Micimackó	A. A. Milne	mese	1926	180
+34	Pinokkió kalandjai	Carlo Collodi	mese	1883	210
+35	Alice Csodaországban	Lewis Carroll	mese	1865	160
+36	Utas és holdvilág	Szerb Antal	regény	1937	280
+37	A Pendragon legenda	Szerb Antal	regény	1934	270
+38	Ábel a rengetegben	Tamási Áron	regény	1932	240
+39	Szent Péter esernyője	Mikszáth Kálmán	regény	1895	230
+40	A két koldusdiák	Mikszáth Kálmán	regény	1885	170

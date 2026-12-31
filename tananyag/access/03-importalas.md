@@ -1,0 +1,90 @@
+# Adatok importálása
+## Honnan jönnek az adatok?
+Az érettségin a táblák adatait szövegfájlban kapod, például `diak.txt` néven. Ez egyszerű szöveg: minden sor egy rekord, a mezőket egy **határolójel** választja el.
+```txt
+id	nev	osztaly	szuletett
+1	Kovács Anna	10.A	2010.03.14.
+2	Szűcs Bence	10.B	2009.11.02.
+```
+A mezők között itt láthatatlan **tabulátor** van. Más fájlokban pontosvesszővel vagy vesszővel találkozhatsz.
+@kulcs Importálás előtt nyisd meg a fájlt Jegyzettömbben, és nézd meg: mi a határoló, mi van az első sorban, jók-e az ékezetek?
+## A varázsló lépései
+**Külső adatok → Új adatforrás → Fájlból → Szövegfájl**, majd tallózd ki a fájlt. A **Szövegimportáló varázsló** ezeket kérdezi:
+1. **Tagolt** vagy fix szélességű a fájl? Az érettségin tagolt.
+2. Mi a **határolójel**? Itt kell bejelölni azt is, ha **az első sor tartalmazza a mezőneveket**.
+3. A **Speciális…** gombnál a **Kódlap**. Ha az ékezetek hibásak, ezt állítsd át, általában **Unicode (UTF-8)** értékre.
+4. Az egyes mezők **adattípusa**.
+5. Az **elsődleges kulcs**: saját kulcsot választasz, vagy az Access ad hozzá egyet.
+6. A tábla **neve**.
+## A kódolás
+A számítógép a betűket is számként tárolja. Hogy melyik szám melyik betű, azt a kódolás mondja meg. Ha rossz kódlappal olvasod a fájlt, a **Szűcs** névből **SzĹ±cs** lesz.
+@hiba SzĹ±cs, KovĂˇcs || Az UTF-8 kódolású fájlt a varázsló régi, közép-európai kódlappal olvassa. || Speciális… → Kódlap: Unicode (UTF-8). Nem kell kézzel javítani egyetlen nevet sem!
+@hiba Importálási hibák tábla keletkezett || Néhány érték nem fért bele a beállított típusba, például szöveg került egy Szám mezőbe. || Nézd meg, melyik mező hibás. Töröld a táblát, és importáld újra a helyes típussal.
+## Mit ellenőrizz utána?
+- Minden rekord megérkezett? Az Adatlap nézet alján látod a számukat.
+- Nem lett-e az első rekordból mezőnév, vagy a mezőnevekből rekord?
+- Tervező nézetben jók-e a típusok, a helyén van-e a kulcs?
+@kulcs A rossz importot nem javítgatni kell, hanem törölni és megismételni. Így gyorsabb.
+## Összefoglalás
+- Határoló, fejléc, kódolás, típusok, kulcs: ezt az öt dolgot állítod be.
+- Hibás ékezet esetén a kódlapot kell módosítani.
+- Import után mindig ellenőrizd a rekordok számát és a típusokat.
+
+%% teszt
+Importálás után a nevek így néznek ki: `TĂłth ĂgnesĂ©`. Mi a teendő?
++ Újra importálom, a kódlapot Unicode (UTF-8) értékre állítva.
+- Kézzel kijavítom a hibás betűket.
+- A mező típusát Számra állítom.
+- Más határolójelet választok.
+= A fájl jó, csak rossz kódlappal olvastuk. A kézi javítás lassú, és biztosan marad benne hiba.
+%% teszt
+A tábla első rekordja ez lett: `id`, `nev`, `osztaly`. Mit felejtettünk el?
+- az elsődleges kulcsot beállítani
++ jelezni, hogy az első sor a mezőneveket tartalmazza
+- a határolójelet kiválasztani
+- a táblát elmenteni
+= Emiatt ráadásul minden mező szöveg típusú lett, hiszen az első rekordban szöveg áll.
+%% beiros
+Milyen láthatatlan karakter választja el a mezőket a „tabulátorral tagolt” fájlban?
++ tabulátor | tab | a tabulátor
+~ A billentyűzet bal oldalán is van ilyen gomb.
+= A tabulátor egyetlen karakter, akkor is, ha szélesebb helyet foglal, mint egy szóköz.
+%% teszt
+Egy mezőben ilyen értékek vannak: `06301234567`, `06209876543`. Milyen típussal importálod?
++ Rövid szöveg
+- Szám
+- Dátum/idő
+- Igen/Nem
+= Szám esetén a kezdő nulla elveszne, és a telefonszámmal amúgy sem számolunk.
+%% teszt
+A `meres.txt` fájl sorai: `2026.03.01.;Kalocsa;12,5`. Mi a határolójel?
+- vessző
++ pontosvessző
+- pont
+- szóköz
+= A vessző itt tizedesjel: 12,5 fok. Ezért is használnak nálunk inkább pontosvesszőt vagy tabulátort.
+%% import
+Importáld a `tanulo.txt` fájlt! Állíts be mindent, amíg az előnézet jó nem lesz.
+```fajl tanulo.txt
+id\tnev\tosztaly\tszuletett\tkollegista
+1\tKovács Anna\t10.A\t2010.03.14.\tIgaz
+2\tSzűcs Bence\t10.B\t2009.11.02.\tHamis
+3\tTóth Ágnes\t10.A\t2010.06.21.\tHamis
+4\tFülöp Zoé\t11.C\t2008.12.30.\tIgaz
+5\tŐri Márk\t11.C\t2009.01.17.\tHamis
+```
+imp: sep=tab; hdr=1; enc=utf8; types=sza,szo,szo,dat,ign; key=0
+~ Az előnézetben kövesd, mi változik: először a határolót találd meg.
+~ Ha az ékezetek hibásak, a kódlapot kell átállítani.
+%% import
+Ebben a fájlban nincs fejléc, és egyik mező sem egyedi. Importáld így is hibátlanul!
+```fajl meres.txt
+2026.03.01.;Kalocsa;12
+2026.03.01.;Fülöpjakab;11
+2026.03.02.;Kalocsa;14
+2026.03.02.;Őrbottyán;9
+2026.03.03.;Kalocsa;12
+```
+imp: sep=pv; hdr=0; enc=cp1250; types=dat,szo,sza; key=auto
+~ Nézd meg az első sort: mezőneveket látsz, vagy már adatokat?
+~ Van olyan mező, amelynek minden értéke különbözik? Ha nincs, kérj az Accesstől új azonosítót.

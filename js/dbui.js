@@ -1,0 +1,189 @@
+/* Az adatbázisos felület közös elemei: eredménytábla, adatbázis-ábra (táblák és kapcsolatok), adatlap (rendezés, szűrés, keresés)
+   és az SQL-szerkesztő. A lekérdezéstervező-rács a js/qbe.js-ben van. */
+
+/* ---- eredménytábla ---- */
+var DB_MAX = 100;
+function dbCells(res, ac, a, b) {
+  return res.rows.slice(a, b).map(function (r) {
+    return "<tr>" + r.map(function (v, i) {
+      var c = res.cols[i], s = SQL.show(v, c, ac), num = c.t === "int" || c.t === "dec";
+      return '<td class="' + (num ? "nu" : "") + (v === null ? " nl" : "") + '">' + (v === null ? (ac ? "" : "NULL") : c.t === "bool" && ac ? '<span aria-label="' + (v ? "Igaz" : "Hamis") + '">' + s + "</span>" : esc(s)) + "</td>";
+    }).join("") + "</tr>";
+  }).join("");
+}
+var dbRes = [];   /* a kirakott eredmények a „További sorok” gombhoz */
+function dbTable(res, ac, cap) {
+  dbRes.push(res);
+  var k = dbRes.length - 1, n = res.rows.length;
+  return '<div class="rtw" tabindex="0" role="region" aria-label="' + (cap || "Eredménytábla") + '"><table class="rt"><thead><tr>' + res.cols.map(function (c) { return '<th scope="col">' + esc(c.n) + "</th>"; }).join("") +
+    "</tr></thead><tbody>" + dbCells(res, ac, 0, DB_MAX) + '</tbody></table></div><p class="rtn">' + (n ? n + " " + (ac ? "rekord" : "sor") : ac ? "Nincs találat (0 rekord)." : "A MySQL üres eredményhalmazt adott vissza (0 sor).") +
+    (n > DB_MAX ? ', ebből ' + DB_MAX + ' látszik. <button type="button" class="lnk" onclick="dbMore(this,' + k + "," + (ac ? 1 : 0) + ')">Az összes mutatása</button>' : "") + "</p>";
+}
+function dbMore(b, k, ac) {
+  var p = b.parentNode, r = dbRes[k];
+  p.previousElementSibling.querySelector("tbody").insertAdjacentHTML("beforeend", dbCells(r, ac, DB_MAX, 5000));
+  p.textContent = r.rows.length + (ac ? " rekord" : " sor");
+}
+
+/* ---- az adatbázis szerkezete ---- */
+function dbCol(s) { var p = s.split(" "); return { n: p[0], t: p[1].replace("?", ""), len: (/ (\d+)\??/.exec(s) || [])[1], pk: / pk/.test(s), ai: / ai/.test(s), ref: (/>(\S+)/.exec(s) || [])[1] }; }
+var AC_TYPE = { int: "Szám", dec: "Szám (dupla)", str: "Rövid szöveg", date: "Dátum/idő", time: "Dátum/idő", datetime: "Dátum/idő", bool: "Igen/Nem" };
+var MY_TYPE = { int: "INT", dec: "DOUBLE", str: "VARCHAR", date: "DATE", time: "TIME", datetime: "DATETIME", bool: "BOOLEAN" };
+function dbType(c, ac) { return ac ? (c.ai ? "Számláló" : AC_TYPE[c.t]) : MY_TYPE[c.t] + (c.t === "str" ? "(" + (c.len || 50) + ")" : ""); }
+/* a táblák kártyái; a kapcsolatokat az idegen kulcs melletti nyíl és felirat jelöli (szöveggel is olvasható) */
+function dbSchema(d, ac) {
+  var D = DBS[d];
+  return '<div class="sch">' + Object.keys(D.t).map(function (n) {
+    return '<div class="sct"><b class="scn">' + n + '</b><ul>' + D.t[n].c.map(function (s, i) {
+      var c = dbCol(s);
+      return '<li title="' + esc(D.t[n].i[i]) + '"><span class="scf">' + (c.pk ? '<span class="pk" title="elsődleges kulcs">🔑</span>' : "") + "<code>" + c.n + "</code></span><small>" + dbType(c, ac) +
+        (c.ref ? '</small><small class="fk">🔗 ' + c.ref : "") + "</small></li>";
+    }).join("") + "</ul></div>";
+  }).join("") + "</div>";
+}
+/* „Az adatbázis” lenyitható doboz a feladatok fölött: szerkezet, a mezők jelentése és az adatok */
+function dbBox(d, ac, open) {
+  if (!d) return "";
+  var D = DBS[d], T = Object.keys(D.t);
+  return '<details class="dbx"' + (open ? " open" : "") + '><summary>🗄️ Az adatbázis: ' + esc(D.c) + " <small>(" + T.join(", ") + ")</small></summary><p>" + esc(D.d) + "</p>" + dbSchema(d, ac) +
+    '<div class="dbt" role="group" aria-label="Táblák adatai">' + T.map(function (n) { return '<button type="button" class="chip" aria-pressed="false" onclick="dbPeek(this,\'' + d + "','" + n + "'," + (ac ? 1 : 0) + ')">📄 ' + n + " adatai</button>"; }).join("") +
+    '<button type="button" class="chip" aria-pressed="false" onclick="dbMean(this,\'' + d + '\')">ℹ️ A mezők jelentése</button></div><div class="dbp"></div></details>';
+}
+function dbTog(b) {
+  var on = b.getAttribute("aria-pressed") === "true", box = b.closest(".dbx").querySelector(".dbp");
+  b.parentNode.querySelectorAll(".chip").forEach(function (x) { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
+  if (on) { box.innerHTML = ""; return null; }
+  b.classList.add("on"); b.setAttribute("aria-pressed", "true");
+  return box;
+}
+function dbPeek(b, d, n, ac) { var x = dbTog(b); if (x) x.innerHTML = dsHtml(d, n, ac); }
+function dbMean(b, d) {
+  var x = dbTog(b), D = DBS[d];
+  if (x) x.innerHTML = Object.keys(D.t).map(function (n) { return "<p><b>" + n + "</b></p><ul>" + D.t[n].c.map(function (s, i) { return "<li><code>" + s.split(" ")[0] + "</code>: " + esc(D.t[n].i[i]) + "</li>"; }).join("") + "</ul>"; }).join("");
+}
+
+/* ---- adatlap: egy tábla adatai rendezéssel, szűréssel és kereséssel, mint az Access Adatlap nézetében ---- */
+var DS = {}, DSN = 0;
+function dsHtml(d, n, ac) {
+  var T = DBS[d].t[n], id = "ds" + (++DSN), cols = T.c.map(dbCol);
+  DS[id] = { cols: cols, all: T.r, ac: ac, s: -1, desc: false, f: {}, q: "", n: n };
+  return '<div class="ds" id="' + id + '"><div class="dsb"><label>🔍 <input type="search" class="o" placeholder="Keresés a táblában…" oninput="dsQ(\'' + id + '\',this.value)"></label>' +
+    '<button type="button" class="btn gh" onclick="dsClear(\'' + id + '\')">Szűrők törlése</button></div><div class="dsv">' + dsBody(id) + "</div></div>";
+}
+function dsRows(o) {
+  var R = o.all.filter(function (r) {
+    if (o.q && !r.some(function (v, i) { return v !== null && SQL.fold(SQL.show(v, o.cols[i], 1)).indexOf(SQL.fold(o.q)) >= 0; })) return false;
+    for (var k in o.f) if (String(r[k]) !== o.f[k]) return false;
+    return true;
+  });
+  if (o.s >= 0) R = R.slice().sort(function (a, b) { var x = a[o.s], y = b[o.s], c = x === null || y === null ? (x === y ? 0 : x === null ? -1 : 1) : typeof x === "number" ? x - y : SQL.strCmp(x, y); return o.desc ? -c : c; });
+  return R;
+}
+function dsBody(id) {
+  var o = DS[id], R = dsRows(o), act = o.q || Object.keys(o.f).length;
+  return '<div class="rtw" tabindex="0" role="region" aria-label="A(z) ' + o.n + ' tábla adatai"><table class="rt"><thead><tr>' + o.cols.map(function (c, i) {
+    return '<th scope="col" aria-sort="' + (o.s === i ? (o.desc ? "descending" : "ascending") : "none") + '"><button type="button" class="dsh" onclick="dsSort(\'' + id + "'," + i + ')" title="Rendezés a(z) ' + c.n + ' mező szerint">' + c.n + '<span aria-hidden="true">' + (o.s === i ? (o.desc ? " ↓" : " ↑") : "") + "</span></button></th>";
+  }).join("") + "</tr></thead><tbody>" + R.slice(0, 200).map(function (r) {
+    return "<tr>" + r.map(function (v, i) { var c = o.cols[i]; return '<td class="' + (/int|dec/.test(c.t) ? "nu" : "") + (v === null ? " nl" : "") + (o.f[i] != null ? " fl" : "") + '" ondblclick="dsF(\'' + id + "'," + i + ',this)" data-v="' + esc(String(v)).replace(/"/g, "&quot;") + '" title="Dupla kattintás: szűrés erre az értékre">' + (v === null ? (o.ac ? "" : "NULL") : esc(SQL.show(v, c, o.ac))) + "</td>"; }).join("") + "</tr>";
+  }).join("") + '</tbody></table></div><p class="rtn">Rekord: ' + R.length + " / " + o.all.length + (act ? " · <b>Szűrt</b>" : "") + (R.length > 200 ? " (az első 200 látszik)" : "") + "</p>";
+}
+function dsUp(id) { var e = $(id); if (e) e.querySelector(".dsv").innerHTML = dsBody(id); }
+function dsSort(id, i) { var o = DS[id]; if (o.s === i) { if (o.desc) o.s = -1; else o.desc = true; } else { o.s = i; o.desc = false; } dsUp(id); }
+function dsF(id, i, td) { var o = DS[id], v = td.dataset.v; if (o.f[i] === v) delete o.f[i]; else o.f[i] = v; dsUp(id); }
+function dsQ(id, v) { DS[id].q = v; dsUp(id); }
+function dsClear(id) { var o = DS[id]; o.f = {}; o.q = ""; o.s = -1; $(id).querySelector("input").value = ""; dsUp(id); }
+
+/* ---- hibaüzenet: az eredeti szöveg és „emberi nyelven” ---- */
+function dbErr(e, ac) {
+  return '<div class="hb er" role="alert"><b>⚠️ ' + (ac ? "Az Access hibaüzenete" : "MySQL-üzenet") + '</b><code class="hbe">' + esc(ac ? e.message : "#" + e.code + " - " + e.en) + "</code>" + (e.hu ? "<p><span>Emberi nyelven:</span> " + e.hu + "</p>" : "") + "</div>";
+}
+
+/* ---- SQL-szerkesztő ---- */
+var editors = {}, RN_N = 0, DRAFT = {};   /* DRAFT: a félbehagyott megoldások, amíg az oldal nyitva van */
+var QUICK_KEYS = [["SELECT ", "SELECT"], ["FROM ", "FROM"], ["WHERE ", "WHERE"], ["*", "*"], ["=", "="], ["<", "<"], [">", ">"], ["'", "'"], ["%", "%"], ["(", "("], [")", ")"], [",", ","], [".", "."], [";", ";"], ["_", "_"]];
+/* opt: { db: adatbázis neve vagy "", task: [p, j], q: feladat, cb: függvény(eredmény), free: szabad szerkesztő (az adatbázis megőrzi az állapotát), ck: ellenőrzés gomb } */
+function sqHtml(code, opt) {
+  opt = opt || {};
+  var id = "rn" + (++RN_N), dk = opt.task ? qkeyS(opt.task) : opt.dk || null, cur = dk && DRAFT[dk] != null ? DRAFT[dk] : code;
+  editors[id] = { orig: code, task: opt.task || null, q: opt.q || null, db: opt.db || "", cb: opt.cb || null, free: opt.free, S: opt.S || null, dk: dk };
+  return '<div class="rn sqe" id="' + id + '"><div class="ed"><pre class="hlp" aria-hidden="true"></pre>' +
+    '<textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="SQL-utasítás" aria-describedby="' + id + 'h" rows="' + Math.max(5, Math.min(16, cur.split("\n").length + 1)) +
+      '" oninput="rnSync(\'' + id + '\')" onscroll="rnScroll(\'' + id + '\')" onkeydown="rnKey(event,\'' + id + '\')">' + esc(cur) + "</textarea></div>" +
+    '<p class="kbh" id="' + id + 'h">Ctrl+Enter: futtatás · Tab: behúzás (Esc után a Tab továbblép)</p>' +
+    '<div class="qk" role="toolbar" aria-label="Gyorsbillentyűk">' + QUICK_KEYS.map(function (q, n) { return '<button type="button" onmousedown="event.preventDefault()" onclick="rnQuick(\'' + id + "'," + n + ')">' + esc(q[1]) + "</button>"; }).join("") + "</div>" +
+    '<div class="rb"><button class="btn" onclick="sqRun(\'' + id + '\')">▶ Futtatás</button>' +
+    (opt.ck ? '<button class="btn ck" onclick="sqCheck(\'' + id + '\')">✔ Ellenőrzés</button>' : "") +
+    '<button class="btn gh" onclick="rnReset(\'' + id + '\')">↺ Eredeti</button>' +
+    (opt.free ? '<button class="btn gh" onclick="sqSave(\'' + id + '\')" title="Letöltés .sql fájlként">💾 Letöltés</button><label class="btn gh fl" title="Saját .sql fájl megnyitása">📎 Megnyitás<input type="file" accept=".sql,.txt,text/plain" onchange="sqFile(event,\'' + id + '\')" hidden></label><button class="btn gh" onclick="sqShare(\'' + id + '\')">🔗 Megosztás linkkel</button>' : "") +
+    '</div><div class="rres" aria-live="polite"></div><div class="rout2"></div></div>';
+}
+function qkeyS(t) { return t[0] === "0-0" || t[0] === "0-1" ? t.join("/") : qkey(t[0], t[1]); }
+function rnSync(id) { var r = $(id), t = r.querySelector("textarea"); r.querySelector(".hlp").innerHTML = highlight(t.value) + "\n"; rnScroll(id); if (editors[id].dk) DRAFT[editors[id].dk] = t.value; }
+function rnScroll(id) { var r = $(id), t = r.querySelector("textarea"), h = r.querySelector(".hlp"); h.scrollTop = t.scrollTop; h.scrollLeft = t.scrollLeft; }
+function rnPut(t, s) { t.focus(); if (!document.execCommand || !document.execCommand("insertText", false, s)) { var a = t.selectionStart; t.value = t.value.slice(0, a) + s + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = a + s.length; } }
+function rnQuick(id, n) { rnPut($(id).querySelector("textarea"), QUICK_KEYS[n][0]); rnSync(id); }
+function rnKey(e, id) {
+  var E = editors[id], t = e.target;
+  if (e.key === "Escape") { E.esc = 1; return; }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sqRun(id); return; }
+  if (e.key === "Tab" && !E.esc && !e.shiftKey) { e.preventDefault(); rnPut(t, "  "); rnSync(id); }
+  E.esc = 0;
+}
+function rnInit(root) { (root || document).querySelectorAll(".sqe").forEach(function (r) { if (editors[r.id]) rnSync(r.id); }); (root || document).querySelectorAll(".qb").forEach(function (r) { qbDraw(r.id); }); }
+function rnReset(id) { $(id).querySelector("textarea").value = editors[id].orig; rnSync(id); sqOut(id, "", ""); }
+function sqVal(id) { return $(id).querySelector("textarea").value; }
+function sqOut(id, a, b) { var r = $(id); r.querySelector(".rres").innerHTML = a; r.querySelector(".rout2").innerHTML = b; }
+/* több utasítás eredménye egymás után */
+function sqResults(L) {
+  return L.map(function (x, i) {
+    var h = L.length > 1 ? '<pre class="sqs">' + highlight(x.src || "") + "</pre>" : "";
+    if (x.ok) return h + '<p class="okl">✅ ' + esc(x.ok) + "</p>";
+    return h + dbTable(x) + (x.warn && x.warn.length ? '<p class="wnl">⚠️ A(z) <code>' + x.warn.map(esc).join("</code>, <code>") + "</code> mező sem a <code>GROUP BY</code>-ban, sem aggregáló függvényben nem szerepel: a MariaDB csoportonként egy <b>tetszőleges</b> értéket mutat belőle.</p>" : "");
+  }).join("");
+}
+function sqSess(E) { return SQL.open(E.db ? [SQL.make(DBS[E.db])] : []); }
+function sqRun(id) {
+  var E = editors[id], s = sqVal(id), S = E.free ? E.S || (E.S = sqSess(E)) : sqSess(E);
+  if (!s.trim()) { sqOut(id, '<span class="bd">Még nem írtál utasítást.</span>', ""); return; }
+  State.rn = (State.rn || 0) + 1; checkBadges(); save();
+  try {
+    var L = S.run(s), dml = !E.free && L.some(function (x) { return x.ok; });
+    sqOut(id, "", sqResults(L) + (dml ? '<p class="kbh">Minden futtatás az eredeti adatbázisból indul, így nyugodtan kísérletezhetsz.' + (L.some(function (x) { return x.cols; }) ? "" : " Ha látni szeretnéd a változást, írj a végére egy <code>SELECT</code>-et is.") + "</p>" : ""));
+    if (E.free && window.sqFreeUp) sqFreeUp(E);
+  } catch (e) {
+    if (!(e instanceof SQL.SqlError)) throw e;
+    sqOut(id, "", (e.done ? sqResults(e.done) : "") + dbErr(e)); sqMark(id, e);
+    if (E.free && window.sqFreeUp) sqFreeUp(E);
+  }
+}
+/* a kurzor a hiba helyére ugrik */
+function sqMark(id, e) { if (e.pos > 0) { var t = $(id).querySelector("textarea"); try { t.setSelectionRange(e.pos, Math.min(t.value.length, e.pos + 1)); } catch (x) {} } }
+function sqCheck(id) {
+  var E = editors[id], s = sqVal(id);
+  if (E.task && locked(E.task[0], E.task[1]) && !reviewMode) return;
+  if (!s.trim()) { sqOut(id, '<span class="bd">Még nem írtál megoldást.</span>', ""); return; }
+  dbVerdict(id, CHK.task(E.q, s), false);
+}
+/* az ellenőrzés eredményének kiírása; helyes válasznál a feladat lezárása */
+function dbVerdict(id, r, ac) {
+  var E = editors[id], tab = r.res ? dbTable(r.res, ac) : "";
+  if (E.cb) return E.cb(r, id);
+  if (E.task && E.task[0] === "0-0" && LAP && LAP.nf) { lapTry(E.task[1], r.ok, r); return; }
+  if (r.ok) { sqOut(id, '<span class="gd">✔ Helyes megoldás! Több különböző adattal is kipróbáltam.</span>', tab); if (E.task) onCorrect(E.task[0], E.task[1]); }
+  else { if (E.task) bad(E.task[0], E.task[1]); sqOut(id, r.err ? "" : '<div class="bdm"><b>Még nem jó.</b> ' + r.msg + "</div>", (r.err ? dbErr(r.err, ac) : "") + tab); }
+}
+function dlFile(name, txt, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: type || "text/plain;charset=utf-8" })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); }
+function sqSave(id) { State.sv = (State.sv || 0) + 1; checkBadges(); save(); dlFile("lekerdezes.sql", sqVal(id)); toast("Letöltve: lekerdezes.sql"); }
+function sqFile(e, id) { var f = e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 2e6) return toast("Ez a fájl túl nagy (legfeljebb 2 MB)."); f.text().then(function (t) { $(id).querySelector("textarea").value = t.replace(/\r/g, ""); rnSync(id); toast("Megnyitva: " + f.name); }); }
+function b64e(t) { var b = new TextEncoder().encode(t), s = ""; b.forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64d(t) { var s = atob(t.replace(/-/g, "+").replace(/_/g, "/")), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
+function copyLink(h) { var u = location.href.split("#")[0] + h; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast("A link a vágólapra került."); }).catch(function () { prompt("Másold ki a linket:", u); }); }
+function sqShare(id) { copyLink("#q=" + b64e(JSON.stringify({ d: editors[id].db, s: sqVal(id) }))); }
+/* „Kipróbálom” gomb a példák alatt */
+function rnTry(b, k) {
+  var x = tryCodes[k], box = b.closest(".trys").nextElementSibling;
+  if (box.innerHTML) { box.innerHTML = ""; return; }
+  box.innerHTML = x.k === "racs" ? qbHtml(x.g, { db: x.db }) + dbBox(x.db, 1) : sqHtml(x.s, { db: x.db }) + dbBox(x.db, 0);
+  rnInit(box);
+  if (x.k === "racs") qbView(box.querySelector(".qb").id, "ds"); else sqRun(box.querySelector(".rn").id);
+}

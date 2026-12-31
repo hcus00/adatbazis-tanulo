@@ -1,0 +1,25 @@
+id	nev	kategoria	ar	keszlet
+1	Spirálfüzet A4	füzet	690	140
+2	Spirálfüzet A5	füzet	490	210
+3	Kockás füzet	füzet	290	320
+4	Golyóstoll, kék	írószer	180	500
+5	Golyóstoll, piros	írószer	180	45
+6	Zselés toll	írószer	420	130
+7	Grafitceruza HB	írószer	150	400
+8	Szövegkiemelő szett	írószer	1490	60
+9	Radír	írószer	210	0
+10	Körző	geometria	1890	25
+11	Vonalzó 30 cm	geometria	390	85
+12	Szögmérő	geometria	350	70
+13	Számológép	elektronika	5490	18
+14	Pendrive 64 GB	elektronika	3290	40
+15	Fülhallgató	elektronika	6990	12
+16	Egér	elektronika	4590	0
+17	Hátizsák	táska	14990	9
+18	Tolltartó	táska	2990	33
+19	Tornazsák	táska	2490	27
+20	Vízfesték	művészet	1990	22
+21	Ecsetkészlet	művészet	2290	16
+22	Rajzlap A3	művészet	890	75
+23	Iskolai naptár	egyéb	1290	50
+24	Matricacsomag	egyéb	590	0

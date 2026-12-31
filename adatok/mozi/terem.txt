@@ -1,0 +1,6 @@
+id	nev	ferohely
+1	Latabár	180
+2	Karády	120
+3	Jávor	90
+4	Páger	60
+5	Dajka	40

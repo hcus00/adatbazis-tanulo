@@ -1,0 +1,21 @@
+id	cim	mufaj	perc	korhatar	szinkronos
+1	Csillagközi postás	sci-fi	128	12	-1
+2	A sárkány gyomra	fantasy	141	12	-1
+3	Nagyi titkos élete	vígjáték	96	0	0
+4	Éjféli vonat	thriller	113	16	0
+5	Pingvinek a sivatagban	animáció	84	0	-1
+6	Az utolsó sakkjátszma	dráma	122	12	0
+7	Zűrös osztálykirándulás	vígjáték	101	6	0
+8	Mélytengeri csend	thriller	118	16	-1
+9	Robotok nyara	animáció	92	6	-1
+10	Szerelem wifi nélkül	vígjáték	99	12	0
+11	A Balaton kincse	kaland	107	6	0
+12	Kód: Vörös	akció	132	16	-1
+13	Vihar a hegyen	dráma	137	12	-1
+14	Hóember kerestetik	animáció	79	0	-1
+15	Kalandor nagyapám	kaland	116	6	0
+16	Zárt ajtók	horror	94	18	-1
+17	A tükör túloldala	fantasy	150	12	-1
+18	Villámfutam	akció	109	12	-1
+19	Szomszédok háborúja	vígjáték	103	12	0
+20	Elfelejtett bolygó	sci-fi	155	16	-1

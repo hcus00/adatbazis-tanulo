@@ -1,0 +1,5 @@
+id	nev	km	dij
+1	Családi futam	2,5	1500
+2	Ötös	5	3500
+3	Tízes	10	5000
+4	Félmaraton	21,1	8500
