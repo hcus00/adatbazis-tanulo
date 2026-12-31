@@ -150,6 +150,7 @@ var QBE = (function () {
       }
       if (/^["']/.test(t) && (t.match(/"/g) || []).length % 2) err("Érvénytelen karakterlánc", "A szöveget elkezdted, de nem zártad le idézőjellel.", at);
       if (/^\(\s*select\b/i.test(t) && closes(t)) return { e: { k: "sub", sel: sub(t.slice(1, -1)) }, d: t };
+      if (/\(\s*select\b/i.test(t)) return { e: expr(t, at), d: t };   /* kifejezés, amelyben segédlekérdezés is van */
       if (/^-?\d+([.,]\d+)?$/.test(t) && ty !== "str" && !/^(date|time|datetime)$/.test(ty)) { var v = +t.replace(",", "."); return { e: { k: "lit", v: v, t: v % 1 ? "dec" : "int", sc: 0 }, d: String(v).replace(".", ",") }; }
       if (/^#[^#]*#$/.test(t) || !/^str$/.test(ty) && (/^\d{4}[-. ]+\d{1,2}[-. ]+\d{1,2}\.?$/.test(t) || /^\d{1,2}:\d\d(:\d\d)?$/.test(t))) {
         var s1 = t.replace(/#/g, ""), dd = SQL.normDT(s1), tt = SQL.normTime(s1);

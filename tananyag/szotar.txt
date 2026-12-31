@@ -1,0 +1,44 @@
+adatbázis || Összetartozó, rendezetten tárolt adatok gyűjteménye, általában több összekapcsolt táblában. || access/fogalmak
+adatbázis-kezelő rendszer || Az a program, amely az adatokat tárolja, védi és visszakeresi. Ilyen az Access és a MariaDB. || access/adatbazis-a-gepen
+adatlap nézet || Az Accessben a tábla vagy lekérdezés tartalmát, a rekordokat mutató nézet. || access/adatbazis-a-gepen
+adattípus || Megadja, milyen értéket tárolhat egy mező: szám, szöveg, dátum, igen/nem. || access/fogalmak
+aggregáló függvény || Sok rekordból egy értéket számol: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`. || access/aggregalo-fuggvenyek
+álnév || Egy tábla vagy oszlop ideiglenes új neve a lekérdezésben: `diak AS d`. || sql/adatok-tobb-tablabol
+AUTO_INCREMENT || A MariaDB magától adja a következő sorszámot. Accessben a Számláló típus. || sql/tablak-letrehozasa
+beszúrás || Új rekord felvétele: `INSERT INTO … VALUES …`. || sql/adatmodositas
+csoportosítás || Az azonos értékű rekordok közös kezelése, hogy csoportonként lehessen számolni: `GROUP BY`. || access/aggregalo-fuggvenyek
+csúcsérték || Accessben az eredmény első néhány sora. SQL-ben `TOP`, a MariaDB-ben `LIMIT`. || access/elso-rekordok
+Descartes-szorzat || Két tábla minden rekordja minden rekorddal párosítva. Hiányzó illesztésnél keletkezik. || access/adatok-tobb-tablabol
+egybevetés || A szövegek összehasonlításának és rendezésének szabálya (`COLLATE`). Magyarul: `utf8_hungarian_ci`. || sql/adatbazis-a-gepen
+egyedi értékek || Az eredmény egyforma soraiból csak egy marad. SQL-ben `DISTINCT`. || access/adatok-tobb-tablabol
+elsődleges kulcs || Az a mező (vagy mezők együtt), amely minden rekordot egyértelműen azonosít. Nem lehet üres és nem ismétlődhet. || access/fogalmak
+feltétel || Megszabja, mely rekordok kerülnek az eredménybe. SQL-ben `WHERE`, csoportokra `HAVING`. || access/feltetelek
+helyettesítő karakter || Mintában tetszőleges karaktert jelöl: Accessben `*` és `?`, MariaDB-ben `%` és `_`. || access/szoveg
+hivatkozási integritás || Az a szabály, hogy idegen kulcs csak létező rekordra hivatkozhat. || access/adatbazis-a-gepen
+idegen kulcs || Olyan mező, amely egy másik tábla elsődleges kulcsára mutat. || access/fogalmak
+illesztés || Két tábla rekordjainak összepárosítása egy feltétel szerint, például `INNER JOIN … ON …`. || access/adatok-tobb-tablabol
+importálás || Adatok beolvasása fájlból az adatbázisba. || access/importalas
+kapcsolat || Két tábla összetartozása az elsődleges és az idegen kulcs mentén. Fajtái: 1:1, 1:N, N:M. || access/fogalmak
+kapcsolótábla || Több a többhöz kapcsolatot két 1:N kapcsolatra bontó tábla. || sql/fogalmak
+karakterkódolás || Megadja, melyik betűnek melyik szám felel meg. Magyar szöveghez az UTF-8 a legjobb választás. || access/importalas
+külső illesztés || Az egyik tábla minden rekordját megtartja, párral vagy anélkül: `LEFT JOIN`. || sql/egyedi-kapcsolatok
+lekérdezés || Az adatbázisnak feltett, elmenthető kérdés. Az eredménye táblázat. || access/valaszto-lekerdezes
+MariaDB || Ingyenes, nyílt forráskódú adatbázis-kiszolgáló, a XAMPP része. || sql/adatbazis-a-gepen
+mező || A tábla egy oszlopa, a rekordok egy tulajdonsága. || access/fogalmak
+mintaillesztés || Szöveg keresése részlet alapján a `Like` művelettel. || access/szoveg
+NULL || Hiányzó, ismeretlen adat. Nem nulla és nem üres szöveg. || access/hianyzo-adat
+önkapcsolat || A tábla idegen kulcsa saját magára mutat, például egy gondozó mentora is gondozó. || access/egyedi-kapcsolatok
+összetett kulcs || Több mezőből álló elsődleges kulcs, a mezők együttes értéke egyedi. || sql/fogalmak
+phpMyAdmin || Böngészőben futó felület a MariaDB kezeléséhez. || sql/adatbazis-a-gepen
+redundancia || Felesleges adatismétlődés, amely ellentmondásokhoz vezethet. || sql/fogalmak
+rekord || A tábla egy sora, egyetlen dolog összetartozó adatai. || access/fogalmak
+relációs adatbázis || Összekapcsolt táblákból álló adatbázis. || sql/fogalmak
+rendezési kulcs || Az a mező, amely szerint sorba rendezünk. Több is lehet, az első a legerősebb. || access/rendezes
+segédlekérdezés || Másik lekérdezésbe ágyazott vagy annak forrásául szolgáló lekérdezés. || access/segedlekerdezesek
+SQL || Szabványos nyelv relációs adatbázisok létrehozására, módosítására és lekérdezésére. || sql/fogalmak
+számított mező || Kifejezéssel előállított új oszlop, például `Érték: [ar]*[keszlet]`. || access/szamitott-ertekek
+tábla || Azonos felépítésű rekordok gyűjteménye, sorokkal és oszlopokkal. || access/fogalmak
+tervező nézet || Accessben a tábla szerkezetének vagy a lekérdezés rácsának szerkesztésére való nézet. || access/valaszto-lekerdezes
+tervezőrács || Az Access lekérdezéstervezőjének alsó része: mező, tábla, rendezés, megjelenítés, feltétel. || access/valaszto-lekerdezes
+XAMPP || Telepítőcsomag, benne az Apache webkiszolgáló, a MariaDB és a phpMyAdmin. || sql/adatbazis-a-gepen
+záradék || Az SQL-utasítás egy része, például `WHERE` vagy `ORDER BY`. || sql/valaszto-lekerdezes

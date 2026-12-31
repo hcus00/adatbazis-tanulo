@@ -35,7 +35,7 @@ var PROJECTS = [
     plus: ["Tervezz harmadik táblát (például műfajok vagy nézőtársak).", "Írj lekérdezést, amely megadja a filmek átlagpontszámát.", "Az SQL-szerkesztőben <b>📥 .sql fájlba</b> is mentheted, és importálhatod a XAMPP-ba."] },
   { id: "foglaltsag", ic: "🏨", t: "Szállodai foglaltság", k: "SQL", lv: "sql/segedlekerdezesek", db: "szalloda",
     d: "Mely szobák voltak szabadon egy adott éjszakán? A foglalási rendszerek leggyakoribb kérdése segédlekérdezéssel.",
-    s: "SELECT szam, tipus, ferohely, ar\nFROM szoba\nWHERE id NOT IN (\n  SELECT szobaid\n  FROM foglalas\n  WHERE erkezes <= '2026-07-15' AND tavozas > '2026-07-15'\n)\nORDER BY ar;",
+    s: "SELECT szam, tipus, ferohely, ar\nFROM szoba\nWHERE id NOT IN (\n  SELECT szobaid\n  FROM foglalas\n  WHERE erkezes <= '2026-06-20' AND tavozas > '2026-06-20'\n)\nORDER BY ar;",
     steps: ["Miért <code>&gt;</code> a távozásnál, és nem <code>&gt;=</code>?", "Írd át úgy, hogy legalább 3 férőhelyes szobát keressen.", "Futtasd külön a belső lekérdezést: mit ad vissza?"],
     plus: ["Mely szobák szabadok egy egész hétvégén?", "Mennyibe kerülne a tartózkodás? Számold ki az éjszakák számából!", "Melyik szoba a legkihasználtabb?"] },
   { id: "kapcsolatok", ic: "🗺️", t: "Tábor: ki hova jelentkezett?", k: "Access", lv: "access/egyedi-kapcsolatok", db: "tabor",

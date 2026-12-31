@@ -757,6 +757,7 @@ var SQL = (function () {
     STR_TO_DATE: { a: [2, 2], t: "date", f: function (s) { return toDate(s); } },
     IFNULL: { a: [2, 2], t: "same", f: function (a, b) { return a === null ? b : a; } }, COALESCE: { a: [1, 99], t: "same", f: function () { for (var i = 0; i < arguments.length; i++) if (arguments[i] !== null) return arguments[i]; return null; } },
     NULLIF: { a: [2, 2], t: "same", f: function (a, b) { return a !== null && b !== null && groupKey(a) === groupKey(b) ? null : a; } }, ISNULL: { a: [1, 1], t: "bool", f: function (a) { return a === null ? 1 : 0; } },
+    FIELD: { a: [2, 99], t: "int", f: function (x) { if (x === null) return 0; for (var i = 1; i < arguments.length; i++) if (arguments[i] !== null && (typeof x === "number" ? +arguments[i] === x : strCmp(arguments[i], x) === 0)) return i; return 0; } },
     GREATEST: { a: [2, 99], t: "same", f: function () { var a = [].slice.call(arguments); return anyNull(a) ? null : a.reduce(function (x, y) { return (typeof x === "number" ? y > x : strCmp(y, x) > 0) ? y : x; }); } },
     LEAST: { a: [2, 99], t: "same", f: function () { var a = [].slice.call(arguments); return anyNull(a) ? null : a.reduce(function (x, y) { return (typeof x === "number" ? y < x : strCmp(y, x) < 0) ? y : x; }); } },
     VERSION: { a: [0, 0], t: "str", f: function () { return "10.4.32-MariaDB"; } }

@@ -1,0 +1,69 @@
+# Rendezés, keresés, szűrés a táblában
+## Gyors válasz lekérdezés nélkül
+Egy egyszerű kérdéshez nem mindig kell lekérdezés. Az Adatlap nézetben a mezőnév melletti nyíllal **rendezhetsz** és **szűrhetsz**, a <kbd>Ctrl</kbd>+<kbd>F</kbd> pedig **keres**.
+Próbáld ki itt is: kattints a mezőnevekre, és írj a keresőbe!
+adatlap: mozi.film
+## Rendezés
+| Típus | Növekvő sorrend
+| szám | kicsitől a nagyig: 79, 84, 92…
+| szöveg | magyar ábécé szerint: Ács, Balázs, Fehér…
+| dátum | a régebbitől az újabbig
+A rendezés a **rekordokat egyben** mozgatja: a film címével együtt a hossza és a műfaja is vele megy.
+@kulcs A szövegként tárolt számok rosszul rendeződnek: a 100 a 20 elé kerül, mert a program karakterenként hasonlít.
+## Szűrés és keresés
+- A **keresés** odaugrik a találatra, de minden rekord látható marad.
+- A **szűrés** elrejti azokat a rekordokat, amelyek nem felelnek meg a feltételnek. Az adat nem törlődik, csak nem látszik.
+Szűrés után az Adatlap alján megjelenik a **Szűrve** felirat. Kattints rá, ha újra mindent látni szeretnél!
+@hiba „Eltűntek az adataim!” || Valószínűleg bekapcsolva maradt egy szűrő, ezért csak a rekordok egy része látszik. || Kattints az Adatlap alján a Szűrve gombra, vagy a szalagon a Szűrő be/ki gombra.
+## Miért kell mégis lekérdezés?
+A szűrő jó gyors nézelődésre, de:
+- csak **egy tábla** adatait látod vele,
+- mindig az **összes mező** ott marad,
+- nem tudsz vele számolni,
+- a kérdést nem tudod több néven elmenteni és újra feltenni.
+A **lekérdezés** mindezt tudja, ezért a következő témától ezzel dolgozunk.
+## Összefoglalás
+- A rendezés a rekordok sorrendjét változtatja meg.
+- A szűrés elrejt, a keresés odaugrik.
+- Egyik sem törli vagy módosítja az adatokat.
+- Összetett kérdéshez lekérdezés kell.
+
+%% teszt
+Szűrőt kapcsoltál a `film` táblára: csak a vígjátékok látszanak. Mi lett a többi filmmel?
++ Megvannak, csak nem látszanak.
+- Törlődtek a táblából.
+- Átkerültek egy másik táblába.
+- A tábla végére kerültek.
+= A szűrő soha nem töröl. Kikapcsolva minden rekord újra látszik.
+%% beiros
+A fenti filmes táblában melyik a **leghosszabb** film? Rendezd a táblát, és írd be a címét!
+abra: adatlap:mozi.film
++ Elfelejtett bolygó
+~ Kattints kétszer a `perc` oszlop fejlécére.
+= 155 perces.
+%% beiros
+Hány **horror** film van a mozi műsorán? Használd a keresőt!
+abra: adatlap:mozi.film
++ 1 | egy
+~ Írd a kereső mezőbe a műfajt.
+= Egyetlen horror van: a Zárt ajtók.
+%% teszt
+Szövegként tárolva milyen sorrendbe kerülnek növekvő rendezésnél: 9, 25, 100?
+- 9, 25, 100
++ 100, 25, 9
+- 25, 9, 100
+- 100, 9, 25
+= Szövegnél az első karakter dönt: 1, 2, 9. Ezért fontos a jó adattípus.
+%% teszt
+Melyik kérdéshez kell mindenképpen lekérdezés?
+- Melyik a legrövidebb film?
+- Van-e „Vuk” című könyv?
++ Mikor vetítik a sci-fi filmeket, és melyik nevű teremben?
+- Kik járnak a 10.A osztályba?
+= Ehhez három tábla adata kell: film, vetítés, terem. A szűrő egyszerre csak egy táblát kezel.
+%% beiros
+Hány diák lakik **Fajszon**? Keress a táblában!
+abra: adatlap:konyvtar.diak
++ 6 | hat
+~ A kereső a település mezőben is keres.
+= Hat fajszi diák van.
