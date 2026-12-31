@@ -15,7 +15,7 @@ A kiszolgáló **más sorrendben dolgozik**: `FROM` → `WHERE` → `GROUP BY` �
 SELECT cim AS 'A könyv címe', oldal AS oldalszam
 FROM konyv;
 ```
-Ha a név szóközt tartalmaz, tedd aposztrófok vagy fordított aposztrófok (`` ` ``) közé.
+Ha a név szóközt tartalmaz, tedd aposztrófok vagy fordított aposztrófok (AltGr + 7) közé.
 @hiba !webshop SELECT nev, ar*0.8 AS akcios FROM termek WHERE akcios < 500; || A `WHERE` hamarabb fut le, mint ahogy az `akcios` név létrejönne. || Írd a feltételbe a kifejezést: `WHERE ar*0.8 < 500`.
 ## Ismétlődések nélkül: DISTINCT
 Milyen településekről járnak diákok az iskolába?

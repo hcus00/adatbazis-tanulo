@@ -1,7 +1,7 @@
 # Rendezés, keresés, szűrés a táblában
 ## Gyors válasz lekérdezés nélkül
 Egy egyszerű kérdéshez nem mindig kell lekérdezés. Az Adatlap nézetben a mezőnév melletti nyíllal **rendezhetsz** és **szűrhetsz**, a <kbd>Ctrl</kbd>+<kbd>F</kbd> pedig **keres**.
-Próbáld ki itt is: kattints a mezőnevekre, és írj a keresőbe!
+Próbáld ki itt is! A **mezőnévre** kattintva rendezel, a mellette lévő **nyíl** menüjében szűrhetsz is: feltétellel vagy az értékek kipipálásával.
 abra: adatlap:mozi.film
 ## Rendezés
 | Típus | Növekvő sorrend
@@ -13,7 +13,7 @@ A rendezés a **rekordokat egyben** mozgatja: a film címével együtt a hossza 
 ## Szűrés és keresés
 - A **keresés** odaugrik a találatra, de minden rekord látható marad.
 - A **szűrés** elrejti azokat a rekordokat, amelyek nem felelnek meg a feltételnek. Az adat nem törlődik, csak nem látszik.
-Szűrés után az Adatlap alján megjelenik a **Szűrve** felirat. Kattints rá, ha újra mindent látni szeretnél!
+Szűrés után az Adatlap alján megjelenik a **Szűrve** felirat. Kattints rá, ha újra mindent látni szeretnél! (A fenti táblánál is működik.)
 @hiba „Eltűntek az adataim!” || Valószínűleg bekapcsolva maradt egy szűrő, ezért csak a rekordok egy része látszik. || Kattints az Adatlap alján a Szűrve gombra, vagy a szalagon a Szűrő be/ki gombra.
 ## Miért kell mégis lekérdezés?
 A szűrő jó gyors nézelődésre, de:
@@ -67,3 +67,9 @@ abra: adatlap:konyvtar.diak
 + 6 | hat
 ~ A kereső a település mezőben is keres.
 = Hat fajszi diák van.
+%% beiros
+Hány olyan film van, amelynek **12-es a korhatára**, és **legalább 120 perces**? Szűrj a két mezőnév melletti nyíllal!
+abra: adatlap:mozi.film
++ 5 | öt
+~ A `korhatar` menüjében csak a 12-es értéket hagyd kipipálva, a `perc` mezőnél pedig a „legalább” feltételt válaszd.
+= A második szűrő az első eredményét szűkíti tovább, ezért mindkét feltétel teljesül.
