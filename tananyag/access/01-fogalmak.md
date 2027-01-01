@@ -20,12 +20,13 @@ Minden mezőnek van típusa: ez dönti el, mit lehet beleírni, és mit lehet ve
 | Access-típus | Mire való? | Példa
 | **Számláló** | automatikusan növekvő azonosító | 1, 2, 3…
 | **Rövid szöveg** | név, cím, kód (legfeljebb 255 karakter) | Egri csillagok
-| **Szám** | amivel számolni szeretnél | 560
+| **Hosszú szöveg** | 255 karakternél hosszabb leírás | egy könyv ismertetője
+| **Szám** | amivel számolni szeretnél, egész vagy tizedes tört | 560
 | **Pénznem** | pénzösszeg | 4990 Ft
-| **Dátum/idő** | dátum, időpont vagy mindkettő | 2026.05.14.
+| **Dátum/Idő** | dátum, időpont vagy mindkettő | 2026.05.14.
 | **Igen/Nem** | két lehetőség | beoltva vagy sem
 A telefonszám és az irányítószám csupa számjegy, mégis **szöveg**: soha nem adod össze őket, és a kezdő nulla szám esetén eltűnne.
-@kulcs Szám típust csak annak adj, amivel számolni is fogsz.
+@kulcs Szám típust csak annak adj, amivel számolni is fogsz. (Kivétel az azonosító: az többnyire Számláló vagy Szám.)
 ## Kulcsok és kapcsolatok
 Két Kovács Anna is járhat az iskolába, ezért a név nem alkalmas azonosításra. Az **elsődleges kulcs** olyan mező, amelynek értéke minden rekordban más, így egyértelműen azonosít egy rekordot. Itt az `id` mező az (🔑).
 A `kolcsonzes` táblában nem a diák neve áll, hanem az azonosítója, a `diakid`. Az ilyen mező az **idegen kulcs**: egy másik tábla elsődleges kulcsára mutat.
@@ -88,7 +89,7 @@ Tervezd meg egy sportegyesület **tag** tábláját! Válaszd ki minden mező t�
 mezo: tagid | Számláló/ Szám | kulcs | Azonosítóhoz a Számláló a legkényelmesebb.
 mezo: nev | Rövid szöveg | - | 
 mezo: telefon | Rövid szöveg | - | A telefonszámmal nem számolunk, a kezdő nulla pedig elveszne.
-mezo: szuletett | Dátum/idő | - | 
+mezo: szuletett | Dátum/Idő | - | 
 mezo: tagdij | Pénznem/ Szám | - | A tagdíjakat össze is kell tudni adni.
 mezo: orvosi_igazolas | Igen/Nem | - | Vagy van igazolása, vagy nincs.
 ~ Gondold végig: melyik mezővel számolnál? Melyik értéke különbözik biztosan minden tagnál?

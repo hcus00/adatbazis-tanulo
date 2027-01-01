@@ -2,7 +2,7 @@
 ## Amikor a megszokott illesztés nem jó
 A táblák hozzáadásakor az Access felkínálja a Kapcsolatok ablakban megadott illesztéseket. Néha viszont **más illesztés** kell. Négy ilyen helyzetet nézünk meg.
 ## Azok is, akiknek nincs párjuk
-A szokásos illesztés csak az összetartozó párokat mutatja. Aki még nem kölcsönzött, kimarad. Kattints az illesztés vonalára, és válaszd: **„A(z) diak összes rekordja…”**
+A szokásos illesztés csak az összetartozó párokat mutatja. Aki még nem kölcsönzött, kimarad. Kattints **duplán** az illesztés vonalára: megnyílik az **Illesztési tulajdonságok** ablak. A három lehetőség közül azt válaszd, amely szerint a `diak` tábla **összes rekordja** kell, a `kolcsonzes` táblából pedig csak az egyezők!
 ```racs konyvtar
 T diak, kolcsonzes
 J diak.id => kolcsonzes.diakid
@@ -39,9 +39,9 @@ Gondozó: gondozo.nev
 Mentor: gondozo_1.nev
 ```
 ## Saját illesztés
-Bármely két azonos típusú mezőt összeköthetsz, akkor is, ha nincs köztük megadott kapcsolat. Ha például a `diak` tábla két példányát a `telepules` mezőnél kötöd össze, megkapod az azonos településen lakó diákok párjait. A fölöslegesen felkínált illesztést pedig **törölheted**: a lekérdezésben ez nem érinti az adatbázis kapcsolatait.
+Bármely két azonos típusú mezőt összeköthetsz, akkor is, ha nincs köztük megadott kapcsolat. Ha például a `diak` tábla két példányát a `telepules` mezőnél kötöd össze, megkapod az azonos településen lakó diákok párjait. A fölöslegesen felkínált illesztést pedig kijelölöd, és a <kbd>Delete</kbd> billentyűvel **törlöd**: a lekérdezésben ez nem érinti az adatbázis kapcsolatait.
 ## Összefoglalás
-- Az illesztés típusa a vonalra kattintva módosítható.
+- Az illesztés típusát a vonalra duplán kattintva, az Illesztési tulajdonságok ablakban módosítod.
 - „Akinek nincs”: külső illesztés és `Is Null`.
 - Két hivatkozás ugyanarra a táblára: a táblát kétszer add hozzá.
 - A tábla második példányának neve `tabla_1`.

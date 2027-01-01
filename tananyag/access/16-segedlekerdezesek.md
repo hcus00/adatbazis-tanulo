@@ -5,9 +5,9 @@ Ne számold ki külön, és ne írd be kézzel az átlagot! Ha új film kerül a
 @kulcs A segédlekérdezés egy részkérdésre válaszol, és ezt az eredményt használja fel a fő lekérdezés.
 Kétféleképpen dolgozhatsz.
 ## 1. Külön elmentett segédlekérdezés
-Elmented az első lekérdezést (`atlag`), majd a másodikban **táblaként** adod hozzá: a „Tábla hozzáadása” ablakban a **Lekérdezések** lapon találod.
+Elmented az első lekérdezést (`atlag`), majd a másodikban **táblaként** adod hozzá: a **Táblák hozzáadása** ablakban a **Lekérdezések** lapon találod.
 Az érettségin ezt szabad: a segédlekérdezés neve bármi lehet, de célszerű a feladat nevére utalni, például `5segéd`.
-Ebben az oldalban az **Access műhelyben** a **💾 Lekérdezés mentése** gomb után a saját lekérdezéseid is megjelennek a táblák között.
+Ezen az oldalon a **Műhelyben** és az **érettségi módban** menthetsz lekérdezést (💾), utána a **＋ Tábla** gombnál forrásként is megjelenik.
 ## 2. Lekérdezés a feltételben
 A segédlekérdezés SQL-kódja zárójelben közvetlenül a feltételbe is beírható:
 ```racs mozi
@@ -15,7 +15,7 @@ T film
 cim
 perc | >(SELECT Avg(perc) FROM film)
 ```
-Az SQL-kódot nem kell fejből tudnod: készítsd el rácson a részlekérdezést, válts **SQL nézetre**, és másold át (a záró pontosvessző nélkül).
+Az SQL-kódot nem kell fejből tudnod: készítsd el rácson a részlekérdezést, válts **SQL-nézetre**, és másold át (a záró pontosvessző nélkül).
 | Az eredménye | Használható így
 | egyetlen érték | `=(SELECT …)`, `>(SELECT …)`
 | egy oszlopnyi lista | `In (SELECT …)`, `Not In (SELECT …)`
@@ -35,7 +35,7 @@ T termek
 nev
 id @hid | Not In (SELECT termekid FROM tetel INNER JOIN rendeles ON tetel.rendelesid = rendeles.id WHERE datum >= #2026-05-01#)
 ```
-Az Access SQL nézetében a dátumot így írjuk: `#2026-05-01#`.
+Az Access SQL-nézetében a dátum nem magyar alakú: írd így, `#2026-05-01#`, vagy hónap/nap/év sorrendben, `#5/1/2026#`.
 @kulcs „Nem … soha/májusban/ott”: előbb azokat keresd meg, akik igen, aztán vedd a többit.
 ## Összefoglalás
 - Bontsd a kérdést részkérdésekre.

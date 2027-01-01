@@ -3,7 +3,7 @@
 A **választó lekérdezés** egy elmentett kérdés: megmondod, **melyik táblából**, **mely mezőket** és **mely rekordokat** szeretnéd látni. Az eredmény egy táblázat.
 Ez nem az adatok másolata: minden futtatáskor a táblák **aktuális** tartalmából készül el.
 ## A tervezőrács
-**Létrehozás → Lekérdezéstervező**, majd hozzáadod a táblát, és a rácsba húzod a mezőket. Így néz ki a diákok neve és osztálya:
+**Létrehozás → Lekérdezéstervező**, majd a **Táblák hozzáadása** ablakból hozzáadod a táblát, és a rácsba húzod a mezőket (a dupla kattintás is jó). Így néz ki a diákok neve és osztálya:
 ```racs konyvtar
 T diak
 nev
@@ -15,8 +15,11 @@ osztaly
 | **Rendezés** | növekvő vagy csökkenő
 | **Megjelenítés** | pipa: látszik az eredményben
 | **Feltétel** | mely rekordok maradjanak
+| **vagy** | további feltételek, erről a 7. fejezetben lesz szó
 Az oszlopok sorrendje az eredményben is ugyanaz, mint a rácsban.
 @kulcs Lekérdezés = milyen mezők + melyik táblából + milyen feltétellel + milyen sorrendben.
+## Futtatás és nézetek
+A **Lekérdezéstervezés → Futtatás** gomb (❗) megmutatja az eredményt **Adatlap nézetben**. A **Nézet** gombbal térsz vissza a **Tervező nézetbe**, ha javítani szeretnél. Ugyanitt van az **SQL-nézet** is, ahol a lekérdezés SQL-kódját látod.
 ## Az első feltétel
 Kik járnak a 10.A osztályba? A feltételt az `osztaly` mező alá írjuk. Az osztályt a kérdésből már tudjuk, ezért nem kell megjeleníteni: a pipát kivesszük.
 ```racs konyvtar
@@ -33,7 +36,7 @@ T film
 *
 ```
 ## Mentés
-A lekérdezést <kbd>Ctrl</kbd>+<kbd>S</kbd> billentyűvel mented. Az érettségi feladat megadja, **milyen néven**: ezt betű szerint kövesd, különben a javító nem találja meg.
+A lekérdezést <kbd>Ctrl</kbd>+<kbd>S</kbd> billentyűvel mented, és a bal oldali **navigációs ablakban** találod meg. Az érettségi feladat megadja, **milyen néven**: ezt betű szerint kövesd, különben a javító nem találja meg.
 ## Összefoglalás
 - A lekérdezés kérdés, nem adattárolás.
 - Csak a kért mezők legyenek bepipálva.

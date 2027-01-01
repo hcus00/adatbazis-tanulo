@@ -31,8 +31,13 @@ var QBE = (function () {
   /* ---------- kifejezések olvasása ---------- */
   /* a magyar Accessben a tizedesjel vessző, a felsorolás jele pontosvessző */
   function pre(s) {
-    return s.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'|\[[^\]]*\]|#[^#]*#|(\d),(\d)/g, function (m, a, b) { return a !== undefined ? a + "." + b : m; });
+    return s.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'|\[[^\]]*\]|#[^#]*#|(\d),(\d)/g, function (m, a, b) { return a !== undefined ? a + "." + b : m[0] === "#" ? usDate(m) : m; });
   }
+  /* #hónap/nap/év# (az SQL-nézet alakja); ha az első szám 12-nél nagyobb, akkor az a nap */
+  function usDate(s) {
+    return s.replace(/^#\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\b/, function (_, a, b, y) { var d = +a > 12; return "#" + y + "-" + (d ? b : a).padStart(2, "0") + "-" + (d ? a : b).padStart(2, "0"); });
+  }
+  function select(t) { var P = new SQL.Parser(pre(t), true), q = P.select(); if (P.t().k !== "eof") P.bad(); return q; }
   function expr(s, at) {
     try {
       var P = new SQL.Parser(pre(s), true), e = P.expr();
@@ -135,12 +140,12 @@ var QBE = (function () {
     }
     function closes(t) { var d = 0; for (var i = 0; i < t.length; i++) { if (t[i] === "(") d++; if (t[i] === ")" && !--d) return i === t.length - 1; } return false; }
     function sub(t) {
-      try { var P = new SQL.Parser(pre(t), true), q = P.select(); if (P.t().k !== "eof") P.bad(); return q; }
+      try { return select(t); }
       catch (x) { if (!(x instanceof SQL.SqlError)) throw x; err("Szintaktikai hiba a segédlekérdezésben", x.hu, at); }
     }
     /* érték a relációs jel után: szám, "szöveg", #dátum#, [mező], kifejezés vagy idézőjel nélküli szöveg */
     function operand(t, ty) {
-      t = t.trim();
+      t = usDate(t.trim());
       var m, q;
       if ((m = /^"((?:[^"]|"")*)"$/.exec(t)) || (m = /^'((?:[^']|'')*)'$/.exec(t))) {
         q = m[1].replace(/""/g, '"');
@@ -327,7 +332,7 @@ var QBE = (function () {
     err("Nincs ilyen tábla: " + name, "A(z) <code>" + esc1(name) + "</code> tábla vagy lekérdezés nincs az adatbázisban.");
   }
   function build(g, db) {
-    if (!g.tables.length) err("Nincs forrás", "Előbb adj hozzá legalább egy táblát a <b>Tábla hozzáadása</b> gombbal.");
+    if (!g.tables.length) err("Nincs forrás", "Előbb adj hozzá legalább egy táblát a <b>＋ Tábla</b> gombbal.");
     var srcs = g.tables.map(function (t) { var s = source(db, t.name); return { as: t.alias || t.name, name: t.name, cols: s.cols }; }), S = mk(srcs), notes = {}, disp = [];
     var one = srcs.length === 1, alias = {}, C = [], kif = 0;
     /* oszlopok */
@@ -520,6 +525,6 @@ var QBE = (function () {
     if (g.totals) g.cols.forEach(function (c) { if (!c.total) c.total = "group"; });
     return g;
   }
-  return { build: build, run: run, parse: parse, autoJoins: autoJoins, addTable: addTable, empty: empty, source: source, TOTALS: TOTALS, printMy: function (q) { return sel(q, { my: true }, true) + ";"; }, clone: clone };
+  return { build: build, run: run, parse: parse, autoJoins: autoJoins, addTable: addTable, empty: empty, source: source, TOTALS: TOTALS, select: select, printMy: function (q) { return sel(q, { my: true }, true) + ";"; }, clone: clone };
 })();
 if (typeof module !== "undefined") module.exports = QBE;

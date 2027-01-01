@@ -25,7 +25,8 @@ jegyar
 | `Day(dátum)` | a nap | 8
 | `Weekday(dátum;2)` | a hét napja, hétfő = 1 | 7 (vasárnap)
 | `Date()` | a mai nap |
-| `Hour(idő)`, `Minute(idő)` | óra, perc | 
+| `Now()` | a mai nap és a pontos idő |
+| `Hour(idő)`, `Minute(idő)`, `Second(idő)` | óra, perc, másodperc | 
 A függvényt a **Mező** sorba írjuk, a mezőnevet szögletes zárójelbe. A márciusban született diákok, bármelyik évben:
 ```racs konyvtar
 T diak

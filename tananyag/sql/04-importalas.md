@@ -1,8 +1,8 @@
 # Adatok importálása
 ## Milyen fájlból?
 - **.txt vagy .csv fájl:** tagolt szöveg. A táblát neked kell létrehozni, majd beolvasni az adatokat.
-- **.sql fájl:** kész utasítások (`CREATE TABLE`, `INSERT INTO`), csak futtatni kell. A gyakorlásnál ezzel is találkozhatsz.
-@kulcs Az érettségin a forrásfájl közép- és emelt szinten is mindig **tabulátorokkal tagolt, UTF-8 kódolású szövegfájl**.
+- **.sql fájl:** kész utasítások (`CREATE TABLE`, `INSERT INTO`), csak futtatni kell.
+@kulcs Az emelt szintű érettségin eddig (2022–2026) mindig **kész .sql fájlt** kellett futtatni. A követelmények szerint viszont **tabulátorokkal tagolt, UTF-8 kódolású szövegfájlt** is kaphatsz, középszinten pedig mindig ilyet adnak. Tudd mindkettőt!
 @kulcs Nyisd meg a fájlt szövegszerkesztőben, mielőtt importálod: milyen a kódolása, a határolójele, van-e fejléce?
 ## .sql fájl importálása
 1. Hozd létre az adatbázist magyar egybevetéssel, és kattints rá a bal oldalon. (Van olyan .sql fájl, amelyik ezt is elvégzi: nézz bele!)

@@ -18,6 +18,8 @@ jobs:
           node-version: "22"
       - name: A generált adatok egyeznek a tananyag/ forrásfájlokkal
         run: node tools/build.mjs --check
+      - name: Az érettségi feladatok tételes pontozása
+        run: node tests/pont.js
       - name: MariaDB telepítése
         run: |
           sudo systemctl stop mysql || true

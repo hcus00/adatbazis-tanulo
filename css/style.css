@@ -131,10 +131,15 @@ table.exp th,table.exp td{border:1px solid var(--bd);padding:6px 8px;text-align:
 table.exp td:first-child,table.exp td:last-child,table.exp th:first-child,table.exp th:last-child{width:1%;white-space:nowrap}
 pre.exmin{margin:6px 0 10px}
 ul.exl{list-style:none;padding:0;margin:8px 0}
-ul.exl li{padding:8px 10px;margin-bottom:8px;border:1px solid var(--bd);border-left-width:5px;border-radius:8px}
-ul.exl li.ok{border-left-color:var(--ok)}
-ul.exl li.no{border-left-color:var(--bad)}
-ul.exl li.mid{border-left-color:var(--wr,#d9a300)}
+ul.exl>li{padding:8px 10px;margin-bottom:8px;border:1px solid var(--bd);border-left-width:5px;border-radius:8px}
+ul.exl>li.ok{border-left-color:var(--ok)}
+ul.exl>li.no{border-left-color:var(--bad)}
+ul.exl>li.mid{border-left-color:var(--wr,#d9a300)}
+ul.exit{list-style:none;padding:0;margin:6px 0}
+ul.exit li{display:flex;gap:8px;padding:2px 0}
+ul.exit li b{flex:none;width:1.1em}
+ul.exit li.ok b{color:var(--ok)}
+ul.exit li.no b{color:var(--bad)}
 ul.cr{list-style:none;padding:0;margin:6px 0}
 ul.exl ul.cr li{border:0;border-radius:0;padding:2px 0;margin:0;font-size:14px}
 ul.cr li.ok span{color:var(--ok)}
@@ -226,6 +231,20 @@ input.o:focus-visible,textarea.o:focus-visible,select.o:focus-visible,.rin:focus
 .exleft h2{margin-top:0}
 ol.exl2{padding-left:26px;margin:8px 0}
 ol.exl2 li{margin:10px 0;padding-left:4px}
+.extabs{flex-wrap:wrap}
+.exfld summary{cursor:pointer}
+.exfld dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:4px 0 12px;font-size:15px}
+.exfld dt{font-style:italic}
+.exfld dd{margin:0}
+.exfld p{margin:8px 0 2px}
+.exst{margin:10px 0}
+.exst summary{cursor:pointer;font-weight:600}
+.exstt td:first-child{font-weight:600}
+.exsb{white-space:nowrap}
+.exsb .bp{display:inline-block;width:70px;height:8px;border-radius:6px;background:var(--bd);overflow:hidden;margin:0 6px 0 0;vertical-align:middle}
+.exsb .bp i{display:block;height:100%;background:var(--ac)}
+.qbh{align-items:center;margin:8px 0}
+.qbh:empty{display:none}
 .exdat{margin:6px 0 10px}
 .exmint{display:grid;gap:0 12px}
 @media(min-width:1000px){

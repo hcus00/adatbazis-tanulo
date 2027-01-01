@@ -2,59 +2,30 @@
 szint: e
 db: autoberlo
 ido: 70
-Egy autókölcsönző 2026 első hónapjainak bérléseit tároljuk. Ha az autót még nem hozták vissza, a bérlés `vege` és `km` mezője üres. A bérleti díj: a napok száma szorozva a napidíjjal. A kezdő- és a zárónap is számít, tehát a napok száma a két dátum különbségénél eggyel több.
+Egy autókölcsönző 2026 első hónapjainak bérléseit tároljuk. Amíg egy autó az ügyfélnél van, a bérlés `vege` és `km` mezője üres. A bérlés első és utolsó napja is számít, tehát a napok száma a két dátum különbségénél eggyel több. A díj a napok számának és a napidíjnak a szorzata.
 
-%% sql autoberlo 4
-A cég több telephelyet nyit. Hozza létre a `telephely` táblát: `id` egész, elsődleges kulcs; `varos` legfeljebb 30 karakteres, kötelező szöveg; `cim` legfeljebb 60 karakteres szöveg; `nyitas` dátum! Vegye fel az első telephelyet: **1, Kalocsa, Híd utca 5., 2026. március 1.**
-```sql
-CREATE TABLE telephely (
-  id INT PRIMARY KEY,
-  varos VARCHAR(30) NOT NULL,
-  cim VARCHAR(60),
-  nyitas DATE
-);
-INSERT INTO telephely (id, varos, cim, nyitas)
-VALUES (1, 'Kalocsa', 'Híd utca 5.', '2026-03-01');
-```
-%% sql autoberlo 2
-Bővítse az `auto` táblát egy `ules` nevű, egész típusú mezővel, amelynek alapértéke **5**!
-```sql
-ALTER TABLE auto ADD ules INT DEFAULT 5;
-```
-%% sql autoberlo 3
-A **2017-ben vagy korábban** gyártott, **dízel** autók napidíja **1000 forinttal** csökken. Módosítsa az adatokat!
-```sql
-UPDATE auto
-SET napidij = napidij - 1000
-WHERE gyartva <= 2017 AND uzemanyag = 'dízel';
-```
-%% sql autoberlo 2
-Listázza ki a **hibrid és elektromos** autók rendszámát, márkáját, típusát és napidíját, a legolcsóbbal kezdve!
+%% sql autoberlo 2zold
+Listázza ki a **hibrid** és az **elektromos** autók rendszámát, márkáját, típusát és napidíját, a legolcsóbbal kezdve!
 ```sql
 SELECT rendszam, marka, tipus, napidij
 FROM auto
 WHERE uzemanyag IN ('hibrid', 'elektromos')
 ORDER BY napidij;
 ```
-%% sql autoberlo 3
-Kiknél van **még kint** autó? Az ügyfél neve, városa, az autó rendszáma és a bérlés kezdete jelenjen meg, kezdet szerint!
+
+%% sql autoberlo 3kint
+Kiknél van **még kint** autó? Az ügyfél neve és városa, az autó márkája és típusa, valamint a bérlés első napja jelenjen meg, ez utóbbi szerint növekvő sorrendben!
 ```sql
-SELECT nev, varos, rendszam, kezdete
-FROM ugyfel INNER JOIN berles ON ugyfel.id = berles.ugyfelid
+SELECT nev, varos, marka, tipus, kezdete
+FROM ugyfel
+  INNER JOIN berles ON ugyfel.id = berles.ugyfelid
+  INNER JOIN auto ON berles.rendszam = auto.rendszam
 WHERE vege IS NULL
 ORDER BY kezdete;
 ```
-%% sql autoberlo 3
-Kik szereztek jogosítványt **legfeljebb két éve** 2026. január 1-jén, vagyis **2024. január 1-jén vagy később**? A nevük és a `vezeteknev` (a név első szóközéig tartó része) jelenjen meg, név szerint!
-```sql
-SELECT nev, LEFT(nev, LOCATE(' ', nev) - 1) AS vezeteknev
-FROM ugyfel
-WHERE jogositvany >= '2024-01-01'
-ORDER BY nev;
-```
-nevek: vezeteknev
-%% sql autoberlo 4
-Mennyi **bevétel** származott **márkánként** a **lezárt** bérlésekből? A márka és a `bevetel` jelenjen meg, csökkenő sorrendben!
+
+%% sql autoberlo 4bevetel
+Mennyi bevétel származott az egyes **márkák** már **lezárt** bérléseiből? A márka és a bevétel jelenjen meg, az utóbbi szerint csökkenő sorrendben! (Segítségül: a `DATEDIFF(későbbi, korábbi)` függvény két dátum különbségét adja napokban.)
 ```sql
 SELECT marka, SUM((DATEDIFF(vege, kezdete) + 1) * napidij) AS bevetel
 FROM auto INNER JOIN berles ON auto.rendszam = berles.rendszam
@@ -62,18 +33,36 @@ WHERE vege IS NOT NULL
 GROUP BY marka
 ORDER BY bevetel DESC;
 ```
-nevek: bevetel
-%% sql autoberlo 4
-Jelenítse meg **minden autó** rendszámát, típusát és a bérléseinek számát (`berlesek`)! Azok az autók is szerepeljenek, amelyeket még **nem béreltek ki**. A legkevesebbszer bérelt legyen elöl, azonos számnál rendszám szerint!
+
+%% sql autoberlo 5hosszu
+Kik vezettek a bérléseik során **összesen több mint 8000 kilométert**? A nevük és a megtett kilométerek száma jelenjen meg! Két ügyfelet is hívhatnak ugyanúgy.
 ```sql
-SELECT auto.rendszam, tipus, COUNT(berles.id) AS berlesek
-FROM auto LEFT JOIN berles ON auto.rendszam = berles.rendszam
-GROUP BY auto.rendszam, tipus
-ORDER BY berlesek, auto.rendszam;
+SELECT nev, SUM(km) AS osszes
+FROM ugyfel INNER JOIN berles ON ugyfel.id = berles.ugyfelid
+GROUP BY ugyfel.id, nev
+HAVING SUM(km) > 8000;
 ```
-nevek: berlesek
-%% sql autoberlo 5
-Kik azok az ügyfelek, akik **soha nem béreltek dízel autót**? A nevük és a városuk jelenjen meg, név szerint!
+
+%% sql autoberlo 6raktar
+Melyik autókat **nem bérelte ki** még soha senki? A rendszámuk, a márkájuk és a típusuk jelenjen meg!
+```sql
+SELECT auto.rendszam, marka, tipus
+FROM auto LEFT JOIN berles ON auto.rendszam = berles.rendszam
+WHERE berles.id IS NULL;
+```
+
+%% sql autoberlo 7het
+Üzemanyagfajtánként a lezárt bérlések **hány százaléka** tartott **egy hétnél tovább**, vagyis több mint 7 napig? Az üzemanyag és a százalék jelenjen meg, az utóbbi **egy tizedesre** kerekítve, `szazalek` néven! (Segítségül: az `IF(feltétel, érték1, érték2)` függvény az első értéket adja, ha a feltétel igaz, különben a másodikat.)
+```sql
+SELECT uzemanyag, ROUND(SUM(IF(DATEDIFF(vege, kezdete) + 1 > 7, 1, 0)) / COUNT(*) * 100, 1) AS szazalek
+FROM auto INNER JOIN berles ON auto.rendszam = berles.rendszam
+WHERE vege IS NOT NULL
+GROUP BY uzemanyag;
+```
+nevek: szazalek
+
+%% sql autoberlo 8dizel
+Kik azok az ügyfelek, akik **soha nem béreltek dízel** autót? A nevük és a városuk jelenjen meg, név szerint ábécérendben! Azok is szerepeljenek, akik egyáltalán nem béreltek.
 ```sql
 SELECT nev, varos
 FROM ugyfel
@@ -84,15 +73,19 @@ WHERE id NOT IN (
 )
 ORDER BY nev;
 ```
-%% sql autoberlo 5
-Városonként ki vezette a **legtöbb kilométert egyetlen bérlés** alatt? A város, az ügyfél neve és a `km` jelenjen meg, város szerint!
+
+%% sql autoberlo 9atlag
+Melyik autók napidíja **magasabb az átlagosnál**, és gyártották őket **2022 után**? A rendszám, a típus és a napidíj jelenjen meg!
 ```sql
-SELECT varos, nev, km
-FROM ugyfel AS u INNER JOIN berles ON u.id = berles.ugyfelid
-WHERE km = (
-  SELECT MAX(km)
-  FROM ugyfel INNER JOIN berles ON ugyfel.id = berles.ugyfelid
-  WHERE varos = u.varos
-)
-ORDER BY varos;
+SELECT rendszam, tipus, napidij
+FROM auto
+WHERE gyartva > 2022 AND napidij > (SELECT AVG(napidij) FROM auto);
+```
+
+%% sql autoberlo 10kezdo
+Kik béreltek autót úgy, hogy a bérlés első napján **még 1500 napja sem** volt jogosítványuk? A nevük és a jogosítvány megszerzésének napja jelenjen meg, mindenki csak egyszer!
+```sql
+SELECT DISTINCT nev, jogositvany
+FROM ugyfel INNER JOIN berles ON ugyfel.id = berles.ugyfelid
+WHERE DATEDIFF(kezdete, jogositvany) < 1500;
 ```

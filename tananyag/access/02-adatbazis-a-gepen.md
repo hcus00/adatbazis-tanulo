@@ -4,7 +4,7 @@ Az **adatbázis** maga az összetartozó adatok gyűjteménye. Az **adatbázis-k
 - **Microsoft Access:** az egész adatbázis egyetlen fájl a gépeden, ablakokban és rácsokban dolgozol vele. Ezt használjuk ebben a blokkban.
 - **MariaDB, MySQL:** kiszolgálóprogram, egyszerre akár több ezer felhasználóval. Webáruházak és közösségi oldalak mögött is ilyen dolgozik. Ez lesz az SQL blokk témája.
 ## Az Access adatbázis
-Új adatbázisnál az Access **először a fájl nevét kéri**, mert minden változtatást azonnal ebbe ment. A fájl kiterjesztése **.accdb**.
+A **Fájl → Új → Üres adatbázis** pontnál az Access **először a fájl nevét kéri**, mert minden változtatást azonnal ebbe ment. A fájl kiterjesztése **.accdb**.
 | Objektum | Mire való?
 | **Tábla** | itt vannak az adatok
 | **Lekérdezés** | kérdés az adatokhoz: mit szeretnél látni?
@@ -16,10 +16,17 @@ Az érettségin **táblákkal és lekérdezésekkel** dolgozol, az űrlap és a 
 Minden táblát kétféleképpen nyithatsz meg:
 - **Adatlap nézet:** az adatokat látod és szerkeszted.
 - **Tervező nézet:** a szerkezetet látod: mezőnevek, adattípusok, elsődleges kulcs.
-Az elsődleges kulcsot Tervező nézetben a mező kijelölése után az **Elsődleges kulcs** gomb (🔑) állítja be.
+A kettő között a szalag bal szélén álló **Nézet** gombbal váltasz, vagy a jobb gombbal a tábla fülén.
+## Tábla létrehozása leírás alapján
+Nem minden tábla érkezik fájlból. A **Létrehozás → Táblatervező** paranccsal üres táblát kapsz Tervező nézetben:
+1. Soronként beírod a **Mezőnév** és az **Adattípus** oszlopot.
+2. Szám típusnál lent, a **Mezőméret** tulajdonságnál választod ki, milyen szám kell: egészhez **Hosszú egész**, tizedes törthöz **Dupla**.
+3. Kijelölöd a kulcsmezőt, és a **Táblatervezés** lapon az **Elsődleges kulcs** gombra (🔑) kattintasz. Több mezőből álló kulcsnál <kbd>Ctrl</kbd> billentyűvel jelölöd ki a sorokat.
+4. Elmented a táblát a kért néven (<kbd>Ctrl</kbd>+<kbd>S</kbd>).
+@hiba Az Access mindent egészre kerekít || A Szám típus mezőmérete alapból Hosszú egész, ez a 4,3-ból 4-et tárol. || Állítsd a Mezőméretet **Dupla** értékre, mielőtt az adatokat beviszed. Az elveszett tizedesjegyek nem jönnek vissza.
 ## Kapcsolatok létrehozása
 Az **Adatbáziseszközök → Kapcsolatok** ablakban kötöd össze a táblákat:
-1. Hozzáadod a táblákat.
+1. A **Táblák hozzáadása** gombbal hozzáadod a táblákat.
 2. Az elsődleges kulcsot egérrel ráhúzod a másik tábla idegen kulcsára.
 3. Bejelölöd a **Hivatkozási integritás megőrzése** négyzetet, majd **Létrehozás**.
 A hivatkozási integritás azt jelenti, hogy nem maradhat „a levegőben lógó” hivatkozás. Nem rögzíthetsz például kölcsönzést a 999-es diákhoz, ha nincs ilyen diák.

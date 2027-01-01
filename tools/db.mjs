@@ -158,6 +158,17 @@ seed(110);
     ugyfel: { c: ["id int pk ai", "nev str 50", "jogositvany date", "varos str 30"], r: U, i: ["az ügyfél azonosítója", "a neve", "mikor szerezte a jogosítványát", "a lakóhelye"] },
     berles: { c: ["id int pk ai", "rendszam str 10 >auto.rendszam", "ugyfelid int >ugyfel.id", "kezdete date", "vege date?", "km int?"], r: B, i: ["a bérlés azonosítója", "melyik autót", "ki bérelte", "a bérlés első napja", "a visszahozás napja (üres, ha még nála van)", "a megtett út kilométerben"] } } };
 }
+/* ---- Időjárási napló (érettségi, egy táblával) ---- */
+seed(1212);
+{
+  const H = [["Kalocsa", 0], ["Szeged", .6], ["Pécs", .9], ["Kékestető", -5.5]], L = [], r1 = x => Math.round(x * 10) / 10;
+  for (let d = 0; d < 90; d++) {
+    const b = -2 + d * .13 + Math.sin(d / 5) * 3.5, wet = R() < .38;
+    H.forEach(([n, k]) => { const mn = r1(b + k - 2 - R() * 4), mx = r1(mn + 2.5 + R() * (wet ? 5 : 11)), cs = wet && R() < .85 ? r1(.2 + R() * R() * 16) : 0, j = cs ? (mx < 3 ? "havazás" : R() < .8 ? "eső" : "zivatar") : R() < .12 ? "köd" : null; L.push([L.length + 1, day("2026-01-01", d), n, mn, mx, cs, j]); });
+  }
+  DB.meteo = { n: "meteo", c: "Időjárási napló", d: "Négy település napi időjárási adatai 2026 első három hónapjából. Az adatok kitaláltak.", ex: 1, t: {
+    naplo: { c: ["id int pk ai", "datum date", "telepules str 30", "minimum dec", "maximum dec", "csapadek dec", "jelenseg str 20?"], r: L, i: ["a bejegyzés azonosítója", "a mérés napja", "a település neve", "a napi legalacsonyabb hőmérséklet (°C)", "a napi legmagasabb hőmérséklet (°C)", "a lehullott csapadék (mm)", "a nap jellemző jelensége, például köd (üres, ha nem volt)"] } } };
+}
 /* ---- 11. Rejtély (Adatnyomozó) ---- */
 seed(121);
 {

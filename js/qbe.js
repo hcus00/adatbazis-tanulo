@@ -4,7 +4,7 @@
    qbHtml(rács vagy rövid leírás vagy null, { db, task: [p, j], q, cb, ck: ellenőrzés gomb, free: szabad műhely, rel: Kapcsolatok ablak }) */
 function qbHtml(g, opt) {
   var id = "qb" + (++RN_N), D = SQL.make(DBS[opt.db]), dk = opt.task ? qkeyS(opt.task) : opt.dk ? opt.dk + "g" : null, q = opt.q || {};
-  var E = editors[id] = { qb: 1, D: D, dbn: opt.db, task: opt.task || null, q: opt.q || null, cb: opt.cb || null, rel: opt.rel, free: opt.free, sv: opt.free || q.sv, view: "d", my: true, dk: dk, vw: {} };
+  var E = editors[id] = { qb: 1, D: D, dbn: opt.db, task: opt.task || null, q: opt.q || null, cb: opt.cb || null, rel: opt.rel, free: opt.free, sv: opt.free || q.sv || opt.help, help: opt.help, view: "d", my: true, dk: dk, vw: {} };
   if (opt.rel) { E.fk = QBE.autoJoins(relAll(), D); D.tables.forEach(function (t) { t.fks = []; }); }
   function relAll() { var x = QBE.empty(); D.tables.forEach(function (t) { x.tables.push({ name: t.name, alias: t.name }); }); return x; }
   if (q.vw) CHK.addViews(D, q);
@@ -16,16 +16,16 @@ function qbHtml(g, opt) {
   return '<div class="rn qb' + (opt.rel ? " rel" : "") + '" id="' + id + '"><div class="qbb" role="toolbar" aria-label="' + (opt.rel ? "Kapcsolatok" : "Lekérdezéstervezés") + '">' +
     (opt.rel ? b("qbJoinNew", "🔗 Kapcsolat létrehozása", "Két mező összekötése listából választva") :
       '<span class="qbv" role="group" aria-label="Nézet">' + [["d", "Tervező"], ["ds", "Adatlap"], ["sql", "SQL"]].map(function (v) { return '<button type="button" class="qbt" data-v="' + v[0] + '" onclick="qbView(\'' + id + "','" + v[0] + "')\">" + v[1] + "</button>"; }).join("") + "</span>" +
-      b("qbTabAdd", "＋ Tábla", "Tábla vagy lekérdezés hozzáadása") + b("qbJoinNew", "🔗 Illesztés", "Két tábla összekapcsolása listából választva") + b("qbTot", "Σ Összesítés", "Az Összesítés sor be- és kikapcsolása", "tot") +
-      b("qbDist", "Egyedi értékek", "Az ismétlődő sorok elhagyása", "dst") + '<label class="qbtop">Csúcsérték <input type="number" min="0" max="999" placeholder="összes" onchange="qbTop(\'' + id + '\',this.value)" aria-label="Csúcsérték: ennyi sort mutasson"></label>') +
+      b("qbTabAdd", "＋ Tábla", "Táblák hozzáadása: tábla vagy mentett lekérdezés") + b("qbJoinNew", "🔗 Illesztés", "Két tábla összekapcsolása listából választva") + b("qbTot", "Σ Összesítés", "Az Összesítés sor be- és kikapcsolása", "tot") +
+      b("qbDist", "Egyedi értékek", "Az ismétlődő sorok elhagyása. Az Accessben: Tulajdonságlap → Egyedi értékek: Igen", "dst") + '<label class="qbtop" title="Az Accessben: Tulajdonságlap → Csúcsérték">Csúcsérték <input type="number" min="0" max="999" placeholder="összes" onchange="qbTop(\'' + id + '\',this.value)" aria-label="Csúcsérték: ennyi sort mutasson"></label>') +
     '</div><div class="qbd"><div class="qba"><svg class="qbl"></svg><div class="qbc"></div></div>' + (opt.rel ? "" : '<div class="qbg" tabindex="-1"></div>') + "</div>" +
-    (opt.rel ? "" : '<div class="qbs"></div>') + '<div class="qbo"></div>' +
+    (opt.rel ? "" : '<div class="qbs"></div>') + '<div class="qbo"></div>' + (opt.help ? '<div class="qbh dbt"></div>' : "") +
     '<div class="rb">' + (opt.rel ? "" : '<button class="btn" onclick="qbView(\'' + id + '\',\'ds\')">▶ Futtatás</button>') + (opt.ck ? '<button class="btn ck" onclick="qbCheck(\'' + id + '\')">✔ Ellenőrzés</button>' : "") +
-    '<button class="btn gh" onclick="qbReset(\'' + id + '\')">↺ Újrakezdem</button>' + (E.sv ? '<button class="btn gh" onclick="qbSave(\'' + id + '\')">💾 Lekérdezés mentése</button>' : "") +
+    '<button class="btn gh" onclick="qbReset(\'' + id + '\')">↺ Újrakezdem</button>' + (E.sv ? '<button class="btn gh" onclick="qbSave(\'' + id + '\')">💾 ' + (opt.help ? "Mentés segédlekérdezésként" : "Lekérdezés mentése") + "</button>" : "") +
     (opt.free ? '<button class="btn gh" onclick="qbShare(\'' + id + '\')">🔗 Megosztás linkkel</button>' : "") + '</div><div class="rres" aria-live="polite"></div><div class="rout2"></div></div>';
 }
 function qbKeep(id) { var E = editors[id]; if (E.dk) DRAFT[E.dk] = E.g; }
-function qbReset(id) { var E = editors[id]; E.g = QBE.clone(E.g0); E.view = "d"; qbKeep(id); sqOut(id, "", ""); qbDraw(id); }
+function qbReset(id) { var E = editors[id], vw = E.help && E.g.vw; E.g = QBE.clone(E.g0); if (vw) E.g.vw = vw; E.view = "d"; qbKeep(id); sqOut(id, "", ""); qbDraw(id); }
 function qbFieldsOf(E, t) { return QBE.source(E.D, t.name).cols; }
 function qbTab(E, a) { return E.g.tables.filter(function (t) { return t.alias === a; })[0]; }
 
@@ -34,6 +34,7 @@ function qbDraw(id) {
   var E = editors[id], r = $(id); if (!r) return;
   r.querySelectorAll("[data-v]").forEach(function (b) { b.classList.toggle("on", b.dataset.v === E.view); b.setAttribute("aria-pressed", b.dataset.v === E.view); });
   r.querySelector(".qbd").hidden = E.view !== "d";
+  if (E.help) qbHelp(id);
   if (E.rel) { qbTabs(id); return; }
   var t = r.querySelector(".tot"), d = r.querySelector(".dst"); t.classList.toggle("on", E.g.totals); t.setAttribute("aria-pressed", !!E.g.totals); d.classList.toggle("on", E.g.distinct); d.setAttribute("aria-pressed", !!E.g.distinct);
   r.querySelector(".qbtop input").value = E.g.top || "";
@@ -139,8 +140,8 @@ function qbDlgX() { var m = $("qbm"); if (m) { m.remove(); if (m.ret && m.ret.is
 function qbTabAdd(id) {
   var E = editors[id], b = function (n) { return '<button type="button" class="btn gh" onclick="qbTabPut(\'' + id + "','" + esc(n) + '\')">' + esc(n) + "</button>"; }, V = [];
   E.D.views.forEach(function (_, k) { V.push(k); });
-  qbDlg("<h2>Tábla hozzáadása</h2><p class=\"mut\">Ugyanazt a táblát többször is hozzáadhatod, ilyenkor a második példány neve például <code>diak_1</code> lesz.</p><h3>Táblák</h3><div class=\"rb\">" + Object.keys(DBS[E.dbn].t).map(b).join("") + "</div>" +
-    (V.length ? "<h3>Lekérdezések</h3><div class=\"rb\">" + V.map(b).join("") + "</div>" : "") + '<div class="rb"><button type="button" class="btn" onclick="qbDlgX()">Kész</button></div>', "Tábla hozzáadása");
+  qbDlg("<h2>Táblák hozzáadása</h2><p class=\"mut\">Ugyanazt a táblát többször is hozzáadhatod, ilyenkor a második példány neve például <code>diak_1</code> lesz.</p><h3>Táblák</h3><div class=\"rb\">" + Object.keys(DBS[E.dbn].t).map(b).join("") + "</div>" +
+    (V.length ? "<h3>Lekérdezések</h3><div class=\"rb\">" + V.map(b).join("") + "</div>" : "") + '<div class="rb"><button type="button" class="btn" onclick="qbDlgX()">Kész</button></div>', "Táblák hozzáadása");
 }
 function qbTabPut(id, n) {
   var E = editors[id], t = QBE.addTable(E.g, n);
@@ -182,7 +183,7 @@ function qbJoin(id, i) {
   if (E.rel) return qbDlg("<h2>Kapcsolat</h2><p><code>" + esc(j.a + "." + j.af) + "</code> – <code>" + esc(j.b + "." + j.bf) + "</code></p><p>" + (j.ref ? "A hivatkozási integritás megőrzése be van kapcsolva." : "Hivatkozási integritás nélkül.") + '</p><div class="rb"><button type="button" class="btn" onclick="qbJoinDel(\'' + id + "'," + i + ')">Kapcsolat törlése</button><button type="button" class="btn gh" onclick="qbDlgX()">Mégse</button></div>', "Kapcsolat");
   var A = "<b>" + esc(j.a) + "</b>", B = "<b>" + esc(j.b) + "</b>";
   qbDlg("<h2>Illesztési tulajdonságok</h2><p><code>" + esc(j.a + "." + j.af) + "</code> = <code>" + esc(j.b + "." + j.bf) + "</code></p>" +
-    [["Csak azok a sorok, ahol a két tábla mezője megegyezik.", "INNER JOIN"], ["A(z) " + A + " tábla összes sora, és a(z) " + B + " táblából a hozzájuk tartozók.", "LEFT JOIN"], ["A(z) " + B + " tábla összes sora, és a(z) " + A + " táblából a hozzájuk tartozók.", "RIGHT JOIN"]].map(function (x, k) {
+    [["Csak azok a rekordok, ahol a két tábla illesztett mezője megegyezik.", "INNER JOIN"], ["A(z) " + A + " tábla összes rekordja, a(z) " + B + " táblából pedig csak az egyezők.", "LEFT JOIN"], ["A(z) " + B + " tábla összes rekordja, a(z) " + A + " táblából pedig csak az egyezők.", "RIGHT JOIN"]].map(function (x, k) {
       return '<label class="qjt"><input type="radio" name="qjt" value="' + (k + 1) + '"' + ((+j.type || 1) === k + 1 ? " checked" : "") + "> <span>" + (k + 1) + ". " + x[0] + " <small>(" + x[1] + ")</small></span></label>";
     }).join("") + '<div class="rb"><button type="button" class="btn" onclick="qbJoinSet(\'' + id + "'," + i + ')">OK</button><button type="button" class="btn gh" onclick="qbJoinDel(\'' + id + "'," + i + ')">Illesztés törlése</button><button type="button" class="btn gh" onclick="qbDlgX()">Mégse</button></div>', "Illesztési tulajdonságok");
 }
@@ -337,5 +338,20 @@ function qbSavePut(id) {
   if (E.free) { (QSV[E.dbn] = QSV[E.dbn] || {})[n] = g; try { localStorage.setItem("adt-qs", JSON.stringify(QSV)); } catch (e) {} State.sv = (State.sv || 0) + 1; checkBadges(); save(); E.g.vw = vw; qbDlgX(); if (window.wsQs) wsQs(); }
   else { E.g = QBE.empty(); E.g.vw = vw; E.nm = ""; E.view = "d"; qbDlgX(); sqOut(id, "", ""); qbDraw(id); }
   qbKeep(id); toast("Mentve: " + n + (E.free ? "" : ". A ＋ Tábla gombbal most már forrásként is hozzáadhatod."));
+}
+/* az érettségi módban mentett segédlekérdezések: megnyithatók módosításra, és törölhetők */
+function qbHelp(id) {
+  var L = Object.keys(editors[id].g.vw || {});
+  $(id).querySelector(".qbh").innerHTML = L.length ? '<span class="mut">Segédlekérdezések:</span>' + L.map(function (n, i) { return '<span class="qsv"><button type="button" class="chip" onclick="qbHelpOpen(\'' + id + "'," + i + ')" title="Megnyitás módosításra">📄 ' + esc(n) + '</button><button type="button" class="chip" onclick="qbHelpDel(\'' + id + "'," + i + ')" aria-label="' + esc(n) + ' törlése" title="Törlés">✕</button></span>'; }).join("") : "";
+}
+function qbHelpOpen(id, i) {
+  var E = editors[id], vw = E.g.vw, n = Object.keys(vw)[i];
+  if (E.g.cols.some(function (c) { return c.f; }) && !confirm("A rácson lévő lekérdezés elvész. Megnyitod helyette ezt: " + n + "?")) return;
+  E.g = QBE.clone(vw[n]); E.g.vw = vw; E.nm = n; E.view = "d"; qbKeep(id); sqOut(id, "", ""); qbDraw(id);
+}
+function qbHelpDel(id, i) {
+  var E = editors[id], vw = E.g.vw, n = Object.keys(vw)[i], uses = function (g) { return g.tables.some(function (t) { return t.name.toLowerCase() === n.toLowerCase(); }); };
+  if (uses(E.g) || Object.keys(vw).some(function (k) { return k !== n && uses(vw[k]); })) return toast("Nem törölhető: egy másik lekérdezés erre épül.");
+  delete vw[n]; E.D.views.delete(n.toLowerCase()); qbKeep(id); qbDraw(id);
 }
 function qbShare(id) { copyLink("#g=" + b64e(JSON.stringify({ d: editors[id].dbn, g: editors[id].g }))); }

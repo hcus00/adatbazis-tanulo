@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 const req = createRequire(import.meta.url), ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const SQL = req(ROOT + "/js/engine/sql.js"), QBE = req(ROOT + "/js/engine/access.js"), DBS = req(ROOT + "/js/data/db.js"), CHK = req(ROOT + "/js/check.js");
+const SQL = req(ROOT + "/js/engine/sql.js"), QBE = req(ROOT + "/js/engine/access.js"), DBS = req(ROOT + "/js/data/db.js"), CHK = req(ROOT + "/js/check.js"), PONT = req(ROOT + "/js/pont.js");
 const check = process.argv.includes("--check"), errs = [], warns = [];
 let where = "";
 const err = m => errs.push(where + ": " + m), warn = m => warns.push(where + ": " + m);
@@ -148,7 +148,7 @@ function parseTask(head, items, idn) {
     if (kind === "import") {
       const p = Object.fromEntries(q._i.split(";").map(z => z.split("=").map(y => y.trim())));   /* sep, hdr, enc, types, key */
       const sp = { tab: "\t", pv: ";", v: ",", sz: " " }[p.sep]; if (!sp) err("sep?");
-      q.imp = { f: q._f.f, txt: q._f.txt, sep: { tab: "tab", pv: ";", v: ",", sz: " " }[p.sep], hdr: p.hdr === "1", enc: p.enc, types: p.types.split(",").map(z => ({ szo: "Rövid szöveg", sza: "Szám", dat: "Dátum/idő", ign: "Igen/Nem" }[z.trim()])), key: p.key };
+      q.imp = { f: q._f.f, txt: q._f.txt, sep: { tab: "tab", pv: ";", v: ",", sz: " " }[p.sep], hdr: p.hdr === "1", enc: p.enc, types: p.types.split(",").map(z => ({ szo: "Rövid szöveg", sza: "Hosszú egész", val: "Dupla", dat: "Dátum/Idő", ign: "Igen/Nem" }[z.trim()])), key: p.key };
       q._f.txt.split("\n").forEach(l => { if (l.split(sp).length !== q.imp.types.length) err("mezőszám: " + l); });
       if (q.imp.types.some(z => !z)) err("types?");
       q.m = "Mezőhatároló: " + { tab: "tabulátor", pv: "pontosvessző", v: "vessző", sz: "szóköz" }[p.sep] + "\nKódolás: " + (p.enc === "utf8" ? "Unicode (UTF-8)" : "Közép-európai (Windows)") + "\nAz első sor mezőnevek: " + (p.hdr === "1" ? "igen" : "nem") + "\nTípusok: " + q.imp.types.join(", ");
@@ -197,7 +197,7 @@ function lesson(file, idp) {
   if (!e.t.some(q => !q.k)) err("nincs kötelező feladat");
   return e;
 }
-const files = d => fs.existsSync(ROOT + "/tananyag/" + d) ? fs.readdirSync(ROOT + "/tananyag/" + d).filter(f => f.endsWith(".md")).sort().map(f => ROOT + "/tananyag/" + d + "/" + f) : [];
+const files = d => fs.existsSync(ROOT + "/tananyag/" + d) ? fs.readdirSync(ROOT + "/tananyag/" + d).filter(f => f.endsWith(".md")).sort((a, b) => a.localeCompare(b, "hu", { numeric: true })).map(f => ROOT + "/tananyag/" + d + "/" + f) : [];
 const HEAD = "/* GENERÁLT FÁJL – ne ezt szerkeszd! Forrás: tananyag/, újragenerálás: node tools/build.mjs */\n";
 const out = {};
 let nT = 0, nQ = 0;
@@ -211,10 +211,13 @@ const EX = files("erettsegi").map(f => {
   where = path.relative(ROOT, f);
   const items = lex(fs.readFileSync(f, "utf8")), e = { id: path.basename(f, ".md"), n: "", g: "k", db: "", t: 30, d: "", parts: [] }, D = [];
   const k = items.findIndex(x => x.t === "l" && /^%% /.test(x.s));
-  items.slice(0, k).forEach(x => { let m; if (x.t !== "l") return; if ((m = /^# (.*)/.exec(x.s))) e.n = m[1]; else if ((m = /^szint: (\w)/.exec(x.s))) e.g = m[1]; else if ((m = /^db: (\w+)/.exec(x.s))) e.db = m[1]; else if ((m = /^ido: (\d+)/.exec(x.s))) e.t = +m[1]; else if (x.s.trim()) D.push(inl(x.s)); });
+  items.slice(0, k).forEach(x => { let m; if (x.t !== "l") return; if ((m = /^# (.*)/.exec(x.s))) e.n = m[1]; else if ((m = /^szint: (\w)/.exec(x.s))) e.g = m[1]; else if ((m = /^db: (\w+)/.exec(x.s))) e.db = m[1]; else if ((m = /^ido: (\d+)/.exec(x.s))) e.t = +m[1]; else if ((m = /^kulcs: (\w+)/.exec(x.s))) { e.ak = m[1]; if (!DBS[e.db].t[e.ak]) err("nincs ilyen tábla: " + e.ak); } else if (x.s.trim()) D.push(inl(x.s)); });
   e.d = D.join("\n");
-  tasks(items).forEach((t, i) => { const w = t.h.split(" "); const q = parseTask(t.h, t.i, i + 1); if (!q) return; q.p = +w[w.length - 1]; if (!q.p) err("nincs pontszám: " + t.h); delete q.hs; e.parts.push(q); });
-  const tot = e.parts.reduce((a, q) => a + q.p, 0); if (tot !== (e.g === "k" ? 15 : 35)) err("összpontszám: " + tot);
+  tasks(items).forEach((t, i) => { const w = t.h.split(" "); const q = parseTask(t.h, t.i, i + 1); if (!q) return; q.p = PONT.sum(PONT.items(q)); q.n = w[2]; if (!new RegExp("^" + (i + 2) + "[a-z]+$").test(q.n || "")) err("a lekérdezés neve a feladat sorszámával kezdődjön (" + (i + 2) + "…): " + t.h); delete q.hs; e.parts.push(q); });
+  const tot = e.parts.reduce((a, q) => a + q.p, 0);
+  /* a lekérdezéseken felüli feladatpontok: középszinten 3 (importálás, típusok és kulcsok, pontosan a kért mezők), emelt szinten 2 (elkészült fájlok, pontosan a kért mezők); a hivatalos útmutatókban 15–25, illetve 35–42 az összeg */
+  if (e.g === "e" ? tot + 2 < 35 || tot + 2 > 42 : tot + 3 < 15 || tot + 3 > 25) err("összpontszám: " + tot);
+  if (e.g === "e") e.parts.forEach(q => { if (!CHK.isQuery(q)) err("az emelt feladatsorban csak lekérdezés lehet: " + q.n); });
   return e;
 });
 out["js/data/erettsegi.js"] = HEAD + "var EX=[\n" + EX.map(e => JSON.stringify(e)).join(",\n") + "\n];\n";
