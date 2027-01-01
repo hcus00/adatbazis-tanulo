@@ -60,7 +60,10 @@ A `racs` és az `sql` után `fo` (témazáró főfeladat) vagy `hiba` (hibakeres
 
 ## Érettségi feladatsor
 
-`tananyag/erettsegi/`: a cím után `szint: k` vagy `szint: e`, `db: adatbázis`, `ido: perc`, majd a leírás és a feladatok. Minden feladat fejléce a pontszámmal végződik (`%% racs futas 3`). Az összeg középszinten 15, emelt szinten 35 pont.
+`tananyag/erettsegi/`: a cím után `szint: k` vagy `szint: e`, `db: adatbázis`, `ido: perc`, majd a leírás és a feladatok. Minden feladat fejléce a pontszámmal végződik.
+
+- **Középszint:** `%% racs futas 2nok 2`, ahol a `2nok` a lekérdezés neve. A név a feladat sorszámával kezdődik, 2-től, mert az 1. feladat (adatbázis létrehozása, importálás) az adatbázis tábláiból magától elkészül. A lekérdezések összege **12 pont**, ehhez jön 1 pont az importálásért, 1 a típusokért és kulcsokért, 1 pedig azért, ha legalább három lekérdezésben pontosan a kért mezők látszanak.
+- **Emelt szint:** `%% sql szalloda 4`, az összeg 35 pont.
 
 ## Szószedet
 

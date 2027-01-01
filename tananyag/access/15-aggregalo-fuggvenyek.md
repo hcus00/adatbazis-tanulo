@@ -6,7 +6,7 @@ Az **aggregáló** (összesítő) függvények sok rekordból egyetlen értéket
 | `Sum` | összeg
 | `Avg` | átlag
 | `Min`, `Max` | legkisebb, legnagyobb
-Kapcsold be a rácsban a **Σ Összesítés** gombot: megjelenik az **Összesítés** sor. Hány könyv van, és hány oldalasak átlagosan?
+Kapcsold be a **Lekérdezéstervezés** lapon a **Σ Összesítés** gombot: a rácsban megjelenik az **Összesítés** sor. Hány könyv van, és hány oldalasak átlagosan?
 ```racs konyvtar
 T konyv
 Darab: id @count
@@ -48,6 +48,7 @@ T film, vetites
 cim @group
 Bevétel: [jegyar]*[nezo] @sum,desc
 ```
+Ha a függvényt te írod a kifejezésbe, például `Bevétel: Sum([jegyar]*[nezo])`, az Összesítés sorban az **Expression** áll.
 Két különböző könyvnek is lehet ugyanaz a címe, két embernek ugyanaz a neve. Ilyenkor az azonosító szerint is csoportosíts (elrejtve), különben egybeolvadnak!
 ## Összefoglalás
 - Összesítés gomb nélkül nincs számolás.

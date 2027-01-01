@@ -327,7 +327,7 @@ var QBE = (function () {
     err("Nincs ilyen tábla: " + name, "A(z) <code>" + esc1(name) + "</code> tábla vagy lekérdezés nincs az adatbázisban.");
   }
   function build(g, db) {
-    if (!g.tables.length) err("Nincs forrás", "Előbb adj hozzá legalább egy táblát a <b>Tábla hozzáadása</b> gombbal.");
+    if (!g.tables.length) err("Nincs forrás", "Előbb adj hozzá legalább egy táblát a <b>＋ Tábla</b> gombbal.");
     var srcs = g.tables.map(function (t) { var s = source(db, t.name); return { as: t.alias || t.name, name: t.name, cols: s.cols }; }), S = mk(srcs), notes = {}, disp = [];
     var one = srcs.length === 1, alias = {}, C = [], kif = 0;
     /* oszlopok */

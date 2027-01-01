@@ -7,7 +7,10 @@ cim
 perc @desc
 TOP 1
 ```
-A valódi Accessben a **Lekérdezéstervezés** lap **Visszaadott sorok** mezőjébe írod a számot, vagy a lekérdezés tulajdonságlapján a **Csúcsérték** sorba.
+Az Accessben két helyen állíthatod be:
+- **Lekérdezéstervezés → Tulajdonságlap**, és ott a **Csúcsérték** sor. (Előtte kattints a táblák melletti üres részre, hogy a **lekérdezés** tulajdonságait lásd, ne egy mezőét.)
+- Gyorsabban: a **Lekérdezéstervezés** lap **Lekérdezések beállítása** csoportjában a **Visszatérés** lista. Alapértéke **Összes**, de saját számot is beírhatsz.
+Ezen az oldalon a rács fölötti **Csúcsérték** mező végzi ugyanezt.
 @kulcs Legnagyobb, legkisebb, első n: rendezés + csúcsérték. Rendezés nélkül a csúcsérték értelmetlen.
 ## Melyik irányba rendezzek?
 | Kérdés | Rendezés

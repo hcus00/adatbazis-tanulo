@@ -13,8 +13,15 @@ A rendezés a **rekordokat egyben** mozgatja: a film címével együtt a hossza 
 ## Szűrés és keresés
 - A **keresés** odaugrik a találatra, de minden rekord látható marad.
 - A **szűrés** elrejti azokat a rekordokat, amelyek nem felelnek meg a feltételnek. Az adat nem törlődik, csak nem látszik.
-Szűrés után az Adatlap alján megjelenik a **Szűrve** felirat. Kattints rá, ha újra mindent látni szeretnél! (A fenti táblánál is működik.)
-@hiba „Eltűntek az adataim!” || Valószínűleg bekapcsolva maradt egy szűrő, ezért csak a rekordok egy része látszik. || Kattints az Adatlap alján a Szűrve gombra, vagy a szalagon a Szűrő be/ki gombra.
+Szűrés után az Adatlap alján, a rekordok száma mellett a **Szűrt** felirat látszik. Kattints rá, ha újra mindent látni szeretnél! (A fenti táblánál is működik.)
+@hiba „Eltűntek az adataim!” || Valószínűleg bekapcsolva maradt egy szűrő, ezért csak a rekordok egy része látszik. || Kattints az Adatlap alján a Szűrt feliratra, vagy a **Kezdőlap** lapon a **Szűrő váltása** gombra.
+## Rekord felvétele, javítása, törlése
+Az Adatlap nézet nem csak nézelődésre való:
+- **Új rekord:** az utolsó, csillaggal (`*`) jelölt üres sorba írod. A Számláló mezőt az Access tölti ki.
+- **Javítás:** a cellába kattintasz, és átírod az értéket. A módosítás akkor mentődik, amikor másik rekordra lépsz. Addig az <kbd>Esc</kbd> visszavonja.
+- **Törlés:** a sor bal szélén, a **rekordkijelölőn** kattintasz, majd <kbd>Delete</kbd>, vagy **Kezdőlap → Rekordok → Törlés**.
+@kulcs A rekord törlése **nem vonható vissza**, ezért az Access megerősítést kér. Sok rekord javítása előtt másold le az adatbázisfájlt!
+@hiba Nem törölhető a rekord || Egy másik tábla rekordjai hivatkoznak rá, és a hivatkozási integritás ezt nem engedi. || Előbb a hivatkozó rekordokat kell törölni, például a diák előtt a kölcsönzéseit.
 ## Miért kell mégis lekérdezés?
 A szűrő jó gyors nézelődésre, de:
 - csak **egy tábla** adatait látod vele,
@@ -26,6 +33,7 @@ A **lekérdezés** mindezt tudja, ezért a következő témától ezzel dolgozun
 - A rendezés a rekordok sorrendjét változtatja meg.
 - A szűrés elrejt, a keresés odaugrik.
 - Egyik sem törli vagy módosítja az adatokat.
+- Adatlap nézetben rekordot is felvehetsz, javíthatsz és törölhetsz.
 - Összetett kérdéshez lekérdezés kell.
 
 %% teszt

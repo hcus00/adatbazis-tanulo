@@ -27,9 +27,9 @@ function dbMore(b, k, ac) {
 
 /* ---- az adatbázis szerkezete ---- */
 function dbCol(s) { var p = s.split(" "); return { n: p[0], t: p[1].replace("?", ""), len: (/ (\d+)\??/.exec(s) || [])[1], pk: / pk/.test(s), ai: / ai/.test(s), ref: (/>(\S+)/.exec(s) || [])[1] }; }
-var AC_TYPE = { int: "Szám", dec: "Szám (dupla)", str: "Rövid szöveg", date: "Dátum/idő", time: "Dátum/idő", datetime: "Dátum/idő", bool: "Igen/Nem" };
+var AC_TYPE = { int: "Szám", dec: "Szám (dupla)", str: "Rövid szöveg", date: "Dátum/Idő", time: "Dátum/Idő", datetime: "Dátum/Idő", bool: "Igen/Nem" };
 var MY_TYPE = { int: "INT", dec: "DOUBLE", str: "VARCHAR", date: "DATE", time: "TIME", datetime: "DATETIME", bool: "BOOLEAN" };
-function dbType(c, ac) { return ac ? (c.ai ? "Számláló" : AC_TYPE[c.t]) : MY_TYPE[c.t] + (c.t === "str" ? "(" + (c.len || 50) + ")" : ""); }
+function dbType(c, ac) { return ac ? (c.ai && ac !== 2 ? "Számláló" : AC_TYPE[c.t]) : MY_TYPE[c.t] + (c.t === "str" ? "(" + (c.len || 50) + ")" : ""); }
 /* a táblák nevei láncban: az összekapcsoltak egymás mellé kerülnek, így a vonal ritkán fut egy harmadik mögött. L: [[tábla, tábla], …] */
 function dbOrder(T, L) {
   var nb = function (n) { return L.filter(function (f) { return f[0] !== f[1] && (f[0] === n || f[1] === n); }).map(function (f) { return f[0] === n ? f[1] : f[0]; }); }, seen = [];
@@ -141,7 +141,7 @@ function dsBody(id) {
     return '<th scope="col" aria-sort="' + (o.s === i ? (o.desc ? "descending" : "ascending") : "none") + '"><span class="dshw"><button type="button" class="dsh" onclick="dsSort(\'' + id + "'," + i + ')" title="Rendezés a(z) ' + c.n + ' mező szerint">' + c.n + '<span aria-hidden="true">' + (o.s === i ? (o.desc ? " ↓" : " ↑") : "") + '</span></button><button type="button" class="dsa' + (on ? " on" : "") + '" data-i="' + i + '" onclick="dsMenu(\'' + id + "'," + i + ',this)" aria-haspopup="dialog" aria-label="' + c.n + ": rendezés és szűrés" + (on ? " (szűrve)" : "") + '" title="Rendezés és szűrés"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="' + (on ? "M2 3h12L9.5 8.5V13l-3 1.5v-6z" : "M4 6l4 5 4-5z") + '" fill="currentColor"/></svg></button></span></th>';
   }).join("") + "</tr></thead><tbody>" + R.slice(0, 200).map(function (r) {
     return "<tr>" + r.map(function (v, i) { var c = o.cols[i]; return '<td class="' + (/int|dec/.test(c.t) ? "nu" : "") + (v === null ? " nl" : "") + (o.f[i] && !o.off ? " fl" : "") + '" ondblclick="dsF(\'' + id + "'," + i + ',this)" data-v="' + esc(String(v)).replace(/"/g, "&quot;") + '" title="Dupla kattintás: szűrés erre az értékre">' + (v === null ? (o.ac ? "" : "NULL") : esc(SQL.show(v, c, o.ac))) + "</td>"; }).join("") + "</tr>";
-  }).join("") + '</tbody></table></div><p class="rtn">Rekord: ' + R.length + " / " + o.all.length + " · " + (nf ? '<button type="button" class="dst' + (o.off ? "" : " on") + '" aria-pressed="' + !o.off + '" onclick="dsTog(\'' + id + '\')" title="Szűrő be/ki">' + (o.off ? "Nincs szűrve" : "Szűrve") + "</button>" : "Nincs szűrő") + (R.length > 200 ? " (az első 200 látszik)" : "") + "</p>";
+  }).join("") + '</tbody></table></div><p class="rtn">Rekord: ' + R.length + " / " + o.all.length + " · " + (nf ? '<button type="button" class="dst' + (o.off ? "" : " on") + '" aria-pressed="' + !o.off + '" onclick="dsTog(\'' + id + '\')" title="Szűrő váltása">' + (o.off ? "Nincs szűrve" : "Szűrt") + "</button>" : "Nincs szűrő") + (R.length > 200 ? " (az első 200 látszik)" : "") + "</p>";
 }
 function dsUp(id) { var e = $(id); if (e) { var w = e.querySelector(".rtw"), l = w ? w.scrollLeft : 0; e.querySelector(".dsv").innerHTML = dsBody(id); e.querySelector(".rtw").scrollLeft = l; } }
 function dsSort(id, i) { var o = DS[id]; if (o.s === i) { if (o.desc) o.s = -1; else o.desc = true; } else { o.s = i; o.desc = false; } dsUp(id); }

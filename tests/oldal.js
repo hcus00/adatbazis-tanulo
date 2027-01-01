@@ -75,8 +75,22 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   await nyil("perc").click(); await p.keyboard.press("Escape"); if (await p.locator("#dsm").count()) fail("Escape nem zárja a menüt");
 
   /* minden érettségi feladatsor beadása a mintamegoldással: teljes pontszám */
+  await p.evaluate(() => { window.exImSolve = (i) => { const e = EX[i]; if (e.g !== "k") return; $("exdb").value = e.db; examState.im.forEach((id, k) => { exImTab(k); const r = $(id), I = editors[id].q.imp, set = (n, v) => r.querySelector('input[name="' + id + n + '"][value="' + v + '"]').click(); if (!k) { set("sep", "tab"); set("enc", "utf8"); r.querySelector("[role=switch]").click(); } I.types.forEach((t, c) => { const x = r.querySelectorAll("thead select")[c]; x.value = t; x.onchange(); }); const s = [...r.querySelectorAll("select")].pop(); s.value = String(I.key); s.onchange(); }); }; });
   const nE = await p.evaluate(() => EX.length);
-  for (let i = 0; i < nE; i++) { at = "érettségi " + (i + 1); await p.evaluate((i) => { exSetup(i); }, i); await p.locator("button", { hasText: "Indítás" }).click(); const t = await p.evaluate((i) => { EX[i].parts.forEach((q, j) => { const id = examState.ids[j]; exTab(j); if (q.k === "racs") { editors[id].g = QBE.parse(q.m, editors[id].D); qbDraw(id); } else $(id).querySelector("textarea").value = q.m; }); exSubmit(); return document.querySelector("#exres h3").textContent; }, i); if (!/100%/.test(t)) fail(at + ": " + t + await p.evaluate(() => [...document.querySelectorAll(".exl .mid,.exl .no")].map((x) => x.innerText).join())); }
+  for (let i = 0; i < nE; i++) { at = "érettségi " + (i + 1); await p.evaluate((i) => { exSetup(i); }, i); await p.locator("button", { hasText: "Indítás" }).click(); const t = await p.evaluate((i) => { window.exImSolve && exImSolve(i); EX[i].parts.forEach((q, j) => { const id = examState.ids[j]; exTab(j + exOff(EX[i])); if (q.k === "racs") { editors[id].g = QBE.parse(q.m, editors[id].D); qbDraw(id); } else $(id).querySelector("textarea").value = q.m; }); exSubmit(); return document.querySelector("#exres h3").textContent; }, i); if (!/100%/.test(t)) fail(at + ": " + t + await p.evaluate(() => [...document.querySelectorAll(".exl .mid,.exl .no")].map((x) => x.innerText).join())); }
+
+  /* részpontok: üres beadás, csak importálás, felesleges mező, segédlekérdezés mentése és felhasználása */
+  at = "érettségi részpont"; const rp = await p.evaluate(async () => {
+    window.confirm = () => true; const o = [], k = EX.findIndex((e) => e.id === "k4-mozi"), e = EX[k], go = () => { exSetup(k); exRun(k); }, sum = () => document.querySelector("#exres h3").textContent.match(/(\d+)\/15/)[1];
+    go(); exSubmit(); if (sum() !== "0") o.push("üres: " + sum());
+    go(); exImSolve(k); exSubmit(); if (sum() !== "2") o.push("csak import: " + sum());
+    go(); $("exdb").value = "Mozi.accdb"; exSubmit(); if (sum() !== "0") o.push("csak név: " + sum());
+    go(); exImSolve(k); { const E = editors[examState.im[1]]; E.R.t[1] = "Dupla"; } exSubmit(); if (sum() !== "1") o.push("rossz típus: " + sum());
+    go(); e.parts.forEach((q, j) => { const E = editors[examState.ids[j]]; E.g = QBE.parse(q.m, E.D); }); { const E = editors[examState.ids[0]]; E.g.cols.forEach((c) => { c.show = true; }); } exSubmit(); if (sum() !== "12") o.push("felesleges mező: " + sum());
+    go(); const id = examState.ids[4], E = editors[id]; exTab(5); E.g = QBE.parse('T film\nperc\ncim @hid | "Robotok nyara"', E.D); qbSave(id); $("qsn").value = "6seged"; qbSavePut(id);
+    if (!$(id).querySelector(".qbh").textContent.includes("6seged")) o.push("nem látszik a segédlekérdezés");
+    const vw = E.g.vw; E.g = QBE.parse("T! film, 6seged\nfilm.cim\nfilm.perc | <[6seged].[perc]", E.D); E.g.vw = vw; qbDraw(id); exSubmit(); if (sum() !== "3") o.push("segédlekérdezés: " + sum() + document.querySelector(".exl").innerText);
+    return o; }); rp.forEach((x) => fail(at + " " + x));
 
   /* Adatnyomozó mindkét módon */
   for (const my of [false, true]) { at = "nyomozó " + my; const r = await p.evaluate((my) => { State.cs = {}; CS.my = my; const o = []; CASES.forEach((l, i) => { caseLevel(i); const r = document.querySelector("#v .rn") || document.querySelector(".rn"); if (my) { r.querySelector("textarea").value = l.m; sqCheck(r.id); } else { editors[r.id].g = QBE.parse(l.g, editors[r.id].D); qbDraw(r.id); qbCheck(r.id); } if (csStars(l.id) !== 3) o.push(l.t + ": " + csStars(l.id)); }); return o; }, my); r.forEach((x) => fail(at + " " + x)); }

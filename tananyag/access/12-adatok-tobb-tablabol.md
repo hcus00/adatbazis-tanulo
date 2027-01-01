@@ -28,6 +28,7 @@ terem.nev | Karády
 @hiba A mező több táblában is szerepelhet || Kifejezésben olyan mezőnevet írtál, amely több hozzáadott táblában is megvan, és az Access nem tudja, melyik kell. || Írd elé a tábla nevét: `[terem].[nev]`.
 ## Egyedi értékek
 Mely településekről kölcsönöztek már? Minden kölcsönzés külön sor lenne, tele ismétléssel. Az **Egyedi értékek** beállítás az egyforma sorokból csak egyet hagy meg.
+Az Accessben: **Lekérdezéstervezés → Tulajdonságlap → Egyedi értékek: Igen**. Előtte kattints a táblák melletti üres részre, mert a beállítás az egész lekérdezésé. (Ezen az oldalon külön gombot kapott.)
 ```racs konyvtar
 T diak, kolcsonzes
 telepules

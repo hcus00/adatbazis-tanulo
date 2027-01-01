@@ -87,6 +87,6 @@ mezo: id | Számláló/ Szám | kulcs |
 mezo: nev | Rövid szöveg | - | 
 mezo: terem | Rövid szöveg | - | A terem jele betűt is tartalmazhat, például „12/b”.
 mezo: letszamkorlat | Szám | - | 
-mezo: indul | Dátum/idő | - | 
+mezo: indul | Dátum/Idő | - | 
 mezo: ingyenes | Igen/Nem | - | MariaDB-ben ez BOOLEAN lesz.
 ~ Melyik mezővel számolnál? Mi az, ami csak kétféle lehet?

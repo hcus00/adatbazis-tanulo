@@ -10,24 +10,34 @@ A mezők között itt láthatatlan **tabulátor** van. Más fájlokban pontosves
 @kulcs Az érettségin a forrásfájl közép- és emelt szinten is mindig **tabulátorokkal tagolt, UTF-8 kódolású szövegfájl**. Ezt a két beállítást jegyezd meg!
 @kulcs Importálás előtt nyisd meg a fájlt Jegyzettömbben, és nézd meg: mi a határoló, mi van az első sorban, jók-e az ékezetek?
 ## A varázsló lépései
-**Külső adatok → Új adatforrás → Fájlból → Szövegfájl**, majd tallózd ki a fájlt. A **Szövegimportáló varázsló** ezeket kérdezi:
-1. **Tagolt** vagy fix szélességű a fájl? Az érettségin tagolt.
-2. Mi a **határolójel**? Itt kell bejelölni azt is, ha **az első sor tartalmazza a mezőneveket**.
-3. A **Speciális…** gombnál a **Kódlap**. Ha az ékezetek hibásak, ezt állítsd át, általában **Unicode (UTF-8)** értékre.
-4. Az egyes mezők **adattípusa**.
-5. Az **elsődleges kulcs**: saját kulcsot választasz, vagy az Access ad hozzá egyet.
-6. A tábla **neve**.
+**Külső adatok → Új adatforrás → Fájlból → Szövegfájl**, majd tallózd ki a fájlt, és válaszd a **Forrásadatok importálása új táblába** lehetőséget. A **Szövegimportáló varázsló** ezeket kérdezi:
+1. **Határolt** (tagolt) vagy **rögzített szélességű** a fájl? Az érettségin határolt. Itt, a **Speciális…** gombnál állítod be a **Kódlapot** is: ha az előnézetben hibásak az ékezetek, **Unicode (UTF-8)** kell.
+2. Mi a **mezőhatároló**? Az érettségin **Tabulátor**. Itt kell bejelölni azt is, hogy **Az első sor tartalmazza a mezőneveket**.
+3. Az egyes mezők **adattípusa**. Egyesével rákattintasz az oszlopokra, és fölöttük választasz.
+4. Az **elsődleges kulcs**: saját kulcsot választasz, az Access ad hozzá egyet, vagy egyelőre nem lesz kulcs.
+5. A tábla **neve**. Az érettségin ez a fájl neve, kiterjesztés nélkül.
+@kulcs A Speciális… gomb a varázsló minden lépésénél ott van, ezért a kódlapot később is beállíthatod.
+## Melyik típust válaszd?
+Az érettségi feladat minden mező után zárójelben megadja, milyen adat van benne. Így fordítsd le az Access nyelvére:
+| A feladatlapon | A varázslóban | Tervező nézetben
+| szöveg | Rövid szöveg | Rövid szöveg
+| szám | Hosszú egész | Szám, Mezőméret: Hosszú egész
+| valós szám | Dupla | Szám, Mezőméret: Dupla
+| dátum, idő | Dátum/Idő | Dátum/Idő
+| logikai | Igen/Nem | Igen/Nem
+| „ez a kulcs” | saját elsődleges kulcs | Elsődleges kulcs gomb
+Előfordul, hogy a feladat **új azonosítót** kér egy táblához: ilyenkor az Accesstől kérj kulcsot, majd Tervező nézetben nevezd át az új mezőt a kért névre.
 ## A kódolás
 A számítógép a betűket is számként tárolja. Hogy melyik szám melyik betű, azt a kódolás mondja meg. Ha rossz kódlappal olvasod a fájlt, a **Szűcs** névből **SzĹ±cs** lesz.
 @hiba SzĹ±cs, KovĂˇcs || Az UTF-8 kódolású fájlt a varázsló régi, közép-európai kódlappal olvassa. || Speciális… → Kódlap: Unicode (UTF-8). Nem kell kézzel javítani egyetlen nevet sem!
-@hiba Importálási hibák tábla keletkezett || Néhány érték nem fért bele a beállított típusba, például szöveg került egy Szám mezőbe. || Nézd meg, melyik mező hibás. Töröld a táblát, és importáld újra a helyes típussal.
+@hiba Importálási hibák tábla keletkezett || Néhány érték nem fért bele a beállított típusba, például szöveg került egy Hosszú egész mezőbe. || Nézd meg, melyik mező hibás. Töröld a táblát, és importáld újra a helyes típussal.
 ## Mit ellenőrizz utána?
 - Minden rekord megérkezett? Az Adatlap nézet alján látod a számukat.
 - Nem lett-e az első rekordból mezőnév, vagy a mezőnevekből rekord?
 - Tervező nézetben jók-e a típusok, a helyén van-e a kulcs?
 @kulcs A rossz importot nem javítgatni kell, hanem törölni és megismételni. Így gyorsabb.
 ## Összefoglalás
-- Határoló, fejléc, kódolás, típusok, kulcs: ezt az öt dolgot állítod be.
+- Mezőhatároló, fejléc, kódlap, típusok, kulcs: ezt az öt dolgot állítod be.
 - Hibás ékezet esetén a kódlapot kell módosítani.
 - Import után mindig ellenőrizd a rekordok számát és a típusokat.
 
@@ -54,7 +64,7 @@ Milyen láthatatlan karakter választja el a mezőket a „tabulátorral tagolt�
 Egy mezőben ilyen értékek vannak: `06301234567`, `06209876543`. Milyen típussal importálod?
 + Rövid szöveg
 - Szám
-- Dátum/idő
+- Dátum/Idő
 - Igen/Nem
 = Szám esetén a kezdő nulla elveszne, és a telefonszámmal amúgy sem számolunk.
 %% teszt
@@ -89,3 +99,22 @@ Ebben a fájlban nincs fejléc, és egyik mező sem egyedi. Importáld így is h
 imp: sep=pv; hdr=0; enc=cp1250; types=dat,szo,sza; key=auto
 ~ Nézd meg az első sort: mezőneveket látsz, vagy már adatokat?
 ~ Van olyan mező, amelynek minden értéke különbözik? Ha nincs, kérj az Accesstől új azonosítót.
+%% teszt
+A feladatlap szerint a `magassag` mező „valós szám, a tizedesjegyek száma 1”. Mit választasz a varázslóban?
+- Hosszú egész
++ Dupla
+- Rövid szöveg
+- Dátum/Idő
+= A Hosszú egész elhagyná a tizedesjegyeket, szöveggel pedig nem lehetne számolni.
+%% import
+Így néz ki egy érettségi fájl. Importáld a leírás alapján! `leltar`: a kép leltári jele (szöveg), ez a kulcs; `cim` (szöveg); `keszult`: az év (szám); `szeles`: a szélesség centiméterben (valós szám); `restauralt`: (logikai).
+```fajl kep.txt
+leltar\tcim\tkeszult\tszeles\trestauralt
+K-07\tŐszi kert\t1908\t62,5\tIgaz
+K-11\tVásár a Duna-parton\t1912\t110,0\tHamis
+K-12\tFűzfák\t1912\t48,3\tHamis
+M-02\tÖreg híd\t1921\t75,0\tIgaz
+```
+imp: sep=tab; hdr=1; enc=utf8; types=szo,szo,sza,val,ign; key=0
+~ A tizedesvesszős értékekhez Dupla kell, az egészekhez Hosszú egész.
+~ A kulcs itt szöveg: nem csak szám lehet azonosító.

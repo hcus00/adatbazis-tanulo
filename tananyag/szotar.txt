@@ -38,7 +38,7 @@ segédlekérdezés || Másik lekérdezésbe ágyazott vagy annak forrásául szo
 SQL || Szabványos nyelv relációs adatbázisok létrehozására, módosítására és lekérdezésére. || sql/fogalmak
 számított mező || Kifejezéssel előállított új oszlop, például `Érték: [ar]*[keszlet]`. || access/szamitott-ertekek
 tábla || Azonos felépítésű rekordok gyűjteménye, sorokkal és oszlopokkal. || access/fogalmak
-tervező nézet || Accessben a tábla szerkezetének vagy a lekérdezés rácsának szerkesztésére való nézet. || access/valaszto-lekerdezes
-tervezőrács || Az Access lekérdezéstervezőjének alsó része: mező, tábla, rendezés, megjelenítés, feltétel. || access/valaszto-lekerdezes
+tervező nézet || Accessben a tábla szerkezetének vagy a lekérdezés rácsának szerkesztésére való nézet. Párja az Adatlap nézet, amely az adatokat mutatja. || access/valaszto-lekerdezes
+tervezőrács || Más néven lekérdezőrács: az Access lekérdezéstervezőjének alsó része, soraiban a mező, a tábla, a rendezés, a megjelenítés és a feltétel. || access/valaszto-lekerdezes
 XAMPP || Telepítőcsomag, benne az Apache webkiszolgáló, a MariaDB és a phpMyAdmin. || sql/adatbazis-a-gepen
 záradék || Az SQL-utasítás egy része, például `WHERE` vagy `ORDER BY`. || sql/valaszto-lekerdezes

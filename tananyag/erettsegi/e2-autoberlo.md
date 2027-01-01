@@ -17,16 +17,19 @@ INSERT INTO telephely (id, varos, cim, nyitas)
 VALUES (1, 'Kalocsa', 'Híd utca 5.', '2026-03-01');
 ```
 %% sql autoberlo 2
-Bővítse az `auto` táblát egy `ules` nevű, egész típusú mezővel, amelynek alapértéke **5**!
+Az adatbázisban feleslegesen maradt egy `regiugyfel` nevű tábla. Törölje magát a **táblát** is, ne csak a tartalmát!
+```pre
+CREATE TABLE regiugyfel (id INT PRIMARY KEY, nev VARCHAR(50));
+INSERT INTO regiugyfel VALUES (1, 'Teszt Elek'), (2, 'Próba Anna');
+```
 ```sql
-ALTER TABLE auto ADD ules INT DEFAULT 5;
+DROP TABLE regiugyfel;
 ```
 %% sql autoberlo 3
-A **2017-ben vagy korábban** gyártott, **dízel** autók napidíja **1000 forinttal** csökken. Módosítsa az adatokat!
+Az adatvédelmi szabályzat miatt törölje azokat a **lezárt** bérléseket, amelyeknél az autót **2026. február 1. előtt** hozták vissza!
 ```sql
-UPDATE auto
-SET napidij = napidij - 1000
-WHERE gyartva <= 2017 AND uzemanyag = 'dízel';
+DELETE FROM berles
+WHERE vege < '2026-02-01';
 ```
 %% sql autoberlo 2
 Listázza ki a **hibrid és elektromos** autók rendszámát, márkáját, típusát és napidíját, a legolcsóbbal kezdve!
