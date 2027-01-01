@@ -1,7 +1,7 @@
 /* Saját adatbázis a Műhelyhez: szövegfájlokból (.txt, .csv) vagy .sql fájlból. A tábla neve a fájl neve, a határolót, a kódolást, a fejlécet
    és a típusokat a program felismeri, de minden átállítható. A kész adatbázis a DBS-be kerül (own: 1), és csak ebben a böngészőben tárolódik (adt-own). */
 var OWN_MAX = { t: 12, r: 5000, b: 2e6 }, OWN = null;
-var OWN_T = [["int", "egész szám"], ["dec", "valós szám"], ["str", "szöveg"], ["date", "dátum"], ["time", "idő"], ["datetime", "dátum és idő"], ["bool", "logikai"]];
+var OWN_T = [["ai", "számláló"], ["int", "egész szám"], ["dec", "valós szám"], ["str", "szöveg"], ["date", "dátum"], ["time", "idő"], ["datetime", "dátum és idő"], ["bool", "logikai"]];
 try { var ow0 = JSON.parse(localStorage.getItem("adt-own")) || {}; Object.keys(ow0).forEach(function (k) { if (!DBS[k] && ow0[k] && ow0[k].t) DBS[k] = ow0[k]; }); } catch (e) {}
 function ownStore() {
   var o = {}; Object.keys(DBS).forEach(function (k) { if (DBS[k].own) o[k] = DBS[k]; });
@@ -60,6 +60,7 @@ function ownTable(name, txt) {
   ownCols(T); return T;
 }
 function ownCols(T) {
+  var A = (T.cols || []).map(function (c, j) { return c.add ? [c, T.rows.map(function (r) { return r[j]; }), j] : null; }).filter(Boolean);   /* a hozzáadott mezők megmaradnak, ha a határoló vagy a fejléc változik */
   var R = ownSplit(T.txt, T.sep), h = T.hdr ? R.shift() || [] : [], n = Math.max.apply(null, [h.length].concat(R.slice(0, 50).map(function (r) { return r.length; }))), S = {};
   T.rows = R; T.cols = [];
   for (var i = 0; i < n; i++) {
@@ -68,7 +69,34 @@ function ownCols(T) {
   }
   /* kulcsjelölt: az első mező, ha egyedi, és a neve is arra utal, vagy szám */
   var k = T.cols.findIndex(function (c, i) { return (/^(id|az|azon|azonosito|kod|.*(id|az|azon|kod))$/i.test(c.n) || i === 0 && c.t === "int") && ownUniq(T, [i]); });
-  if (k === 0 || k > 0 && /^(id|az|azon|azonosito)$/i.test(T.cols[k].n)) T.cols[k].pk = true;
+  if (k === 0 || k > 0 && /^(id|az|azon|azonosito)$/i.test(T.cols[k].n)) T.cols[k].pk = !A.some(function (a) { return a[0].pk; });
+  A.forEach(function (a) { a[0].n = ownNew(T, a[0].n); ownPut(T, a[0], a[2] ? T.cols.length : 0, a[1]); });
+}
+/* még nem foglalt mezőnév */
+function ownNew(T, n) { var k = n, i = 2, has = function (x) { return T.cols.some(function (c) { return c.n.toLowerCase() === x.toLowerCase(); }); }; while (has(k)) k = n + "_" + i++; return k; }
+/* új mező a táblába a j. helyre; a számláló 1-től sorszámoz, a többi üres */
+function ownPut(T, c, j, V) {
+  var w = T.cols.length;
+  T.cols.splice(j, 0, c);
+  T.rows = T.rows.map(function (r, i) { r = r.slice(0, w); while (r.length < w) r.push(null); r.splice(j, 0, c.ai ? i + 1 : V && V[i] !== undefined ? V[i] : null); return r; });
+}
+/* a tábla kulcsa megváltozott: a rá mutató kapcsolat csak akkor marad, ha még mindig az egyetlen kulcsmezőre mutat */
+function ownKeyed(T) {
+  var K = T.cols.filter(function (y) { return y.pk; });
+  OWN.T.forEach(function (Z) { Z.cols.forEach(function (x) { if (x.ref.split(".")[0] === T.n && !(K.length === 1 && T.n + "." + K[0].n === x.ref)) x.ref = ""; }); });
+}
+function ownAdd(i, ai) {
+  var T = OWN.T[i], c;
+  if (ai) { T.cols.forEach(function (x) { x.pk = false; }); c = { n: ownNew(T, "id"), t: "int", ai: true, pk: true, ref: "", add: 1 }; ownPut(T, c, 0); ownKeyed(T); ownRefs(); }
+  else { c = { n: ownNew(T, "uj_mezo"), t: "str", pk: false, ref: "", add: 1 }; ownPut(T, c, T.cols.length); }
+  ownDraw();
+  var x = document.querySelectorAll("#ow .owt")[i].querySelectorAll("td input:not([type])")[ai ? 0 : T.cols.length - 1]; x.focus(); x.select();
+}
+function ownCut(i, j) {
+  var T = OWN.T[i], c = T.cols[j];
+  if (!c.add && !confirm("Elhagyod a(z) " + c.n + " mezőt az adataival együtt?")) return;
+  T.cols.splice(j, 1); T.rows = T.rows.map(function (r) { r = r.slice(); r.splice(j, 1); return r; });
+  ownKeyed(T); ownDraw();
 }
 function ownUniq(T, I) { var S = new Set(); return T.rows.every(function (r) { var k = JSON.stringify(I.map(function (i) { return r[i] == null ? "" : r[i]; })); if (I.some(function (i) { return r[i] == null || r[i] === ""; }) || S.has(k)) return false; S.add(k); return true; }); }
 /* kapcsolatjelölt: a mező neve a másik tábla nevéből és a kulcsából áll (diakid, diak_id), vagy azonos a kulcs nevével */
@@ -118,7 +146,7 @@ function ownDb(d) {
   OWN = { n: d || "", old: d || "", T: [] };
   if (d) Object.keys(DBS[d].t).forEach(function (n) { var t = DBS[d].t[n]; OWN.T.push({ n: n, sql: true, rows: t.r, cols: t.c.map(function (s) { var c = dbCol(s); return { n: c.n, t: c.t, ai: c.ai, len: c.len, pk: c.pk, ref: c.ref || "" }; }) }); });
   scrollTo(0, 0);
-  setV(pgCard("", "📥 Saját adatbázis", "muhely()", "Műhely") + '<div class="tx"><p>Tölts be egy vagy több <b>szövegfájlt</b> (<code>.txt</code>, <code>.csv</code>): minden fájlból egy tábla lesz. A mezőket tabulátor, pontosvessző vagy vessző is elválaszthatja. Kész <code>.sql</code> fájlt is megnyithatsz, például egy érettségi feladatét. Az adatbázist utána az Access műhelyben és az SQL-szerkesztőben is használhatod.</p><p class="mut"><small>🔒 A fájlok nem hagyják el a gépedet: az adatbázist csak ez a böngésző tárolja. Legfeljebb ' + OWN_MAX.t + " tábla, táblánként " + OWN_MAX.r + ' rekord.</small></p></div><div class="rb"><label class="btn fl">📎 Fájlok kiválasztása<input id="owf" type="file" multiple accept=".txt,.csv,.tsv,.sql,text/plain,text/csv" onchange="ownFiles(this.files);this.value=\'\'" class="sr"></label></div><p class="fb" id="owe" role="alert"></p><div id="ow"></div></div>', "nar wide");
+  setV(pgCard("", "📥 Saját adatbázis", "muhely()", "Műhely") + '<div class="tx"><p>Tölts be egy vagy több <b>szövegfájlt</b> (<code>.txt</code>, <code>.csv</code>): minden fájlból egy tábla lesz. A mezőket tabulátor, pontosvessző vagy vessző is elválaszthatja. Kész <code>.sql</code> fájlt is megnyithatsz, például egy érettségi feladatét. Ha egy táblából hiányzik a kulcs, adj hozzá számláló mezőt! Az adatbázist utána az Access műhelyben és az SQL-szerkesztőben is használhatod.</p><p class="mut"><small>🔒 A fájlok nem hagyják el a gépedet: az adatbázist csak ez a böngésző tárolja. Legfeljebb ' + OWN_MAX.t + " tábla, táblánként " + OWN_MAX.r + ' rekord.</small></p></div><div class="rb"><label class="btn fl">📎 Fájlok kiválasztása<input id="owf" type="file" multiple accept=".txt,.csv,.tsv,.sql,text/plain,text/csv" onchange="ownFiles(this.files);this.value=\'\'" class="sr"></label></div><p class="fb" id="owe" role="alert"></p><div id="ow"></div></div>', "nar wide");
   ownDraw();
 }
 function ownFiles(F) {
@@ -149,11 +177,11 @@ function ownDraw() {
     var at = function (j, k) { return ' onchange="ownSet(' + i + "," + j + ",'" + k + '\',this)"'; };
     return '<section class="owt"><div class="shrow"><label>Tábla <input class="o" maxlength="40" spellcheck="false" value="' + ownAttr(T.n) + '"' + at(-1, "n") + "></label>" +
       (T.sql ? "" : '<label>Határoló <select class="o"' + at(-1, "sep") + ">" + opt([["\t", "tabulátor"], [";", "pontosvessző"], [",", "vessző"], ["|", "függőleges vonal"]], T.sep) + '</select></label><label class="owc"><input type="checkbox"' + (T.hdr ? " checked" : "") + at(-1, "hdr") + "> Az első sor a mezőneveket tartalmazza</label>") +
-      '<button type="button" class="tbt" onclick="OWN.T.splice(' + i + ',1);ownDraw()" aria-label="A(z) ' + ownAttr(T.n) + ' tábla elhagyása">✕ Elhagyom</button></div><div class="rtw"><table class="rt"><thead><tr><th scope="col">Kulcs</th><th scope="col">Mező</th><th scope="col">Típus</th><th scope="col">Kapcsolat (idegen kulcs)</th><th scope="col">Az első értékek</th></tr></thead><tbody>' +
+      '<button type="button" class="tbt" onclick="OWN.T.splice(' + i + ',1);ownDraw()" aria-label="A(z) ' + ownAttr(T.n) + ' tábla elhagyása">✕ Elhagyom</button></div><div class="rtw"><table class="rt"><thead><tr><th scope="col">Kulcs</th><th scope="col">Mező</th><th scope="col">Típus</th><th scope="col">Kapcsolat (idegen kulcs)</th><th scope="col">Az első értékek</th><th scope="col"><span class="sr">Mező elhagyása</span></th></tr></thead><tbody>' +
       T.cols.map(function (c, j) {
         var lab = ' aria-label="' + ownAttr(T.n + "." + c.n);
-        return '<tr><td class="ce"><input type="checkbox"' + (c.pk ? " checked" : "") + at(j, "pk") + lab + ': elsődleges kulcs"></td><td><input class="o" maxlength="40" spellcheck="false" value="' + ownAttr(c.n) + '"' + at(j, "n") + lab + ': a mező neve"></td><td><select class="o"' + at(j, "t") + lab + ': típus">' + opt(OWN_T, c.t) + '</select></td><td><select class="o"' + at(j, "ref") + lab + ': kapcsolat">' + opt([["", "–"]].concat(keys.filter(function (k) { return k.split(".")[0] !== T.n; }).map(function (k) { return [k, "→ " + k]; })), c.ref) + "</select></td><td>" + esc(T.rows.slice(0, 3).map(function (r) { return r[j] == null || r[j] === "" ? "(üres)" : String(r[j]).slice(0, 24); }).join(" · ")) + "</td></tr>";
-      }).join("") + '</tbody></table></div><p class="rtn">' + T.rows.length + " rekord</p></section>";
+        return '<tr><td class="ce"><input type="checkbox"' + (c.pk ? " checked" : "") + at(j, "pk") + lab + ': elsődleges kulcs"></td><td><input class="o" maxlength="40" spellcheck="false" value="' + ownAttr(c.n) + '"' + at(j, "n") + lab + ': a mező neve"></td><td><select class="o"' + at(j, "t") + lab + ': típus">' + opt(OWN_T, c.ai ? "ai" : c.t) + '</select></td><td><select class="o"' + at(j, "ref") + lab + ': kapcsolat">' + opt([["", "–"]].concat(keys.filter(function (k) { return k.split(".")[0] !== T.n; }).map(function (k) { return [k, "→ " + k]; })), c.ref) + "</select></td><td>" + esc(T.rows.slice(0, 3).map(function (r) { return r[j] == null || r[j] === "" ? "(üres)" : String(r[j]).slice(0, 24); }).join(" · ")) + "</td><td>" + (T.cols.length > 1 ? '<button type="button" class="tbt owx" onclick="ownCut(' + i + "," + j + ')" title="Mező elhagyása"' + lab + ': mező elhagyása">🗑️</button>' : "") + "</td></tr>";
+      }).join("") + '</tbody></table></div><div class="owf">' + (T.cols.some(function (c) { return c.ai; }) ? "" : '<button type="button" class="tbt" onclick="ownAdd(' + i + ',1)">🔑 Számláló kulcs hozzáadása</button>') + '<button type="button" class="tbt" onclick="ownAdd(' + i + ',0)">➕ Új mező</button></div><p class="rtn">' + T.rows.length + " rekord</p></section>";
   }).join("") + '<div class="rb"><button type="button" class="btn" onclick="ownSave()">✔ Kész, megnyitom a Műhelyben</button></div><div id="owm" role="alert"></div>';
 }
 function ownSet(i, j, k, el) {
@@ -163,8 +191,18 @@ function ownSet(i, j, k, el) {
     if (j < 0) T.n = v; else T.cols[j].n = v;
     OWN.T.forEach(function (Z) { Z.cols.forEach(function (x) { if (j < 0 ? x.ref.indexOf(old) === 0 : x.ref === old) x.ref = j < 0 ? v + "." + x.ref.slice(old.length) : T.n + "." + v; }); });
   } else if (j < 0) { T[k] = v; ownCols(T); ownRefs(); }
-  else { c = T.cols[j]; c[k] = v; if (k === "pk") { OWN.T.forEach(function (Z) { Z.cols.forEach(function (x) { if (x.ref.split(".")[0] === T.n && T.cols.filter(function (y) { return y.pk && T.n + "." + y.n === x.ref; }).length !== 1) x.ref = ""; }); }); if (v) ownRefs(); } }
+  else { c = T.cols[j]; 
+    if (k === "t") ownType(T, j, v); else c[k] = v;
+    if (k === "pk") { ownKeyed(T); if (v) ownRefs(); }
+  }
   ownDraw();
+}
+/* típusváltás; a hozzáadott mező számlálóként sorszámokat kap, más típusként kiürül */
+function ownType(T, j, v) {
+  var c = T.cols[j], ai = v === "ai", was = !!c.ai;
+  c.t = ai ? "int" : v; c.ai = ai;
+  if (c.add && ai !== was) T.rows = T.rows.map(function (r, i) { r = r.slice(); r[j] = ai ? i + 1 : null; return r; });
+  if (ai) { c.ref = ""; if (!T.cols.some(function (x) { return x.pk; })) { c.pk = true; ownRefs(); } }
 }
 /* a beállítások ellenőrzése és az adatbázis összerakása: { D } vagy { m: [hibák] } */
 function ownBuild() {
@@ -182,6 +220,9 @@ function ownBuild() {
       if (b.length) m.push(q + "a(z) <code>" + esc(c.n) + "</code> mezőben " + b.length + " érték nem „" + OWN_T.filter(function (x) { return x[0] === c.t; })[0][1] + "” típusú, például <code>" + esc(String(b[0]).slice(0, 40)) + "</code>.");
     });
     if (K.length && !ownUniq({ rows: T.V }, K)) m.push(q + "a kulcsnak kijelölt mező értéke ismétlődik vagy üres. Az elsődleges kulcs minden rekordban más.");
+    var A = T.cols.filter(function (c) { return c.ai; });
+    if (A.length > 1) m.push(q + "egy táblában csak egy számláló mező lehet.");
+    else if (A.length && (K.length !== 1 || !A[0].pk)) m.push(q + "a számláló mezőt (<code>" + esc(A[0].n) + "</code>) jelöld be kulcsnak, egyedüliként!");
     T.K = K;
   });
   if (!m.length) OWN.T.forEach(function (T) { T.cols.forEach(function (c, j) {

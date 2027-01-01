@@ -1,11 +1,11 @@
 /* Szabad munkaterületek (Access műhely, SQL-szerkesztő) és a különleges feladattípusok: táblatervezés, importálás; a rács nyomtatható képe. */
 
 function dbSel(cur, fn, none) {
-  return '<label class="rl" for="wdb">Adatbázis</label><select id="wdb" class="o" onchange="' + fn + '(this.value)">' + (none ? '<option value="">– üres kiszolgáló (saját adatbázis létrehozásához) –</option>' : "") +
+  return '<label class="rl" for="wdb">Adatbázis</label><div class="dbsr"><select id="wdb" class="o" onchange="' + fn + '(this.value)">' + (none ? '<option value="">– üres kiszolgáló (saját adatbázis létrehozásához) –</option>' : "") +
     [[0, "Gyakorló adatbázisok"], [1, "Saját adatbázisok"]].map(function (g) {
       var h = Object.keys(DBS).filter(function (d) { return !DBS[d].game && !DBS[d].own === !g[0]; }).map(function (d) { return '<option value="' + d + '"' + (d === cur ? " selected" : "") + ">" + esc(DBS[d].c) + " (" + d + ")</option>"; }).join("");
       return h && '<optgroup label="' + g[1] + '">' + h + "</optgroup>";
-    }).join("") + "</select>" + ownBar(cur);
+    }).join("") + "</select>" + ownBar(cur) + "</div>";
 }
 /* a gyakorló adatbázisok letöltése a valódi programokhoz */
 function dbDl(d, ac) {
