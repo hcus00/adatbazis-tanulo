@@ -135,6 +135,11 @@ ul.exl>li{padding:8px 10px;margin-bottom:8px;border:1px solid var(--bd);border-l
 ul.exl>li.ok{border-left-color:var(--ok)}
 ul.exl>li.no{border-left-color:var(--bad)}
 ul.exl>li.mid{border-left-color:var(--wr,#d9a300)}
+ul.exit{list-style:none;padding:0;margin:6px 0}
+ul.exit li{display:flex;gap:8px;padding:2px 0}
+ul.exit li b{flex:none;width:1.1em}
+ul.exit li.ok b{color:var(--ok)}
+ul.exit li.no b{color:var(--bad)}
 ul.cr{list-style:none;padding:0;margin:6px 0}
 ul.exl ul.cr li{border:0;border-radius:0;padding:2px 0;margin:0;font-size:14px}
 ul.cr li.ok span{color:var(--ok)}

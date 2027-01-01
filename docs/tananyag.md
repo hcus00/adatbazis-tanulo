@@ -60,10 +60,10 @@ A `racs` és az `sql` után `fo` (témazáró főfeladat) vagy `hiba` (hibakeres
 
 ## Érettségi feladatsor
 
-`tananyag/erettsegi/`: a cím után `szint: k` vagy `szint: e`, `db: adatbázis`, `ido: perc`, majd a leírás és a feladatok. Minden feladat fejléce a pontszámmal végződik.
+`tananyag/erettsegi/`: a cím után `szint: k` vagy `szint: e`, `db: adatbázis`, `ido: perc`, majd a leírás és a feladatok. A `kulcs: tábla` sor azt jelenti, hogy annak a táblának az azonosítója nincs a szövegfájlban, a tanulónak kell létrehoznia.
 
-- **Középszint:** `%% racs futas 2nok 2`, ahol a `2nok` a lekérdezés neve. A név a feladat sorszámával kezdődik, 2-től, mert az 1. feladat (adatbázis létrehozása, importálás) az adatbázis tábláiból magától elkészül. A lekérdezések összege **12 pont**, ehhez jön 1 pont az importálásért, 1 a típusokért és kulcsokért, 1 pedig azért, ha legalább három lekérdezésben pontosan a kért mezők látszanak.
-- **Emelt szint:** `%% sql szalloda 4`, az összeg 35 pont.
+- **Középszint:** `%% racs futas 2nok`, ahol a `2nok` a lekérdezés neve. A név a feladat sorszámával kezdődik, 2-től, mert az 1. feladat (adatbázis létrehozása, importálás) az adatbázis tábláiból magától elkészül. Pontszámot nem kell írni: a tételeket (megjelenítés és kapcsolat, szűrés, csoportosítás, rendezés…) a `js/pont.js` vezeti le a mintamegoldásból, tételenként 1 feladatponttal. Ehhez 3 jön még: importálás, típusok és kulcsok, pontosan a kért mezők. Az összeg 15 és 25 között legyen, ezt váltja át az oldal 15 vizsgapontra.
+- **Emelt szint:** `%% sql szalloda 4`, a fejléc végén a pontszámmal, az összeg 35 pont.
 
 ## Szószedet
 

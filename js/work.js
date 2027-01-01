@@ -154,13 +154,14 @@ function imDraw(id) {
     '<p class="rl">4. Előnézet' + (good ? ", mezőtípusok" : "") + '</p><div class="rtw"><table class="rt"><thead><tr>' + nm.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "</tr>" +
     (good ? "<tr>" + nm.map(function (x, i) { return '<th><select class="o" aria-label="' + esc(x) + ' típusa" onchange="imType(\'' + id + "'," + i + ',this.value)">' + IM_TYPES.map(function (t) { return "<option" + (R.t[i] === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></th>"; }).join("") + "</tr>" : "") + "</thead><tbody>" +
     L.slice(0, 5).map(function (l) { return "<tr>" + nm.map(function (_, i) { return "<td>" + esc(l[i] == null ? "" : l[i]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" +
-    (good ? '<label class="rl">5. Elsődleges kulcs</label><select class="o" onchange="imSet(\'' + id + '\',\'key\',this.value)"><option value="">– válassz –</option><option value="auto"' + (R.key === "auto" ? " selected" : "") + ">Az Access adja (új Számláló mező)</option>" + '<option value="none"' + (R.key === "none" ? " selected" : "") + ">Ne legyen elsődleges kulcs</option>" + nm.map(function (x, i) { return '<option value="' + i + '"' + (R.key === String(i) ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select>" : '<p class="qnt er">✏️ Az előnézetben a mezők még nincsenek szétválasztva: próbálj más határolót!</p>');
+    (good ? '<label class="rl">5. Elsődleges kulcs</label><select class="o" onchange="imSet(\'' + id + '\',\'key\',this.value)"><option value="">– válassz –</option><option value="auto"' + (R.key === "auto" ? " selected" : "") + ">Az Access adja (új Számláló mező)</option>" + '<option value="none"' + (R.key === "none" ? " selected" : "") + ">Ne legyen elsődleges kulcs</option>" + nm.map(function (x, i) { return '<option value="' + i + '"' + (R.key === String(i) ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select>" + (q.nk && R.key === "auto" ? '<label class="rl" for="' + id + 'kn">6. Az új mező neve (importálás után, Tervező nézetben átnevezhető)</label><input id="' + id + 'kn" class="o" autocomplete="off" spellcheck="false" value="' + esc(R.kn == null ? "Azonosító" : R.kn).replace(/"/g, "&quot;") + '" oninput="imKn(\'' + id + '\',this.value)">' : "") : '<p class="qnt er">✏️ Az előnézetben a mezők még nincsenek szétválasztva: próbálj más határolót!</p>');
 }
 function imSet(id, k, v) {
   var E = editors[id]; E.R[k] = v; E.R.u = 1; DRAFT[E.dk] = E.R; imDraw(id);
   /* több fájl importálásakor a még érintetlen fájlok átveszik az elválasztást, a kódolást és a fejlécet */
   if (E.grp && k !== "key") E.grp.forEach(function (x) { var F = editors[x]; if (x !== id && !F.R.u) { F.R[k] = v; DRAFT[F.dk] = F.R; imDraw(x); } });
 }
+function imKn(id, v) { var E = editors[id]; E.R.kn = v; E.R.u = 1; DRAFT[E.dk] = E.R; }
 function imType(id, i, v) { var E = editors[id]; E.R.t[i] = v; E.R.u = 1; DRAFT[E.dk] = E.R; }
 /* a hibák két csoportban: i = maga a beolvasás, t = a típusok és a kulcs */
 function imEval(E) {
@@ -170,7 +171,8 @@ function imEval(E) {
   if (R.hdr !== q.hdr) m.i.push(q.hdr ? "Az első sor a <b>mezőneveket</b> tartalmazza, ezt jelezni kell, különben rekordként kerül a táblába." : "Az első sorban már adat van, nem mezőnév, így elveszne egy rekord.");
   if (R.sep !== q.sep) return m;
   q.types.forEach(function (t, i) { if (R.t[i] !== t) m.t.push("A(z) " + (i + 1) + ". mező" + (q.cols ? " (<code>" + q.cols[i] + "</code>)" : "") + " típusa nem „" + R.t[i] + "”: nézd meg az értékeit!"); });
-  if (R.key !== String(q.key)) m.t.push(q.key === "auto" ? "Egyik mező sem egyedi, ezért az Accessre kell bízni a kulcsot." : q.key === "none" ? "Itt két mező <b>együtt</b> a kulcs, ezt a varázslóban nem lehet megadni: válaszd azt, hogy ne legyen elsődleges kulcs, és később, Tervező nézetben állítsd be!" : "Az <b>elsődleges kulcs</b> az a mező legyen, amely minden rekordban más.");
+  if (q.nk && R.key === "auto") { var kn = (R.kn == null ? "Azonosító" : R.kn).trim(); if (kn.toLowerCase() !== q.nk.toLowerCase()) m.t.push("Az új kulcsmező neve <code>" + q.nk + "</code> legyen, nem <code>" + esc(kn) + "</code>. Az Access magától az „Azonosító” nevet adja, ezt Tervező nézetben lehet átírni."); }
+  if (R.key !== String(q.key)) m.t.push(q.nk ? "A fájlban nincs azonosító: kérd meg az Accesst, hogy adjon hozzá egy új <b>Számláló</b> mezőt, és legyen ez a kulcs!" : q.key === "auto" ? "Egyik mező sem egyedi, ezért az Accessre kell bízni a kulcsot." : q.key === "none" ? "Itt két mező <b>együtt</b> a kulcs, ezt a varázslóban nem lehet megadni: válaszd azt, hogy ne legyen elsődleges kulcs, és később, Tervező nézetben állítsd be!" : "Az <b>elsődleges kulcs</b> az a mező legyen, amely minden rekordban más.");
   return m;
 }
 function imCheck(id) {
@@ -178,10 +180,10 @@ function imCheck(id) {
   if (locked(E.task[0], E.task[1]) && !reviewMode) return;
   m = imEval(E); wgOut(id, m.i.concat(m.t));
 }
-/* egy gyakorló tábla importálása feladatként, a letölthető szövegfájl első soraival */
-function imFromDb(d, n) {
-  var T = DBS[d].t[n], C = T.c.map(dbCol), pk = C.filter(function (c) { return c.pk; });
-  return { f: n + ".txt", sep: "tab", hdr: true, enc: "utf8", cols: C.map(function (c) { return c.n; }), key: pk.length === 1 ? C.indexOf(pk[0]) : "none",
+/* egy gyakorló tábla importálása feladatként, a letölthető szövegfájl első soraival; own: a kulcs nincs a fájlban, a tanulónak kell létrehoznia */
+function imFromDb(d, n, own) {
+  var T = DBS[d].t[n], A = T.c.map(dbCol), pk = A.filter(function (c) { return c.pk; }), ix = A.map(function (_, i) { return i; }).filter(function (i) { return !own || A[i] !== pk[0]; }), C = ix.map(function (i) { return A[i]; });
+  return { nk: own ? pk[0].n : "", f: n + ".txt", sep: "tab", hdr: true, enc: "utf8", cols: C.map(function (c) { return c.n; }), key: own ? "auto" : pk.length === 1 ? C.indexOf(pk[0]) : "none",
     types: C.map(function (c) { return { int: IM_TYPES[1], dec: IM_TYPES[2], str: IM_TYPES[0], bool: IM_TYPES[4] }[c.t] || IM_TYPES[3]; }),
-    txt: [C.map(function (c) { return c.n; })].concat(T.r.slice(0, 7).map(function (r) { return r.map(function (v, i) { return v === null ? "" : C[i].t === "bool" ? (v ? -1 : 0) : C[i].t === "dec" ? String(v).replace(".", ",") : v; }); })).map(function (r) { return r.join("\t"); }).join("\n") };
+    txt: [C.map(function (c) { return c.n; })].concat(T.r.slice(0, 7).map(function (r) { return ix.map(function (i) { return r[i]; }).map(function (v, i) { return v === null ? "" : C[i].t === "bool" ? (v ? -1 : 0) : C[i].t === "dec" ? String(v).replace(".", ",") : v; }); })).map(function (r) { return r.join("\t"); }).join("\n") };
 }

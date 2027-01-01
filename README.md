@@ -14,7 +14,7 @@ Statikus oldal: sima HTML, CSS és JavaScript, **nincs szerver és nincs telepí
 | **Tananyag** | 38 téma, 394 feladat, 12 mintaadatbázis |
 | **Feladattípusok** | teszt, beírós, eredménytábla kitöltése, sorbarendezős, hibakereső, tervezőrácsos, SQL-írós, kapcsolatok létrehozása, tábla tervezése, szövegimportálás |
 | **Ellenőrzés** | a megoldás eredményét hasonlítja össze, ezért minden helyes út elfogadott; más adatokkal is kipróbálja, így a „beégetett” válasz kiderül |
-| **Érettségi mód** | 10 középszintű (15 pont: importálás és lekérdezések) és 4 emelt szintű (35 pont) saját feladatsor, időmérővel és részpontokkal |
+| **Érettségi mód** | 10 középszintű (15 pont: importálás és lekérdezések, a hivatalos útmutatók szerinti tételes pontozással) és 4 emelt szintű (35 pont) saját feladatsor, időmérővel és részpontokkal |
 | **Szabad gyakorlás** | Műhely két füllel (Access műhely, SQL-szerkesztő), megosztás linkkel, 8 mini-projekt, Adatnyomozó játék |
 | **Tanároknak** | feladatlap-generátor (nyomtatható vagy linkkel kiosztható), kvíz kivetítőre, letölthető adatbázisok (`adatok/`) Accesshez és phpMyAdminhoz |
 | **Motiváció** | XP, szintek, napi cél, napi rejtvény, jelvények, kabala |
@@ -39,6 +39,7 @@ adatok/                     a mintaadatbázisok letölthető változatai (gener�
 tools/build.mjs             a tananyag/ mappából legenerálja és ellenőrzi a js/data/*.js fájlokat
 tools/db.mjs                a mintaadatbázisok előállítása
 tests/mariadb.js            minden lekérdezés összevetése egy valódi MariaDB-vel
+tests/pont.js               az érettségi lekérdezések tételes pontozásának próbái
 tests/oldal.js              böngészős végigpróba (Playwright)
 ```
 
