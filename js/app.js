@@ -691,7 +691,7 @@ function fixScroll() {
   new MutationObserver(function () {
     /* a témalistán (h2.mh: a blokk neve) állandó az oldalcím, a többi nézeten a nézet címe szerepel benne */
     var t = v.querySelector("h2:not(.mh)");
-    document.title = t ? t.textContent.replace(/^[^\p{L}\p{N}]+/u, "") + " – AdatTanuló" : "AdatTanuló – adatbázis-kezelés Accessszel és SQL-lel";
+    document.title = t ? t.textContent.replace(/^[^\p{L}\p{N}]+/u, "") + " – Fókadatbázis" : "Fókadatbázis – adatbázis-kezelés Accessszel és SQL-lel";
     if (first) first = false; else v.focus({ preventScroll: true });
     clearTimeout(h); h = setTimeout(fixScroll, 60);
   }).observe(v, { childList: true });

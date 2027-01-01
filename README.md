@@ -1,4 +1,4 @@
-# 🗄️ AdatTanuló
+# 🗄️ Fókadatbázis
 
 Magyar nyelvű, interaktív **adatbázis-kezelés-tanuló oldal** középiskolásoknak, a PyTanuló mintájára. Két blokkja van:
 

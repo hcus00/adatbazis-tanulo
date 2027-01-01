@@ -4,7 +4,8 @@
  * és ettől látják a diákok az „új” jelzést az Információ gombon, amíg meg nem nyitják az Újdonságok lapot).
  */
 var NEWS = [
-  { v: "2027.01.01/4", d: "2027. január 1.", t: "Saját adatbázis, kapcsolatok, kényelmesebb táblák", i: [
+  { v: "2027.01.01/4", d: "2027. január 1.", t: "Új név, saját adatbázis, kényelmesebb táblák", i: [
+    "🦭 Az oldal új neve <b>Fókadatbázis</b>, Fóki, a kabala után. A haladásod és a régi linkek megmaradtak.",
     "📥 A Műhelybe <b>saját adatbázist</b> is betölthetsz szövegfájlokból vagy <code>.sql</code> fájlból.",
     "🗄️ A táblák adatai <b>felugró ablakban</b> nyílnak meg, amelyet arrébb húzhatsz, és megoldás közben is nyitva hagyhatsz.",
     "🔗 A középszintű érettségi módban importálás után a <b>kapcsolatokat</b> is be kell állítani (egyszer, az elején). Az importálásról szóló leckében ez is benne van.",
@@ -26,7 +27,7 @@ var NEWS = [
     "🗃️ Az Access műhely és az SQL-szerkesztő egy helyen, a <b>Műhely</b> két fülén található.",
     "📚 A szöveges feltételeknél megjelent a <b>relációs jelek</b> használata, új feladatokkal.",
     "🔍 A tábláknál a mezőnév melletti nyíllal <b>szűrhetsz</b> is: feltétellel vagy az értékek kipipálásával."] },
-  { v: "2026.12.31", d: "2026. december 31.", t: "Elindult az AdatTanuló", i: [
+  { v: "2026.12.31", d: "2026. december 31.", t: "Elindult az oldal, akkor még AdatTanuló néven", i: [
     "🗃️ <b>Access blokk</b> (középszint): lekérdezéstervező-rács, kapcsolatok, importálás, és minden rácshoz azonnali <b>SQL-fordítás</b>.",
     "💻 <b>SQL blokk</b> (emelt szint): a XAMPP-ban lévő MariaDB nyelvjárása és hibaüzenetei, táblák létrehozásától a segédlekérdezésekig.",
     "🎓 <b>Érettségi mód</b> mindkét szinten, időmérővel és részpontozással.",
@@ -46,7 +47,7 @@ function infoPanel(id) {
   if (id === "uj") return NEWS.map(function (n) {
     return "<h3>" + esc(n.t) + ' <small class="mut">· ' + esc(n.d) + "</small></h3><ul>" + n.i.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
   }).join("");
-  if (id === "rol") return "<p>Az <b>AdatTanuló</b> magyar nyelvű, interaktív <b>adatbázis-kezelés-tanuló oldal</b> középiskolásoknak, a PyTanuló testvére. A tananyag a NAT 2020 szerinti digitális kultúra tantárgyat és a 2024-től érvényes érettségit követi. Két blokkból áll: az <b>Access</b> a középszintre, az <b>SQL</b> az emelt szintre készít fel.</p>" +
+  if (id === "rol") return "<p>A <b>Fókadatbázis</b> magyar nyelvű, interaktív <b>adatbázis-kezelés-tanuló oldal</b> középiskolásoknak, a PyTanuló testvére. A tananyag a NAT 2020 szerinti digitális kultúra tantárgyat és a 2024-től érvényes érettségit követi. Két blokkból áll: az <b>Access</b> a középszintre, az <b>SQL</b> az emelt szintre készít fel.</p>" +
     "<p>Összesen <b>" + nT + " témát</b> és <b>több mint " + (Math.floor(nQ / 50) * 50) + " feladatot</b> találsz itt. A lekérdezéseket a böngésződ futtatja, az Ellenőrzés gomb pedig az eredményt hasonlítja össze a helyessel, <b>több különböző adattal</b> is. Ezért nem baj, ha a megoldásod nem szóról szóra egyezik a mintával.</p>" +
     "<h3>Hogyan érdemes használni?</h3><ol><li>Olvasd át a lecke magyarázatát, és próbáld ki a példákat a <b>▶ Kipróbálom</b> gombbal.</li><li>Oldd meg a gyakorló feladatokat. Az elrontottakat később a <b>🔁 Ismétlőben</b> veheted elő.</li><li>Készítsd el a lekérdezéseket: ezekből áll az érettségi.</li><li>Ha már magabiztos vagy, jöhet az <b>🎓 Érettségi mód</b>.</li><li>Közben a <b>valódi programot</b> is használd: a gyakorló adatbázisokat az Access műhely és az SQL-szerkesztő alján letöltheted.</li></ol>" +
     "<h3>Mennyire hasonlít a valódira?</h3><p>A rács az Access tervező nézetét, az SQL-szerkesztő a MariaDB viselkedését követi, de egyik sem a teljes program. A feladatokhoz szükséges utasítások és függvények működnek, a ritkábbak nem mind. Az Access hibaüzenetei egyszerűsítettek.</p>" +

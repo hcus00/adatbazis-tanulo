@@ -13,12 +13,12 @@ function fbWhere(key) {
   var m;
   if ((m = /^(\d+)-(\d+)-(\d+)$/.exec(key)) && TOPICS[m[1] + "-" + m[2]] && TOPICS[m[1] + "-" + m[2]].t[m[3]]) {
     var e = TOPICS[m[1] + "-" + m[2]], q = e.t[m[3]];
-    return { t: (GRADE_NAME[m[1]] || "AdatTanuló") + " › " + e.n + " › " + (+m[3] + 1) + ". feladat (azonosító: " + key +
+    return { t: (GRADE_NAME[m[1]] || "Fókadatbázis") + " › " + e.n + " › " + (+m[3] + 1) + ". feladat (azonosító: " + key +
         ")", q: (q.q || "").replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").slice(0, 160), code: ".rn textarea" };
   }
   if ((m = /^(\d+)-(\d+)$/.exec(key)) && TOPICS[key]) return { t: GRADE_NAME[m[1]] + " › " + TOPICS[key].n + " (lecke)", q: "", code: null };
   if (key === "ex" && typeof examState !== "undefined" && examState && EX[examState.i]) return { t: "Érettségi mód › " + EX[examState.i].n, q: "", code: ".exright .rn textarea" };
-  return { t: document.title.replace(/ – AdatTanuló$/, "") || "kezdőoldal", q: "", code: null };
+  return { t: document.title.replace(/ – Fókadatbázis$/, "") || "kezdőoldal", q: "", code: null };
 }
 
 function fbCode() {
@@ -33,7 +33,7 @@ function fbText(withCode) {
   var cat = FB_CAT[+$("fbk").value] || "", msg = $("fbx").value.trim(), code = withCode ? fbCode() : "";
   return "Kategória: " + cat + "\nHely: " + fbState.w.t + (fbState.w.q ? "\nA feladat: " + fbState.w.q : "") + "\n\nÜzenet:\n" + msg +
     (code ? "\n\nA kódom:\n```sql\n" + code + "\n```" : "") +
-    "\n\n— AdatTanuló " + (window.NEWS && NEWS[0] ? NEWS[0].v : "") + ", " + (navigator.userAgent || "").slice(0, 90);
+    "\n\n— Fókadatbázis " + (window.NEWS && NEWS[0] ? NEWS[0].v : "") + ", " + (navigator.userAgent || "").slice(0, 90);
 }
 
 function fbOpen(key) {
@@ -111,7 +111,7 @@ function fbGo(how) {
   var title = "[" + (FB_CAT[+$("fbk").value] || "").split(" (")[0] + "] " + fbState.w.t.slice(0, 80);
   var url = how === "gh"
     ? "https://github.com/" + CFG.repo + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(t)
-    : "mailto:" + CFG.mail + "?subject=" + encodeURIComponent("AdatTanuló visszajelzés: " + title) + "&body=" + encodeURIComponent(t);
+    : "mailto:" + CFG.mail + "?subject=" + encodeURIComponent("Fókadatbázis visszajelzés: " + title) + "&body=" + encodeURIComponent(t);
   if (cut) fbFallback(full, function () {});
   $("fbs").textContent = cut ? "A kód túl hosszú ahhoz, hogy a hivatkozásba férjen: a teljes szöveget a vágólapra is másoltam, " +
       "illeszd be az üzenet végére." : "Megnyitottam az előre kitöltött üzenetet.";

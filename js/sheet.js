@@ -272,7 +272,7 @@ function shSheet(c, g, total) {
         '\')" title="Csak ezt a feladatot cseréli le egy másikra" aria-label="A(z) ' + n + '. feladat cseréje">' + ico("refresh-cw") + "</button></div>";
   }).join("") +
     '<div class="shfoot">' + (c.bands ? shBands(c, total) : "") + '<div class="shid">Azonosító: ' + shEsc(c.seed) + (g.n ? "-" +
-        g.n : "") + " · AdatTanuló</div></div></section>";
+        g.n : "") + " · Fókadatbázis</div></div></section>";
 }
 /* ---- megjelenítés: a megoldókulcs ---- */
 function shKeyItem(x, num, c) {
@@ -310,7 +310,7 @@ function shScheme(q, pt) {
 function shKeyPage(c, g, total) {
   var n = 0;
   return '<section class="shp shkey">' + shHead(c, g, total, true) + g.L.map(function (x) { return shKeyItem(x, ++n, c); }).join("") +
-    '<div class="shfoot"><div class="shid">Azonosító: ' + shEsc(c.seed) + (g.n ? "-" + g.n : "") + " · AdatTanuló</div></div></section>";
+    '<div class="shfoot"><div class="shid">Azonosító: ' + shEsc(c.seed) + (g.n ? "-" + g.n : "") + " · Fókadatbázis</div></div></section>";
 }
 function shDoc(D, c) {
   var h = "";
