@@ -20,7 +20,7 @@ Mely állatok érkeztek **2025 első félévében**? A nevük, a fajuk és az é
 T allat
 nev
 faj
-erkezett | Between #2025.01.01.# And #2025.06.30.#
+erkezett | Between #2025. 01. 01.# And #2025. 06. 30.#
 ```
 %% racs menhely 4kor
 Jelenítse meg az állatok nevét és azt, hogy hány **évesek** voltak érkezésükkor (`Kor`), az évszámok különbségével számolva! Csak a **legalább 5 évesek** szerepeljenek!

@@ -155,7 +155,7 @@ var SQL = (function () {
       }
       if (c === "#" && access) {
         var h = s.indexOf("#", i + 1);
-        if (h < 0) syn(s, i, "A dátumot mindkét oldalról <code>#</code> jel zárja közre, például <code>#2024.05.01.#</code>.");
+        if (h < 0) syn(s, i, "A dátumot mindkét oldalról <code>#</code> jel zárja közre, például <code>#2024. 05. 01.#</code>.");
         push("date", s.slice(i + 1, h).trim(), a, h + 1); i = h + 1; continue;
       }
       if ((m = /^(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?/.exec(s.slice(i, i + 40))) && !/^\d+[a-zA-Z_áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/.test(s.slice(i, i + 40))) { push("num", m[0], a, i + m[0].length); i += m[0].length; continue; }
@@ -316,7 +316,7 @@ var SQL = (function () {
         var d = normDate(t.v), tm = normTime(t.v);
         if (d) { var dt = normDT(t.v); return dt && !/00:00:00$/.test(dt) ? { k: "lit", v: dt, t: "datetime" } : { k: "lit", v: d, t: "date" }; }
         if (tm) return { k: "lit", v: tm, t: "time" };
-        fail(1064, "Syntax error in date", "Ez nem érvényes dátum: <code>#" + t.v + "#</code>. A minta: <code>#2024.05.01.#</code> vagy időnél <code>#18:30#</code>.", t.p);
+        fail(1064, "Syntax error in date", "Ez nem érvényes dátum: <code>#" + t.v + "#</code>. A minta: <code>#2024. 05. 01.#</code> vagy időnél <code>#18:30#</code>.", t.p);
       }
       if (t.k === "op") {
         if (t.v === "(") {

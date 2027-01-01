@@ -18,8 +18,8 @@ uzemanyag @hid | In ("elektromos";"hibrid")
 ```racs
 T berles
 rendszam
-kezdete @hid | <=#2026.03.15.#
-vege @hid | >=#2026.03.15.#
+kezdete @hid | <=#2026. 03. 15.#
+vege @hid | >=#2026. 03. 15.#
 ```
 %% racs autoberlo 4hatarok
 Mikor kezdődött a nyilvántartás **első**, és mikor az **utolsó** bérlése? Egyetlen lekérdezés adja meg mindkét dátumot `Első` és `Utolsó` néven!

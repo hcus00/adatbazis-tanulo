@@ -27,7 +27,7 @@ LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES;
 ```
 A böngésző nem fér hozzá a gépedhez, ezért ezt itt nem tudod futtatni, a XAMPP-ban viszont igen.
-@hiba A dátumok helyén 0000-00-00 áll || A fájlban `2026.05.14.` alakú dátum van, a MariaDB viszont `2026-05-14` alakot vár. || Szövegszerkesztőben cseréld a dátum pontjait kötőjelre, vagy ideiglenesen szövegként olvasd be.
+@hiba A dátumok helyén 0000-00-00 áll, vagy #1292 – Incorrect date value || A fájlban magyar alakú, **szóközös** dátum van: `2026. 05. 14.`. A MariaDB a `2026-05-14` alakot várja. || Szövegszerkesztőben a „pont és szóköz” párokat cseréld kötőjelre, a végéről pedig töröld a pontot.
 @hiba A szövegek mellett minden utolsó mező hibás || A Windows a sorok végére két karaktert tesz: `\r\n`. Ha csak `\n` van megadva, a `\r` az utolsó mezőbe kerül. || `LINES TERMINATED BY '\r\n'`
 ## Adat a fájl nélkül: INSERT
 Néhány rekordot utasítással is felvehetsz. Az .sql fájlok is ilyenekből állnak:

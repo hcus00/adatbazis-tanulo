@@ -16,7 +16,7 @@ function dbTable(res, ac, cap) {
   dbRes.push(res);
   var k = dbRes.length - 1, n = res.rows.length;
   return '<div class="rtw" tabindex="0" role="region" aria-label="' + (cap || "Eredménytábla") + '"><table class="rt"><thead><tr>' + res.cols.map(function (c) { return '<th scope="col">' + esc(c.n) + "</th>"; }).join("") +
-    "</tr></thead><tbody>" + dbCells(res, ac, 0, DB_MAX) + '</tbody></table></div><p class="rtn">' + (n ? n + " " + (ac ? "rekord" : "sor") : ac ? "Nincs találat (0 rekord)." : "A MySQL üres eredményhalmazt adott vissza (0 sor).") +
+    "</tr></thead><tbody>" + dbCells(res, ac, 0, DB_MAX) + '</tbody></table></div><p class="rtn">' + (n ? n + " " + (ac ? "rekord" : "sor") : ac ? "Nincs találat (0 rekord)." : "Üres eredmény (0 sor).") +
     (n > DB_MAX ? ', ebből ' + DB_MAX + ' látszik. <button type="button" class="lnk" onclick="dbMore(this,' + k + "," + (ac ? 1 : 0) + ')">Az összes mutatása</button>' : "") + "</p>";
 }
 function dbMore(b, k, ac) {
@@ -75,25 +75,48 @@ if (window.ResizeObserver) {
   var SCH_RO = new ResizeObserver(function (L) { L.forEach(function (x) { dbLines(x.target); }); });
   new MutationObserver(function () { document.querySelectorAll(".sch:not([data-ro])").forEach(function (b) { b.dataset.ro = 1; SCH_RO.observe(b); }); }).observe(document.documentElement, { childList: true, subtree: true });
 }
-/* „Az adatbázis” lenyitható doboz a feladatok fölött: szerkezet, a mezők jelentése és az adatok */
+/* Az adatbázis doboza a feladatok fölött: a táblák neve (kattintásra felugró ablakban nyílnak meg) és a lenyitható szerkezet */
+var TBI = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 2.5h13v11h-13zM1.5 6h13M1.5 9.7h13M6 6v7.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 function dbBox(d, ac, open, norel) {
   if (!d) return "";
-  var D = DBS[d], T = Object.keys(D.t);
-  return '<details class="dbx"' + (open ? " open" : "") + '><summary>🗄️ Az adatbázis: ' + esc(D.c) + " <small>(" + T.join(", ") + ")</small></summary><p>" + esc(D.d) + "</p>" + dbSchema(d, ac, norel) +
-    '<div class="dbt" role="group" aria-label="Táblák adatai">' + T.map(function (n) { return '<button type="button" class="chip" aria-pressed="false" onclick="dbPeek(this,\'' + d + "','" + n + "'," + (ac ? 1 : 0) + ')">📄 ' + n + " adatai</button>"; }).join("") +
-    '<button type="button" class="chip" aria-pressed="false" onclick="dbMean(this,\'' + d + '\')">ℹ️ A mezők jelentése</button></div><div class="dbp"></div></details>';
+  var D = DBS[d];
+  return '<div class="dbx"><div class="dbh"><b>🗄️ ' + esc(D.c) + '</b><span class="dbts" role="group" aria-label="Táblák megnyitása">' + Object.keys(D.t).map(function (n) { return '<button type="button" class="tbt" onclick="dbWin(\'' + d + "','" + n + "'," + (ac ? 1 : 0) + ')" title="A(z) ' + n + ' tábla adatai külön ablakban">' + TBI + n + "</button>"; }).join("") +
+    '</span></div><details' + (open ? " open" : "") + '><summary>Az adatbázis szerkezete' + (norel ? "" : " és kapcsolatai") + "</summary><p>" + esc(D.d) + "</p>" + dbSchema(d, ac, norel) + "</details></div>";
 }
-function dbTog(b) {
-  var on = b.getAttribute("aria-pressed") === "true", box = b.closest(".dbx").querySelector(".dbp");
-  b.parentNode.querySelectorAll(".chip").forEach(function (x) { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
-  if (on) { box.innerHTML = ""; return null; }
-  b.classList.add("on"); b.setAttribute("aria-pressed", "true");
-  return box;
+/* ---- a táblák adatai felugró ablakban: nem takarja le az oldalt, a címsoránál fogva arrébb húzható, így megoldás közben is nyitva maradhat ---- */
+var DBW = { x: null, y: null };   /* az ablak utolsó helye */
+function dbWin(d, n, ac) {
+  var w = $("dbw"), D = DBS[d], T = Object.keys(D.t), ret = document.activeElement;
+  if (!w || w.dataset.d !== d || w.dataset.ac !== String(ac)) {
+    if (w) w.remove();
+    w = document.createElement("div"); w.id = "dbw"; w.className = "dbw"; w.dataset.d = d; w.dataset.ac = ac;
+    w.setAttribute("role", "dialog"); w.setAttribute("aria-label", D.c + ": a táblák adatai");
+    w.innerHTML = '<div class="dbwh"><b>🗄️ ' + esc(D.c) + '</b><button type="button" class="dbwx" onclick="dbWinX()" aria-label="Az ablak bezárása" title="Bezárás (Esc)">✕</button></div><div class="dbwt" role="group" aria-label="Táblák">' +
+      T.concat("").map(function (t) { return '<button type="button" data-t="' + t + '" onclick="dbWinT(\'' + t + '\')">' + (t ? TBI + t : "ℹ️ A mezők jelentése") + "</button>"; }).join("") + '</div><div class="dbwb">' + T.concat("").map(function (t) { return '<div data-p="' + t + '" hidden></div>'; }).join("") + "</div>";
+    w.addEventListener("keydown", function (e) { if (e.key === "Escape") dbWinX(); });
+    document.body.appendChild(w); dbWinDrag(w);
+    if (DBW.x != null) { w.style.left = Math.max(0, Math.min(DBW.x, innerWidth - w.offsetWidth)) + "px"; w.style.top = Math.max(0, Math.min(DBW.y, innerHeight - 120)) + "px"; w.style.right = w.style.bottom = "auto"; }
+  }
+  if (!w.contains(ret)) w.ret = ret;
+  dbWinT(n);
+  w.querySelector('.dbwt [aria-pressed="true"]').focus({ preventScroll: true });
 }
-function dbPeek(b, d, n, ac) { var x = dbTog(b); if (x) x.innerHTML = dsHtml(d, n, ac); }
-function dbMean(b, d) {
-  var x = dbTog(b), D = DBS[d];
-  if (x) x.innerHTML = Object.keys(D.t).map(function (n) { return "<p><b>" + n + "</b></p><ul>" + D.t[n].c.map(function (s, i) { return "<li><code>" + s.split(" ")[0] + "</code>: " + esc(D.t[n].i[i]) + "</li>"; }).join("") + "</ul>"; }).join("");
+function dbWinT(n) {
+  var w = $("dbw"), d = w.dataset.d, D = DBS[d], b = w.querySelector('[data-p="' + n + '"]'); dsMenuX();
+  if (!b.innerHTML) b.innerHTML = n ? dsHtml(d, n, +w.dataset.ac) : Object.keys(D.t).map(function (t) { return "<p><b>" + t + "</b></p><ul>" + D.t[t].c.map(function (s, i) { return "<li><code>" + s.split(" ")[0] + "</code>: " + esc(D.t[t].i[i]) + "</li>"; }).join("") + "</ul>"; }).join("");
+  w.querySelectorAll("[data-p]").forEach(function (x) { x.hidden = x !== b; });
+  w.querySelectorAll("[data-t]").forEach(function (x) { var on = x.dataset.t === n; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+}
+function dbWinX() { var w = $("dbw"); if (!w) return; w.remove(); if (w.ret && w.ret.isConnected) w.ret.focus({ preventScroll: true }); }
+function dbWinDrag(w) {
+  var h = w.querySelector(".dbwh");
+  h.addEventListener("pointerdown", function (e) {
+    if (e.button || e.target.closest("button") || innerWidth <= 700) return;
+    var r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; e.preventDefault();
+    function mv(ev) { DBW.x = Math.max(0, Math.min(ev.clientX - dx, innerWidth - r.width)); DBW.y = Math.max(0, Math.min(ev.clientY - dy, innerHeight - 50)); w.style.left = DBW.x + "px"; w.style.top = DBW.y + "px"; w.style.right = w.style.bottom = "auto"; }
+    function up() { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); }
+    addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  });
 }
 
 /* ---- adatlap: egy tábla adatai rendezéssel, szűréssel és kereséssel, mint az Access Adatlap nézetében ---- */
@@ -195,7 +218,7 @@ function dsOk(id, i) {
 
 /* ---- hibaüzenet: az eredeti szöveg és „emberi nyelven” ---- */
 function dbErr(e, ac) {
-  return '<div class="hb er" role="alert"><b>⚠️ ' + (ac ? "Az Access hibaüzenete" : "MySQL-üzenet") + '</b><code class="hbe">' + esc(ac ? e.message : "#" + e.code + " - " + e.en) + "</code>" + (e.hu ? "<p><span>Emberi nyelven:</span> " + e.hu + "</p>" : "") + "</div>";
+  return '<div class="hb er" role="alert"><b>⚠️ ' + (ac ? "Az Access hibaüzenete" : "A MariaDB hibaüzenete") + '</b><code class="hbe">' + esc(ac ? e.message : "#" + e.code + " - " + e.en) + "</code>" + (e.hu ? "<p><span>Emberi nyelven:</span> " + e.hu + "</p>" : "") + "</div>";
 }
 
 /* ---- SQL-szerkesztő ---- */
@@ -278,12 +301,19 @@ function sqFile(e, id) { var f = e.target.files[0]; e.target.value = ""; if (!f)
 function b64e(t) { var b = new TextEncoder().encode(t), s = ""; b.forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function b64d(t) { var s = atob(t.replace(/-/g, "+").replace(/_/g, "/")), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
 function copyLink(h) { var u = location.href.split("#")[0] + h; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast("A link a vágólapra került."); }).catch(function () { prompt("Másold ki a linket:", u); }); }
-function sqShare(id) { copyLink("#q=" + b64e(JSON.stringify({ d: editors[id].db, s: sqVal(id) }))); }
-/* „Kipróbálom” gomb a példák alatt */
+function sqShare(id) { if (editors[id].db && DBS[editors[id].db].own) return toast("Saját adatbázisra épülő kód nem osztható meg linkkel, mert az adatok csak nálad vannak meg."); copyLink("#q=" + b64e(JSON.stringify({ d: editors[id].db, s: sqVal(id) }))); }
+/* „Kipróbálom” gomb a példák alatt: a szerkesztő az alsó gombbal (és ugyanezzel a gombbal is) bezárható */
 function rnTry(b, k) {
   var x = tryCodes[k], box = b.closest(".trys").nextElementSibling;
-  if (box.innerHTML) { box.innerHTML = ""; return; }
-  box.innerHTML = x.k === "racs" ? qbHtml(x.g, { db: x.db }) + dbBox(x.db, 1) : sqHtml(x.s, { db: x.db }) + dbBox(x.db, 0);
+  if (box.innerHTML) return rnTryX(box);
+  box.innerHTML = (x.k === "racs" ? qbHtml(x.g, { db: x.db }) + dbBox(x.db, 1) : sqHtml(x.s, { db: x.db }) + dbBox(x.db, 0)) + '<div class="rb"><button type="button" class="btn gh" onclick="rnTryX(this.closest(\'.rnbox\'))">✕ Bezárás</button></div>';
+  b.textContent = "✕ Bezárás"; b.setAttribute("aria-expanded", "true");
   rnInit(box);
   if (x.k === "racs") qbView(box.querySelector(".qb").id, "ds"); else sqRun(box.querySelector(".rn").id);
+}
+function rnTryX(box) {
+  var b = box.previousElementSibling.querySelector(".try");
+  box.innerHTML = ""; b.textContent = "▶ Kipróbálom"; b.setAttribute("aria-expanded", "false");
+  b.focus({ preventScroll: true });
+  if (b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: "center" });
 }

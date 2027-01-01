@@ -52,7 +52,7 @@ seed(22);
 /* ---- 3. Állatmenhely ---- */
 seed(33);
 {
-  const G = [[1, "Fehér Ágnes", "2015-03-01", null], [2, "Katona Péter", "2017-06-15", 1], [3, "Sipos Réka", "2019-09-01", 1], [4, "Gulyás Márk", "2021-02-10", 2], [5, "Balázs Nóra", "2022-05-02", 2], [6, "Orsós Dávid", "2023-10-01", 3], [7, "Ács Lili", "2025-01-15", 5], [8, "Rácz Tamás", "2025-11-03", null]];
+  const G = [[1, "Fehér Ágnes", "2015-03-01"], [2, "Katona Péter", "2017-06-15"], [3, "Sipos Réka", "2019-09-01"], [4, "Gulyás Márk", "2021-02-10"], [5, "Balázs Nóra", "2022-05-02"], [6, "Orsós Dávid", "2023-10-01"], [7, "Ács Lili", "2025-01-15"], [8, "Rácz Tamás", "2025-11-03"]];
   const K = "Bodri,Morzsi,Maxi,Bella,Rex,Lola,Buksi,Fifi,Zsömi,Pajti,Hógolyó,Szimat,Csoki,Mázli,Tódor,Kormos,Szikra,Berci,Panka,Dió,Mogyi,Füge,Bogáncs,Ropi,Vacak,Fickó,Rozi,Süti,Bandi,Málna".split(","), C = "Cirmi,Kormi,Mirci,Tigris,Pamacs,Szultán,Micó,Bársony,Vilma,Nyafi,Öcsi,Pötyi,Lukrécia,Gombóc,Folti,Füles,Szotyi,Árnyék".split(","), E = "Répa,Tapsi,Tüsi,Hópihe".split(",");
   const A = [];
   [...K.map(n => [n, "kutya"]), ...C.map(n => [n, "macska"]), ...E.map(n => [n, "nyúl"])].forEach(([n, f]) => { const er = between("2024-01-05", "2026-04-30"); const kg = f === "kutya" ? int(40, 380) / 10 : f === "macska" ? int(18, 65) / 10 : int(12, 34) / 10; A.push([0, n, f, pick(["hím", "nőstény"]), between(day(er, -3400), day(er, -60)), er, kg, R() < .72 ? 1 : 0, R() < .13 ? null : int(1, 7)]); });
@@ -60,8 +60,8 @@ seed(33);
   const g = names(30), O = []; let last = 0;
   A.forEach(a => { if (R() < .56) { const d = day(a[5], int(6, 260)); if (d <= "2026-05-15") O.push([0, a[0], pick(g)[0], d, R() < .3 ? null : int(2, 30) * 1000]); } });
   O.sort((a, b) => a[3] < b[3] ? -1 : 1).forEach((r, i) => r[0] = i + 1);
-  DB.menhely = { n: "menhely", c: "Állatmenhely", d: "Egy menhely lakói, a gondozók (mindenkinek lehet mentora egy másik gondozó) és az örökbefogadások 2024 eleje óta.", t: {
-    gondozo: { c: ["id int pk ai", "nev str 50", "kezdes date", "mentorid int? >gondozo.id"], r: G, i: ["a gondozó azonosítója", "a neve", "mióta dolgozik itt", "a mentorának az azonosítója (üres, ha nincs mentora)"] },
+  DB.menhely = { n: "menhely", c: "Állatmenhely", d: "Egy menhely lakói, a gondozók és az örökbefogadások 2024 eleje óta.", t: {
+    gondozo: { c: ["id int pk ai", "nev str 50", "kezdes date"], r: G, i: ["a gondozó azonosítója", "a neve", "mióta dolgozik itt"] },
     allat: { c: ["id int pk ai", "nev str 30", "faj str 20", "nem str 10", "szuletett date", "erkezett date", "tomeg dec", "oltott bool", "gondozoid int? >gondozo.id"], r: A, i: ["az állat azonosítója", "a neve", "kutya, macska vagy nyúl", "hím vagy nőstény", "a (becsült) születési dátuma", "mikor került a menhelyre", "a tömege kilogrammban", "igaz, ha megkapta az oltásait", "a gondozója (üres, ha még nincs)"] },
     orokbefogadas: { c: ["id int pk ai", "allatid int >allat.id", "gazda str 50", "datum date", "adomany int?"], r: O, i: ["az örökbefogadás azonosítója", "melyik állatot fogadták örökbe", "az új gazda neve", "az örökbefogadás napja", "az adomány összege (üres, ha nem adott)"] } } };
 }
@@ -211,6 +211,6 @@ for (const k of Object.keys(DB)) {
   const db = SQL.make(DB[k]);
   writeFileSync(`adatok/${k}.sql`, `-- ${DB[k].c}: ${DB[k].d}\n-- Importálás: phpMyAdmin > Importálás > fájl kiválasztása > Indítás. A szkript az adatbázist is létrehozza.\n\n` + SQL.dump(db, true));
   rmSync(`adatok/${k}`, { recursive: true, force: true }); mkdirSync(`adatok/${k}`, { recursive: true });
-  for (const n of Object.keys(DB[k].t)) { const T = DB[k].t[n], bo = T.c.map(c => / bool/.test(c)), dc = T.c.map(c => / dec/.test(c)); writeFileSync(`adatok/${k}/${n}.txt`, T.c.map(c => c.split(" ")[0]).join("\t") + "\r\n" + T.r.map(r => r.map((v, i) => v === null ? "" : bo[i] ? (v ? -1 : 0) : dc[i] ? String(v).replace(".", ",") : v).join("\t")).join("\r\n") + "\r\n"); }
+  for (const n of Object.keys(DB[k].t)) { const T = DB[k].t[n], bo = T.c.map(c => / bool/.test(c)), dc = T.c.map(c => / dec/.test(c)), dt = T.c.map(c => / date/.test(c)); writeFileSync(`adatok/${k}/${n}.txt`, T.c.map(c => c.split(" ")[0]).join("\t") + "\r\n" + T.r.map(r => r.map((v, i) => v === null ? "" : bo[i] ? (v ? -1 : 0) : dc[i] ? String(v).replace(".", ",") : dt[i] ? v.replace(/^(\d+)-(\d+)-(\d+)/, "$1. $2. $3.") : v).join("\t")).join("\r\n") + "\r\n"); }
   console.log(k, Object.keys(DB[k].t).map(n => n + ":" + DB[k].t[n].r.length).join(" "));
 }

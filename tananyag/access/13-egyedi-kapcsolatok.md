@@ -1,6 +1,6 @@
 # Egyedi kapcsolatok
 ## Amikor a megszokott illesztés nem jó
-A táblák hozzáadásakor az Access felkínálja a Kapcsolatok ablakban megadott illesztéseket. Néha viszont **más illesztés** kell. Négy ilyen helyzetet nézünk meg.
+A táblák hozzáadásakor az Access felkínálja a Kapcsolatok ablakban megadott illesztéseket. Néha viszont **más illesztés** kell. Három ilyen helyzetet nézünk meg.
 ## Azok is, akiknek nincs párjuk
 A szokásos illesztés csak az összetartozó párokat mutatja. Aki még nem kölcsönzött, kimarad. Kattints **duplán** az illesztés vonalára: megnyílik az **Illesztési tulajdonságok** ablak. A három lehetőség közül azt válaszd, amely szerint a `diak` tábla **összes rekordja** kell, a `kolcsonzes` táblából pedig csak az egyezők!
 ```racs konyvtar
@@ -30,20 +30,23 @@ Hazai: csapat.nev
 Vendég: csapat_1.nev
 ```
 @hiba Mindig üres eredmény két idegen kulcsnál || Ha egyetlen `csapat` tábla kapcsolódik mindkét kulcshoz, az Access olyan mérkőzést keres, ahol a hazai és a vendég ugyanaz a csapat. || Add hozzá a táblát még egyszer, és kösd az egyik kulcsot az egyik, a másikat a másik példányhoz.
-## Önmagára mutató tábla
-A `gondozo` tábla `mentorid` mezője egy **másik gondozóra** mutat, ugyanabban a táblában. Ilyenkor is két példány kell: egy a gondozónak, egy a mentorának.
-```racs menhely
-T! gondozo, gondozo
-J gondozo_1.id = gondozo.mentorid
-Gondozó: gondozo.nev
-Mentor: gondozo_1.nev
+## „Ugyanott, mint…”: a tábla két példánya
+Kik laknak **ugyanazon a településen**, mint Juhász Fanni? Ugyanabból a táblából két dolgot kérdezünk: hol lakik Fanni, és ki lakik még ott. Ezért a `diak` táblát kétszer adjuk hozzá, és a `telepules` mezőnél kötjük össze őket.
+```racs konyvtar
+T! diak, diak
+J diak.telepules = diak_1.telepules
+diak_1.nev @hid | "Juhász Fanni"
+diak.nev | <>"Juhász Fanni"
+diak.osztaly
 ```
-## Saját illesztés
-Bármely két azonos típusú mezőt összeköthetsz, akkor is, ha nincs köztük megadott kapcsolat. Ha például a `diak` tábla két példányát a `telepules` mezőnél kötöd össze, megkapod az azonos településen lakó diákok párjait. A fölöslegesen felkínált illesztést pedig kijelölöd, és a <kbd>Delete</kbd> billentyűvel **törlöd**: a lekérdezésben ez nem érinti az adatbázis kapcsolatait.
+A `diak_1` példányban kiválasztjuk Fannit, a `diak` példányból pedig megkapjuk a többieket. Az érettségin gyakori az ilyen kérdés: „vele azonos évben”, „ugyanabból az országból”. Segédlekérdezéssel is megoldható, arról a 16. fejezetben lesz szó.
+## Illesztés létrehozása és törlése
+Bármely két azonos típusú mezőt összeköthetsz, akkor is, ha a Kapcsolatok ablakban nincs köztük kapcsolat: húzd az egyiket a másikra. A fölöslegesen felkínált illesztést kijelölöd, és a <kbd>Delete</kbd> billentyűvel **törlöd**: a lekérdezésben ez nem érinti az adatbázis kapcsolatait.
 ## Összefoglalás
 - Az illesztés típusát a vonalra duplán kattintva, az Illesztési tulajdonságok ablakban módosítod.
 - „Akinek nincs”: külső illesztés és `Is Null`.
 - Két hivatkozás ugyanarra a táblára: a táblát kétszer add hozzá.
+- „Ugyanott, ugyanakkor, mint…”: a tábla két példánya, a közös mezőnél összekötve.
 - A tábla második példányának neve `tabla_1`.
 
 %% teszt
@@ -100,16 +103,17 @@ szerzo
 kolcsonzes.id @hid | Is Null
 ```
 ~ Kattints az illesztés vonalára, és válaszd a könyvek összes rekordját.
-%% racs menhely
-Ki kinek a **mentora**? Írd ki a gondozó és a mentora nevét! Azok a gondozók is szerepeljenek, akiknek **nincs mentoruk**.
+%% racs konyvtar
+Melyik **másik könyvet** írta ugyanaz a szerző, mint az **Abigél** című regényt? A könyv címe és a kiadás éve jelenjen meg!
 ```racs
-T! gondozo, gondozo
-J gondozo.mentorid => gondozo_1.id
-Gondozó: gondozo.nev
-Mentor: gondozo_1.nev
+T! konyv, konyv
+J konyv.szerzo = konyv_1.szerzo
+konyv_1.cim @hid | "Abigél"
+konyv.cim | <>"Abigél"
+konyv.ev
 ```
-~ Kétszer kell a `gondozo` tábla.
-~ Az első példány mentorazonosítóját a második példány azonosítójához kösd. Minden gondozó kell az első példányból.
+~ Kétszer kell a `konyv` tábla. Kösd össze a két példányt a `szerzo` mezőnél!
+~ Az egyik példányban keresd meg az Abigélt, a másikból írd ki a címet és az évet. Magát az Abigélt zárd ki!
 %% racs bajnoksag
 Írd ki az **5. forduló** mérkőzéseit: dátum, hazai csapat neve, vendég csapat neve!
 ```racs

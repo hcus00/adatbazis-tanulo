@@ -31,12 +31,14 @@ FROM merkozes
   INNER JOIN csapat AS h ON merkozes.hazaiid = h.id
   INNER JOIN csapat AS v ON merkozes.vendegid = v.id;
 ```
-## Tábla önmagával
-A `gondozo.mentorid` egy másik gondozóra mutat. Az egyik példány a tanítvány (`g`), a másik a mentor (`m`):
-```sql menhely
-SELECT g.nev AS gondozo, m.nev AS mentor
-FROM gondozo AS g LEFT JOIN gondozo AS m ON g.mentorid = m.id;
+## „Ugyanaz, mint…”: a tábla két példánya
+Ki írta az Abigélt, és mit írt még? Az egyik példányban (`a`) megkeressük az ismert könyvet, a másikból (`b`) kiírjuk a vele azonos szerzőjűeket:
+```sql konyvtar
+SELECT b.cim, b.ev
+FROM konyv AS a INNER JOIN konyv AS b ON a.szerzo = b.szerzo
+WHERE a.cim = 'Abigél' AND b.cim <> 'Abigél';
 ```
+Az érettségin gyakori az ilyen kérdés: „ugyanabban az évben, mint…”, „vele azonos csapatban”.
 ## Más feltétel az illesztésben
 Az `ON` után bármilyen feltétel állhat. Azonos településen lakó 10.A-s párok, mindegyik pár egyszer:
 ```sql konyvtar

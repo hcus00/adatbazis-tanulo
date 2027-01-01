@@ -15,7 +15,7 @@ var PROJECTS = [
     plus: ["Írd ki, hány napja él az állat a menhelyen egy kiválasztott naphoz képest.", "Azok az állatok is látsszanak, amelyeknek nincs gondozójuk.", "Készíts külön listát az örökbe fogadott állatokról."] },
   { id: "mozimusor", ic: "🎬", t: "Mozi heti műsora", k: "Access", lv: "access/adatok-tobb-tablabol", db: "mozi",
     d: "Három tábla adataiból egy átlátható műsor: melyik nap, hány órakor, melyik teremben mit vetítenek?",
-    g: "T vetites, film, terem\ndatum @asc | #2026.03.07.#\nkezdes @asc\ncim\nTerem: terem.nev\nperc",
+    g: "T vetites, film, terem\ndatum @asc | #2026. 03. 07.#\nkezdes @asc\ncim\nTerem: terem.nev\nperc",
     steps: ["Írd át a dátumot egy másik napra (2026. március 2. és 15. között).", "Csak a délutáni, 14 óra utáni vetítések maradjanak!", "Csak a gyerekeknek is ajánlott, 0-s korhatárú filmek jelenjenek meg."],
     plus: ["Számítsd ki, mikor ér véget a vetítés.", "Hány százalékos volt a teltház? (nézők száma és férőhely)", "Melyik film hozta a legtöbb bevételt?"] },
   { id: "tabella", ic: "🏆", t: "Bajnoki góllista", k: "SQL", lv: "sql/aggregalo-fuggvenyek", db: "bajnoksag",

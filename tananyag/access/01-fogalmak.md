@@ -23,7 +23,7 @@ Minden mezőnek van típusa: ez dönti el, mit lehet beleírni, és mit lehet ve
 | **Hosszú szöveg** | 255 karakternél hosszabb leírás | egy könyv ismertetője
 | **Szám** | amivel számolni szeretnél, egész vagy tizedes tört | 560
 | **Pénznem** | pénzösszeg | 4990 Ft
-| **Dátum/Idő** | dátum, időpont vagy mindkettő | 2026.05.14.
+| **Dátum/Idő** | dátum, időpont vagy mindkettő | 2026. 05. 14.
 | **Igen/Nem** | két lehetőség | beoltva vagy sem
 A telefonszám és az irányítószám csupa számjegy, mégis **szöveg**: soha nem adod össze őket, és a kezdő nulla szám esetén eltűnne.
 @kulcs Szám típust csak annak adj, amivel számolni is fogsz. (Kivétel az azonosító: az többnyire Számláló vagy Szám.)

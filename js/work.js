@@ -2,11 +2,14 @@
 
 function dbSel(cur, fn, none) {
   return '<label class="rl" for="wdb">Adatbázis</label><select id="wdb" class="o" onchange="' + fn + '(this.value)">' + (none ? '<option value="">– üres kiszolgáló (saját adatbázis létrehozásához) –</option>' : "") +
-    Object.keys(DBS).filter(function (d) { return !DBS[d].game; }).map(function (d) { return '<option value="' + d + '"' + (d === cur ? " selected" : "") + ">" + esc(DBS[d].c) + " (" + d + ")</option>"; }).join("") + "</select>";
+    [[0, "Gyakorló adatbázisok"], [1, "Saját adatbázisok"]].map(function (g) {
+      var h = Object.keys(DBS).filter(function (d) { return !DBS[d].game && !DBS[d].own === !g[0]; }).map(function (d) { return '<option value="' + d + '"' + (d === cur ? " selected" : "") + ">" + esc(DBS[d].c) + " (" + d + ")</option>"; }).join("");
+      return h && '<optgroup label="' + g[1] + '">' + h + "</optgroup>";
+    }).join("") + "</select>" + ownBar(cur);
 }
 /* a gyakorló adatbázisok letöltése a valódi programokhoz */
 function dbDl(d, ac) {
-  if (!d) return "";
+  if (!d || DBS[d].own) return "";
   return '<p class="mut dbdl">Valódi programban is kipróbálnád? ' + (ac ? "Accessbe importálható szövegfájlok (UTF-8, tabulátorral tagolt): " + Object.keys(DBS[d].t).map(function (t) { return '<a href="adatok/' + d + "/" + t + '.txt" download>' + t + ".txt</a>"; }).join(", ") : 'Importáld a phpMyAdminban: <a href="adatok/' + d + '.sql" download>' + d + ".sql</a>") + "</p>";
 }
 
@@ -185,5 +188,5 @@ function imFromDb(d, n, own) {
   var T = DBS[d].t[n], A = T.c.map(dbCol), pk = A.filter(function (c) { return c.pk; }), ix = A.map(function (_, i) { return i; }).filter(function (i) { return !own || A[i] !== pk[0]; }), C = ix.map(function (i) { return A[i]; });
   return { nk: own ? pk[0].n : "", f: n + ".txt", sep: "tab", hdr: true, enc: "utf8", cols: C.map(function (c) { return c.n; }), key: own ? "auto" : pk.length === 1 ? C.indexOf(pk[0]) : "none",
     types: C.map(function (c) { return { int: IM_TYPES[1], dec: IM_TYPES[2], str: IM_TYPES[0], bool: IM_TYPES[4] }[c.t] || IM_TYPES[3]; }),
-    txt: [C.map(function (c) { return c.n; })].concat(T.r.slice(0, 7).map(function (r) { return ix.map(function (i) { return r[i]; }).map(function (v, i) { return v === null ? "" : C[i].t === "bool" ? (v ? -1 : 0) : C[i].t === "dec" ? String(v).replace(".", ",") : v; }); })).map(function (r) { return r.join("\t"); }).join("\n") };
+    txt: [C.map(function (c) { return c.n; })].concat(T.r.slice(0, 7).map(function (r) { return ix.map(function (i) { return r[i]; }).map(function (v, i) { return v === null ? "" : C[i].t === "bool" ? (v ? -1 : 0) : C[i].t === "dec" ? String(v).replace(".", ",") : /^date/.test(C[i].t) ? SQL.show(v, C[i], 1) : v; }); })).map(function (r) { return r.join("\t"); }).join("\n") };
 }

@@ -1,49 +1,49 @@
 id	nev	osztaly	telepules	szuletett
-1	Mészáros Balázs	12.A	Bátya	2007-12-28
-2	Juhász Fanni	10.A	Kalocsa	2009-11-19
-3	Fekete Tamás	12.C	Hajós	2008-01-04
-4	Molnár Bence	9.A	Fajsz	2011-08-21
-5	Tóth Lili	10.A	Solt	2010-02-01
-6	Fehér Levente	9.A	Solt	2011-08-19
-7	Németh Márk	10.B	Uszód	2010-01-30
-8	Gulyás Léna	11.A	Uszód	2009-05-02
-9	Magyar Léna	10.A	Foktő	2010-03-23
-10	Papp Kinga	9.A	Kalocsa	2011-01-22
-11	Szalai Zoé	9.A	Bátya	2011-06-23
-12	Katona Viktória	9.A	Kalocsa	2010-09-23
-13	László Lili	12.C	Homokmégy	2008-05-01
-14	Simon Bence	12.C	Kalocsa	2008-02-16
-15	Szabó Zsófia	9.A	Solt	2010-10-12
-16	Gulyás Zsófia	9.A	Bátya	2010-09-18
-17	Juhász Nóra	9.B	Foktő	2011-05-17
-18	Molnár Zoé	9.A	Hajós	2011-08-19
-19	Pintér Gergő	10.B	Bátya	2009-12-04
-20	Magyar Dominik	10.A	Foktő	2010-07-27
-21	Juhász Marcell	11.A	Bátya	2009-03-29
-22	Papp Léna	9.A	Kalocsa	2011-05-01
-23	Gulyás Ádám	12.A	Foktő	2008-08-07
-24	Török Ákos	11.B	Uszód	2008-12-25
-25	Szalai Zalán	10.A	Fajsz	2009-09-18
-26	Nagy Nóra	10.B	Bátya	2010-08-01
-27	Lukács Anna	9.B	Hajós	2011-04-08
-28	Balázs Emma	10.B	Kalocsa	2010-03-31
-29	Oláh Emma	9.B	Bátya	2011-01-02
-30	Bíró Petra	9.A	Dusnok	2010-09-13
-31	Lakatos Kinga	12.C	Kalocsa	2008-02-12
-32	Lukács Hanna	10.B	Hajós	2010-07-21
-33	Oláh Petra	9.B	Homokmégy	2010-12-05
-34	Horváth Dávid	9.B	Kalocsa	2011-08-29
-35	Fehér Boglárka	11.A	Fajsz	2008-09-08
-36	Oláh Tamás	10.A	Hajós	2009-10-14
-37	Őri Hanna	9.B	Foktő	2011-03-12
-38	Nagy Luca	11.A	Hajós	2009-04-27
-39	László Dominik	12.A	Fajsz	2008-06-26
-40	Papp Csenge	11.A	Solt	2008-09-16
-41	Ács Petra	9.B	Kalocsa	2010-11-23
-42	Oláh Dorina	12.C	Fajsz	2007-10-27
-43	Simon Zoltán	12.C	Foktő	2008-05-08
-44	Balázs Réka	9.A	Kalocsa	2010-12-21
-45	Őri Nóra	11.B	Foktő	2008-09-13
-46	Pintér Milán	12.A	Kalocsa	2008-04-17
-47	Lakatos Milán	11.B	Solt	2008-11-08
-48	Balázs Ádám	12.A	Fajsz	2007-10-31
+1	Mészáros Balázs	12.A	Bátya	2007. 12. 28.
+2	Juhász Fanni	10.A	Kalocsa	2009. 11. 19.
+3	Fekete Tamás	12.C	Hajós	2008. 01. 04.
+4	Molnár Bence	9.A	Fajsz	2011. 08. 21.
+5	Tóth Lili	10.A	Solt	2010. 02. 01.
+6	Fehér Levente	9.A	Solt	2011. 08. 19.
+7	Németh Márk	10.B	Uszód	2010. 01. 30.
+8	Gulyás Léna	11.A	Uszód	2009. 05. 02.
+9	Magyar Léna	10.A	Foktő	2010. 03. 23.
+10	Papp Kinga	9.A	Kalocsa	2011. 01. 22.
+11	Szalai Zoé	9.A	Bátya	2011. 06. 23.
+12	Katona Viktória	9.A	Kalocsa	2010. 09. 23.
+13	László Lili	12.C	Homokmégy	2008. 05. 01.
+14	Simon Bence	12.C	Kalocsa	2008. 02. 16.
+15	Szabó Zsófia	9.A	Solt	2010. 10. 12.
+16	Gulyás Zsófia	9.A	Bátya	2010. 09. 18.
+17	Juhász Nóra	9.B	Foktő	2011. 05. 17.
+18	Molnár Zoé	9.A	Hajós	2011. 08. 19.
+19	Pintér Gergő	10.B	Bátya	2009. 12. 04.
+20	Magyar Dominik	10.A	Foktő	2010. 07. 27.
+21	Juhász Marcell	11.A	Bátya	2009. 03. 29.
+22	Papp Léna	9.A	Kalocsa	2011. 05. 01.
+23	Gulyás Ádám	12.A	Foktő	2008. 08. 07.
+24	Török Ákos	11.B	Uszód	2008. 12. 25.
+25	Szalai Zalán	10.A	Fajsz	2009. 09. 18.
+26	Nagy Nóra	10.B	Bátya	2010. 08. 01.
+27	Lukács Anna	9.B	Hajós	2011. 04. 08.
+28	Balázs Emma	10.B	Kalocsa	2010. 03. 31.
+29	Oláh Emma	9.B	Bátya	2011. 01. 02.
+30	Bíró Petra	9.A	Dusnok	2010. 09. 13.
+31	Lakatos Kinga	12.C	Kalocsa	2008. 02. 12.
+32	Lukács Hanna	10.B	Hajós	2010. 07. 21.
+33	Oláh Petra	9.B	Homokmégy	2010. 12. 05.
+34	Horváth Dávid	9.B	Kalocsa	2011. 08. 29.
+35	Fehér Boglárka	11.A	Fajsz	2008. 09. 08.
+36	Oláh Tamás	10.A	Hajós	2009. 10. 14.
+37	Őri Hanna	9.B	Foktő	2011. 03. 12.
+38	Nagy Luca	11.A	Hajós	2009. 04. 27.
+39	László Dominik	12.A	Fajsz	2008. 06. 26.
+40	Papp Csenge	11.A	Solt	2008. 09. 16.
+41	Ács Petra	9.B	Kalocsa	2010. 11. 23.
+42	Oláh Dorina	12.C	Fajsz	2007. 10. 27.
+43	Simon Zoltán	12.C	Foktő	2008. 05. 08.
+44	Balázs Réka	9.A	Kalocsa	2010. 12. 21.
+45	Őri Nóra	11.B	Foktő	2008. 09. 13.
+46	Pintér Milán	12.A	Kalocsa	2008. 04. 17.
+47	Lakatos Milán	11.B	Solt	2008. 11. 08.
+48	Balázs Ádám	12.A	Fajsz	2007. 10. 31.

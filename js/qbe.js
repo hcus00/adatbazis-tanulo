@@ -146,8 +146,14 @@ function qbTabAdd(id) {
 function qbTabPut(id, n) {
   var E = editors[id], t = QBE.addTable(E.g, n);
   if (E.g.tables.length > 12) { E.g.tables.pop(); return toast("Ennyi táblára biztosan nincs szükség."); }
-  QBE.autoJoins(E.g, E.D, t.alias).forEach(function (j) { E.g.joins.push(j); });
-  E.view = "d"; qbKeep(id); qbDraw(id); toast("Hozzáadva: " + t.alias);
+  var A = QBE.autoJoins(E.g, E.D, t.alias), J = A;
+  /* érettségi módban csak az a kapcsolat kínálja fel magát, amelyet a tanuló az 1. feladatban létrehozott */
+  if (E.help && window.examState && examState.rel) {
+    var R = editors[examState.rel].g.joins, nm = function (a) { return qbTab(E, a).name.toLowerCase(); }, at = function (a, f) { return nm(a) + "." + f; };
+    J = A.filter(function (j) { var x = at(j.a, j.af), y = at(j.b, j.bf); return R.some(function (r) { var u = r.a.toLowerCase() + "." + r.af, v = r.b.toLowerCase() + "." + r.bf; return u === x && v === y || u === y && v === x; }); });
+  }
+  J.forEach(function (j) { E.g.joins.push(j); });
+  E.view = "d"; qbKeep(id); qbDraw(id); toast("Hozzáadva: " + t.alias + (J.length < A.length ? ". Nincs beállított kapcsolat: hozd létre az 1. feladatnál, vagy kösd össze itt a táblákat!" : ""));
 }
 function qbTabDel(id, i) {
   var E = editors[id], a = E.g.tables[i].alias;
@@ -313,12 +319,12 @@ function qbCheck(id) {
   dbVerdict(id, r, true);
   if (r.err) qbMark(id, r.err);
 }
-function relCheck(E) {
+function relCheck(E, noref) {   /* noref: a hivatkozási integritás nem feltétel */
   var J = E.g.joins, F = E.fk, eq = function (j, f) { return j.a === f.a && j.af === f.af && j.b === f.b && j.bf === f.bf || j.a === f.b && j.af === f.bf && j.b === f.a && j.bf === f.af; };
   var x = J.filter(function (j) { return !F.some(function (f) { return eq(j, f); }); })[0], m = F.filter(function (f) { return !J.some(function (j) { return eq(j, f); }); });
   if (x) return { ok: false, msg: "A(z) <code>" + x.a + "." + x.af + "</code> és a(z) <code>" + x.b + "." + x.bf + "</code> mező nem tartozik össze. A kapcsolat az egyik tábla elsődleges kulcsát köti össze a másik tábla rá hivatkozó idegen kulcsával." };
   if (m.length) return { ok: false, msg: "Még " + m.length + " kapcsolat hiányzik." + (J.length ? "" : " Nézd meg, melyik mező neve árulkodik arról, hogy egy másik tábla azonosítóját tárolja!") };
-  if (J.some(function (j) { return !j.ref; })) return { ok: false, msg: "A kapcsolatok jók, de nem mindegyiknél kapcsoltad be a <b>Hivatkozási integritás megőrzését</b>. Töröld, és hozd létre újra!" };
+  if (!noref && J.some(function (j) { return !j.ref; })) return { ok: false, msg: "A kapcsolatok jók, de nem mindegyiknél kapcsoltad be a <b>Hivatkozási integritás megőrzését</b>. Töröld, és hozd létre újra!" };
   return { ok: true };
 }
 var QSV = {};   /* a műhelyben mentett lekérdezések adatbázisonként */
@@ -354,4 +360,4 @@ function qbHelpDel(id, i) {
   if (uses(E.g) || Object.keys(vw).some(function (k) { return k !== n && uses(vw[k]); })) return toast("Nem törölhető: egy másik lekérdezés erre épül.");
   delete vw[n]; E.D.views.delete(n.toLowerCase()); qbKeep(id); qbDraw(id);
 }
-function qbShare(id) { copyLink("#g=" + b64e(JSON.stringify({ d: editors[id].dbn, g: editors[id].g }))); }
+function qbShare(id) { if (DBS[editors[id].dbn].own) return toast("Saját adatbázisra épülő lekérdezés nem osztható meg linkkel, mert az adatok csak nálad vannak meg."); copyLink("#g=" + b64e(JSON.stringify({ d: editors[id].dbn, g: editors[id].g }))); }

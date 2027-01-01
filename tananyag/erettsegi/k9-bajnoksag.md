@@ -9,7 +9,7 @@ Listázza ki a **2009. január 1. után** született **csatárok** nevét és sz
 ```racs
 T jatekos
 nev @asc
-szuletett | >#2009.01.01.#
+szuletett | >#2009. 01. 01.#
 poszt @hid | csatár
 ```
 %% racs bajnoksag 3nullnulla

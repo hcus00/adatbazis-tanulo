@@ -1,65 +1,65 @@
 id	nev	poszt	szuletett	csapatid
-1	Balázs Áron	kapus	2009-06-28	1
-2	Horváth Boglárka	védő	2011-07-29	1
-3	Tóth Zoltán	védő	2009-09-10	1
-4	Kis Dorina	középpályás	2011-02-06	1
-5	Mészáros Zalán	középpályás	2011-01-01	1
-6	Németh Bence	középpályás	2008-01-09	1
-7	Kiss Balázs	csatár	2011-01-21	1
-8	Balogh Bence	csatár	2008-06-03	1
-9	Németh Fanni	kapus	2008-05-29	2
-10	Katona Zoé	védő	2009-07-03	2
-11	Szűcs Lili	védő	2010-08-18	2
-12	Magyar Péter	középpályás	2009-05-31	2
-13	Balázs Kornél	középpályás	2010-06-28	2
-14	Szilágyi Dávid	középpályás	2008-05-28	2
-15	Kocsis Réka	csatár	2011-05-13	2
-16	Balogh Ádám	csatár	2009-06-27	2
-17	Farkas Fanni	kapus	2010-04-29	3
-18	Lukács Dominik	védő	2011-06-14	3
-19	Varga Dominik	védő	2011-01-19	3
-20	Kiss Áron	középpályás	2011-10-05	3
-21	Rácz Áron	középpályás	2008-05-13	3
-22	Farkas Péter	középpályás	2008-05-08	3
-23	Kiss Réka	csatár	2011-04-30	3
-24	Kiss Viktória	csatár	2011-11-13	3
-25	Kocsis Fanni	kapus	2009-09-22	4
-26	Sipos Bence	védő	2008-04-15	4
-27	Horváth Balázs	védő	2009-05-26	4
-28	Oláh Petra	középpályás	2010-04-21	4
-29	Juhász Kristóf	középpályás	2010-02-25	4
-30	Varga Zalán	középpályás	2011-01-21	4
-31	Simon Márk	csatár	2009-11-01	4
-32	Horváth Réka	csatár	2010-02-11	4
-33	Ács Fanni	kapus	2011-01-06	5
-34	Sipos Marcell	védő	2009-10-11	5
-35	Sipos Kristóf	védő	2011-10-29	5
-36	Szalai Máté	középpályás	2011-10-31	5
-37	Kocsis Dorina	középpályás	2009-09-08	5
-38	Nagy Anna	középpályás	2008-01-14	5
-39	Oláh Réka	csatár	2009-04-20	5
-40	Szalai Kornél	csatár	2011-07-13	5
-41	Papp Milán	kapus	2009-09-14	6
-42	Juhász Balázs	védő	2008-04-26	6
-43	Török Lili	védő	2011-03-23	6
-44	Németh Anna	középpályás	2009-11-13	6
-45	Balogh Zoé	középpályás	2009-01-22	6
-46	Szabó Ákos	középpályás	2010-08-16	6
-47	Szalai Anna	csatár	2011-06-27	6
-48	Molnár Marcell	csatár	2010-01-03	6
-49	Németh Zoltán	kapus	2011-01-21	7
-50	Katona Nóra	védő	2010-02-28	7
-51	Horváth Tamás	védő	2011-10-12	7
-52	Rácz Viktória	középpályás	2008-04-09	7
-53	Gál Zoltán	középpályás	2008-01-06	7
-54	Rácz Dominik	középpályás	2008-12-08	7
-55	Kocsis Anna	csatár	2010-10-10	7
-56	Fekete Kata	csatár	2011-05-30	7
-57	Szabó Emma	kapus	2010-04-14	8
-58	Szabó Nóra	védő	2010-03-02	8
-59	Simon Ákos	védő	2011-01-10	8
-60	Magyar Fanni	középpályás	2008-05-14	8
-61	Gál Viktória	középpályás	2010-11-22	8
-62	Juhász Lili	középpályás	2010-05-15	8
-63	Kocsis Zalán	csatár	2008-12-22	8
-64	Németh Zoé	csatár	2010-05-31	8
+1	Balázs Áron	kapus	2009. 06. 28.	1
+2	Horváth Boglárka	védő	2011. 07. 29.	1
+3	Tóth Zoltán	védő	2009. 09. 10.	1
+4	Kis Dorina	középpályás	2011. 02. 06.	1
+5	Mészáros Zalán	középpályás	2011. 01. 01.	1
+6	Németh Bence	középpályás	2008. 01. 09.	1
+7	Kiss Balázs	csatár	2011. 01. 21.	1
+8	Balogh Bence	csatár	2008. 06. 03.	1
+9	Németh Fanni	kapus	2008. 05. 29.	2
+10	Katona Zoé	védő	2009. 07. 03.	2
+11	Szűcs Lili	védő	2010. 08. 18.	2
+12	Magyar Péter	középpályás	2009. 05. 31.	2
+13	Balázs Kornél	középpályás	2010. 06. 28.	2
+14	Szilágyi Dávid	középpályás	2008. 05. 28.	2
+15	Kocsis Réka	csatár	2011. 05. 13.	2
+16	Balogh Ádám	csatár	2009. 06. 27.	2
+17	Farkas Fanni	kapus	2010. 04. 29.	3
+18	Lukács Dominik	védő	2011. 06. 14.	3
+19	Varga Dominik	védő	2011. 01. 19.	3
+20	Kiss Áron	középpályás	2011. 10. 05.	3
+21	Rácz Áron	középpályás	2008. 05. 13.	3
+22	Farkas Péter	középpályás	2008. 05. 08.	3
+23	Kiss Réka	csatár	2011. 04. 30.	3
+24	Kiss Viktória	csatár	2011. 11. 13.	3
+25	Kocsis Fanni	kapus	2009. 09. 22.	4
+26	Sipos Bence	védő	2008. 04. 15.	4
+27	Horváth Balázs	védő	2009. 05. 26.	4
+28	Oláh Petra	középpályás	2010. 04. 21.	4
+29	Juhász Kristóf	középpályás	2010. 02. 25.	4
+30	Varga Zalán	középpályás	2011. 01. 21.	4
+31	Simon Márk	csatár	2009. 11. 01.	4
+32	Horváth Réka	csatár	2010. 02. 11.	4
+33	Ács Fanni	kapus	2011. 01. 06.	5
+34	Sipos Marcell	védő	2009. 10. 11.	5
+35	Sipos Kristóf	védő	2011. 10. 29.	5
+36	Szalai Máté	középpályás	2011. 10. 31.	5
+37	Kocsis Dorina	középpályás	2009. 09. 08.	5
+38	Nagy Anna	középpályás	2008. 01. 14.	5
+39	Oláh Réka	csatár	2009. 04. 20.	5
+40	Szalai Kornél	csatár	2011. 07. 13.	5
+41	Papp Milán	kapus	2009. 09. 14.	6
+42	Juhász Balázs	védő	2008. 04. 26.	6
+43	Török Lili	védő	2011. 03. 23.	6
+44	Németh Anna	középpályás	2009. 11. 13.	6
+45	Balogh Zoé	középpályás	2009. 01. 22.	6
+46	Szabó Ákos	középpályás	2010. 08. 16.	6
+47	Szalai Anna	csatár	2011. 06. 27.	6
+48	Molnár Marcell	csatár	2010. 01. 03.	6
+49	Németh Zoltán	kapus	2011. 01. 21.	7
+50	Katona Nóra	védő	2010. 02. 28.	7
+51	Horváth Tamás	védő	2011. 10. 12.	7
+52	Rácz Viktória	középpályás	2008. 04. 09.	7
+53	Gál Zoltán	középpályás	2008. 01. 06.	7
+54	Rácz Dominik	középpályás	2008. 12. 08.	7
+55	Kocsis Anna	csatár	2010. 10. 10.	7
+56	Fekete Kata	csatár	2011. 05. 30.	7
+57	Szabó Emma	kapus	2010. 04. 14.	8
+58	Szabó Nóra	védő	2010. 03. 02.	8
+59	Simon Ákos	védő	2011. 01. 10.	8
+60	Magyar Fanni	középpályás	2008. 05. 14.	8
+61	Gál Viktória	középpályás	2010. 11. 22.	8
+62	Juhász Lili	középpályás	2010. 05. 15.	8
+63	Kocsis Zalán	csatár	2008. 12. 22.	8
+64	Németh Zoé	csatár	2010. 05. 31.	8

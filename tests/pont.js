@@ -95,7 +95,8 @@ for (const [id, nm, x, lost, exact] of T2) {
   n++; const s = PONT.score(find(id, nm), x, false), L = s.L.filter((_, i) => !s.got[i]).map((t) => t.k).join("");
   if (L !== lost || !!exact !== s.exact || s.cut) fail(id + " " + nm + " «" + x + "»: elveszett „" + L + "” (várt: „" + lost + "”), pontos mezők: " + s.exact + ", levonás: " + (s.cut || 0));
 }
-/* a hivatalos megoldásokban előforduló dátumalakok */
-for (const d of ["#03/20/2026#", "#20/3/2026#", "#2026.03.20.#", "#2026-03-20#"]) { n++; const db = SQL.make(DBS.meteo), r = QBE.run(QBE.parse("T naplo\nid\ndatum @hid | " + d, db), db).res; if (r.rows.length !== 4) fail("dátum " + d + ": " + r.rows.length + " sor"); }
+/* a rácsban csak a magyar gép alapértelmezett dátumalakja jó, a segédlekérdezés SQL-kódjában viszont a nem magyar alak is */
+for (const d of ["#03/20/2026#", "#2026.03.20.#", "2026.03.20.", "#2026-03-20#", "2026-03-20", "#2026. 3. 20.#", "#2026. 03. 20#", "#2026. 02. 30.#", "Between #2026. 03. 01.# And #2026.03.05.#"]) { n++; const db = SQL.make(DBS.meteo); let m = ""; try { QBE.run(QBE.parse("T naplo\nid\ndatum @hid | " + d, db), db); } catch (e) { m = e.message; } if (m !== "Érvénytelen dátum") fail("elfogadta: " + d + " " + m); }
+for (const d of ["#2026. 03. 20.#", "2026. 03. 20.", "In (SELECT datum FROM naplo WHERE datum=#03/20/2026#)", "=(SELECT Max(datum) FROM naplo WHERE datum<=#2026-03-20#)"]) { n++; const db = SQL.make(DBS.meteo), r = QBE.run(QBE.parse("T naplo\nid\ndatum @hid | " + d, db), db).res; if (r.rows.length !== 4) fail("dátum " + d + ": " + r.rows.length + " sor"); }
 console.log(n + " vizsgálat, " + bad + " hiba");
 process.exit(bad ? 1 : 0);

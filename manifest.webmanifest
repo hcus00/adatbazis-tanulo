@@ -1,6 +1,6 @@
 {
-  "name": "AdatTanuló – adatbázis-kezelés Accessszel és SQL-lel",
-  "short_name": "AdatTanuló",
+  "name": "Fókadatbázis – adatbázis-kezelés Accessszel és SQL-lel",
+  "short_name": "Fókadatbázis",
   "description": "Interaktív adatbázis-kezelés: Access lekérdezéstervező középszintre, SQL (MariaDB) emelt szintre.",
   "lang": "hu",
   "start_url": "./",

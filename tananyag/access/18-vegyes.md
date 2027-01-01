@@ -60,7 +60,7 @@ Kik azok a **futárok**, akik **nem autóval** járnak, és **2026. április 10-
 T futar, rendeles
 nev
 jarmu @hid | <>"autó"
-datum @hid | #2026.04.10.#
+datum @hid | #2026. 04. 10.#
 EGYEDI
 ```
 ~ Aznap valaki több rendelést is kivihetett.
@@ -101,7 +101,7 @@ Melyik **három ország** vendégei töltötték a legtöbb **vendégéjszakát*
 T vendeg, foglalas
 orszag @group
 Vendégéj: ([tavozas]-[erkezes])*[fo] @sum,desc
-erkezes @where | Between #2026.06.01.# And #2026.06.30.#
+erkezes @where | Between #2026. 06. 01.# And #2026. 06. 30.#
 TOP 3
 ```
 nevek: Vendégéj

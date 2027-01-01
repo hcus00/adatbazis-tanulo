@@ -147,7 +147,7 @@ vevo.nev @asc
 varos
 Termék: termek.nev @asc
 kategoria @hid | elektronika
-datum @hid | Between #2026.03.01.# And #2026.03.31.#
+datum @hid | Between #2026. 03. 01.# And #2026. 03. 31.#
 EGYEDI
 ```
 ~ Négy tábla kell: a vevőtől a termékig végig kell menni a kapcsolatokon.

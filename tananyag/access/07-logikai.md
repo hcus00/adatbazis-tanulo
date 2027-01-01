@@ -135,7 +135,7 @@ Egy család **oltott**, **2024. január 1. után született** kutyát, vagy **b�
 T allat
 nev @asc
 faj | kutya | nyúl
-szuletett | >#2024.01.01.#
+szuletett | >#2024. 01. 01.#
 tomeg
 oltott @hid | Igaz
 ```

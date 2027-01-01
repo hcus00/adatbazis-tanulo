@@ -1,4 +1,4 @@
-# 🗄️ AdatTanuló
+# 🗄️ Fókadatbázis
 
 Magyar nyelvű, interaktív **adatbázis-kezelés-tanuló oldal** középiskolásoknak, a PyTanuló mintájára. Két blokkja van:
 
@@ -14,8 +14,8 @@ Statikus oldal: sima HTML, CSS és JavaScript, **nincs szerver és nincs telepí
 | **Tananyag** | 38 téma, 394 feladat, 12 mintaadatbázis |
 | **Feladattípusok** | teszt, beírós, eredménytábla kitöltése, sorbarendezős, hibakereső, tervezőrácsos, SQL-írós, kapcsolatok létrehozása, tábla tervezése, szövegimportálás |
 | **Ellenőrzés** | a megoldás eredményét hasonlítja össze, ezért minden helyes út elfogadott; más adatokkal is kipróbálja, így a „beégetett” válasz kiderül |
-| **Érettségi mód** | 10 középszintű (15 pont: importálás és lekérdezések) és 6 emelt szintű (35 pont: SQL-lekérdezések kész adatbázison) saját feladatsor, időmérővel, a hivatalos útmutatók szerinti tételes pontozással |
-| **Szabad gyakorlás** | Műhely két füllel (Access műhely, SQL-szerkesztő), megosztás linkkel, 8 mini-projekt, Adatnyomozó játék |
+| **Érettségi mód** | 10 középszintű (15 pont: importálás, kapcsolatok és lekérdezések) és 6 emelt szintű (35 pont: SQL-lekérdezések kész adatbázison) saját feladatsor, időmérővel, a hivatalos útmutatók szerinti tételes pontozással |
+| **Szabad gyakorlás** | Műhely két füllel (Access műhely, SQL-szerkesztő), saját adatbázis betöltése `.txt`, `.csv` vagy `.sql` fájlból, megosztás linkkel, 8 mini-projekt, Adatnyomozó játék |
 | **Tanároknak** | feladatlap-generátor (nyomtatható vagy linkkel kiosztható), kvíz kivetítőre, letölthető adatbázisok (`adatok/`) Accesshez és phpMyAdminhoz |
 | **Motiváció** | XP, szintek, napi cél, napi rejtvény, jelvények, kabala |
 
