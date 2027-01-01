@@ -213,9 +213,11 @@ const EX = files("erettsegi").map(f => {
   const k = items.findIndex(x => x.t === "l" && /^%% /.test(x.s));
   items.slice(0, k).forEach(x => { let m; if (x.t !== "l") return; if ((m = /^# (.*)/.exec(x.s))) e.n = m[1]; else if ((m = /^szint: (\w)/.exec(x.s))) e.g = m[1]; else if ((m = /^db: (\w+)/.exec(x.s))) e.db = m[1]; else if ((m = /^ido: (\d+)/.exec(x.s))) e.t = +m[1]; else if ((m = /^kulcs: (\w+)/.exec(x.s))) { e.ak = m[1]; if (!DBS[e.db].t[e.ak]) err("nincs ilyen tábla: " + e.ak); } else if (x.s.trim()) D.push(inl(x.s)); });
   e.d = D.join("\n");
-  tasks(items).forEach((t, i) => { const w = t.h.split(" "); const q = parseTask(t.h, t.i, i + 1); if (!q) return; if (e.g === "k") { q.p = PONT.items(q).length; q.n = w[2]; if (!new RegExp("^" + (i + 2) + "[a-z]+$").test(q.n)) err("a lekérdezés neve a feladat sorszámával kezdődjön (" + (i + 2) + "…): " + t.h); } else { q.p = +w[w.length - 1]; if (!q.p) err("nincs pontszám: " + t.h); } delete q.hs; e.parts.push(q); });
+  tasks(items).forEach((t, i) => { const w = t.h.split(" "); const q = parseTask(t.h, t.i, i + 1); if (!q) return; q.p = PONT.sum(PONT.items(q)); q.n = w[2]; if (!new RegExp("^" + (i + 2) + "[a-z]+$").test(q.n || "")) err("a lekérdezés neve a feladat sorszámával kezdődjön (" + (i + 2) + "…): " + t.h); delete q.hs; e.parts.push(q); });
   const tot = e.parts.reduce((a, q) => a + q.p, 0);
-  if (e.g === "e" ? tot !== 35 : tot + 3 < 15 || tot + 3 > 25) err("összpontszám: " + tot);   /* középszinten +3 feladatpont: importálás, típusok és kulcsok, pontosan a kért mezők; a hivatalos útmutatókban 15–25 az összeg */
+  /* a lekérdezéseken felüli feladatpontok: középszinten 3 (importálás, típusok és kulcsok, pontosan a kért mezők), emelt szinten 2 (elkészült fájlok, pontosan a kért mezők); a hivatalos útmutatókban 15–25, illetve 35–42 az összeg */
+  if (e.g === "e" ? tot + 2 < 35 || tot + 2 > 42 : tot + 3 < 15 || tot + 3 > 25) err("összpontszám: " + tot);
+  if (e.g === "e") e.parts.forEach(q => { if (!CHK.isQuery(q)) err("az emelt feladatsorban csak lekérdezés lehet: " + q.n); });
   return e;
 });
 out["js/data/erettsegi.js"] = HEAD + "var EX=[\n" + EX.map(e => JSON.stringify(e)).join(",\n") + "\n];\n";

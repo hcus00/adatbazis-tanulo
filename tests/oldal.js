@@ -92,6 +92,18 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
     const vw = E.g.vw; E.g = QBE.parse("T! film, 6seged\nfilm.cim\nfilm.perc | <[6seged].[perc]", E.D); E.g.vw = vw; qbDraw(id); exSubmit(); if (sum() !== "2" || !/Feladatpontok: 3\/19/.test(document.querySelector(".exl").innerText)) o.push("segédlekérdezés: " + sum() + document.querySelector(".exl").innerText);
     return o; }); rp.forEach((x) => fail(at + " " + x));
 
+  /* emelt szint: üres beadás, érintetlen ???-es váz, négy lekérdezés, felesleges mező, hibás SQL */
+  at = "emelt részpont"; const re = await p.evaluate(() => {
+    const o = [], k = EX.findIndex((e) => e.id === "e1-szalloda"), e = EX[k], go = () => { exSetup(k); exRun(k); }, put = (j, t) => { $(examState.ids[j]).querySelector("textarea").value = t; }, sum = () => document.querySelector("#exres h3").textContent.match(/(\d+)\/35/)[1], li = () => document.querySelector(".exl").innerText, raw = () => +li().match(/Feladatpontok: (\d+)\//)[1], all = exRaw(e), P = (...J) => J.reduce((a, j) => a + e.parts[j].p, 0);
+    go(); const v = document.querySelector("#v").innerText; if (!/2csaladi/.test(v) || !/elsődleges kulcs/.test(v) || !/idegen kulcs/.test(v) || !/szalloda\.sql/.test(v)) o.push("hiányos feladatlap");
+    if (!$(examState.ids[5]).querySelector("textarea").value.includes("???")) o.push("nincs váz a kiegészítendő feladatban");
+    exSubmit(); if (raw() !== 0) o.push("üres: " + raw());
+    go(); [0, 1, 2].forEach((j) => put(j, e.parts[j].m)); exSubmit(); if (raw() !== P(0, 1, 2)) o.push("három: " + raw());
+    go(); [0, 1, 2, 3].forEach((j) => put(j, e.parts[j].m)); exSubmit(); if (raw() !== P(0, 1, 2, 3) + 2 || +sum() !== Math.floor(raw() * 35 / all)) o.push("négy: " + raw() + " " + sum());
+    go(); e.parts.forEach((q, j) => put(j, j ? q.m : q.m.replace("szam,", "id, szam,"))); exSubmit(); if (raw() !== all - 1 || sum() !== String(Math.floor((all - 1) * 35 / all))) o.push("felesleges mező: " + raw() + " " + sum());
+    go(); e.parts.forEach((q, j) => put(j, j ? q.m : q.m.replace("ar < 40000", "ar <"))); exSubmit(); if (raw() !== all - 1 || !/#1064/.test(li())) o.push("hibás SQL: " + raw());
+    return o; }); re.forEach((x) => fail(at + " " + x));
+
   /* Adatnyomozó mindkét módon */
   for (const my of [false, true]) { at = "nyomozó " + my; const r = await p.evaluate((my) => { State.cs = {}; CS.my = my; const o = []; CASES.forEach((l, i) => { caseLevel(i); const r = document.querySelector("#v .rn") || document.querySelector(".rn"); if (my) { r.querySelector("textarea").value = l.m; sqCheck(r.id); } else { editors[r.id].g = QBE.parse(l.g, editors[r.id].D); qbDraw(r.id); qbCheck(r.id); } if (csStars(l.id) !== 3) o.push(l.t + ": " + csStars(l.id)); }); return o; }, my); r.forEach((x) => fail(at + " " + x)); }
 

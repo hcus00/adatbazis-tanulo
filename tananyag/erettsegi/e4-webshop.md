@@ -2,84 +2,77 @@
 szint: e
 db: webshop
 ido: 70
-Egy iskolaszereket árusító webáruház 2026. januártól májusig leadott rendeléseit tároljuk. Egy rendelésben több tétel lehet. A `fizetve` mező üres, ha a rendelést még nem egyenlítették ki.
+Egy iskolaszereket árusító webáruház 2026. januártól májusig leadott rendeléseit tároljuk. Egy rendelésben több tétel is lehet, mindegyik egy-egy termék adott darabszámmal. A `fizetve` mező üres, ha a rendelést még nem egyenlítették ki.
 
-%% sql - 4
-Hozza létre az `ertekelesek` adatbázist **UTF-8** karakterkészlettel, **magyar** egybevetéssel, benne a `velemeny` táblát: `vevoid` és `termekid` egészek, **együtt** alkotják az elsődleges kulcsot; `csillag` egész, kötelező; `szoveg` legfeljebb 200 karakteres!
-```sql
-CREATE DATABASE ertekelesek CHARACTER SET utf8 COLLATE utf8_hungarian_ci;
-USE ertekelesek;
-CREATE TABLE velemeny (
-  vevoid INT,
-  termekid INT,
-  csillag INT NOT NULL,
-  szoveg VARCHAR(200),
-  PRIMARY KEY (vevoid, termekid)
-);
-```
-%% sql webshop 2
-Új termék érkezett: **Ragasztószalag**, kategória: **irodaszer**, ára **450** forint, készlet: **100**. Vegye fel! Az azonosítót a kiszolgáló adja.
-```sql
-INSERT INTO termek (nev, kategoria, ar, keszlet)
-VALUES ('Ragasztószalag', 'irodaszer', 450, 100);
-```
-%% sql webshop 2
-Listázza ki a **budapesti** vevők nevét és e-mail-címét, név szerint, ha az e-mail-címük **iskola.example** végű!
+%% sql webshop 2iskola
+Listázza ki azoknak a **budapesti** vevőknek a nevét és e-mail-címét, akiknek a címe **`iskola.example` végű**! A lista legyen név szerint ábécérendben!
 ```sql
 SELECT nev, email
 FROM vevo
 WHERE varos = 'Budapest' AND email LIKE '%iskola.example'
 ORDER BY nev;
 ```
-%% sql webshop 3
-Mely rendelések érkeztek **este 8 és éjfél között** 2026 **áprilisában**? A vevő neve, a dátum és az idő jelenjen meg, dátum, azon belül idő szerint!
+
+%% sql webshop 3bagoly
+Kik rendeltek 2026 **áprilisában este 8 után**, vagyis 20:00-kor vagy később? A vevő neve, a rendelés napja és időpontja jelenjen meg!
 ```sql
 SELECT nev, datum, ido
 FROM vevo INNER JOIN rendeles ON vevo.id = rendeles.vevoid
-WHERE ido >= '20:00' AND datum BETWEEN '2026-04-01' AND '2026-04-30'
-ORDER BY datum, ido;
+WHERE MONTH(datum) = 4 AND ido >= '20:00';
 ```
-%% sql webshop 3
-Hány **nap** telt el átlagosan a rendelés és a fizetés között? Egyetlen érték kell `atlagnap` néven, **egy tizedesre** kerekítve!
+
+%% sql webshop 4fuzet
+Ki vett már **füzetet**, vagyis `füzet` kategóriájú terméket? A vevők neve és városa jelenjen meg, mindenki csak egyszer!
 ```sql
-SELECT ROUND(AVG(DATEDIFF(fizetve, datum)), 1) AS atlagnap
-FROM rendeles;
-```
-nevek: atlagnap
-%% sql webshop 4
-Melyik a **három legnagyobb értékű** rendelés? A rendelés azonosítója (`azonosito`), a vevő neve és az `osszeg` jelenjen meg!
-```sql
-SELECT rendeles.id AS azonosito, vevo.nev, SUM(ar * tetel.db) AS osszeg
+SELECT DISTINCT vevo.nev, varos
 FROM vevo
   INNER JOIN rendeles ON vevo.id = rendeles.vevoid
   INNER JOIN tetel ON rendeles.id = tetel.rendelesid
   INNER JOIN termek ON tetel.termekid = termek.id
-GROUP BY rendeles.id, vevo.nev
-ORDER BY osszeg DESC
+WHERE kategoria = 'füzet';
+```
+
+
+%% sql webshop 5legtobb
+Melyik volt a **három legnagyobb értékű** rendelés? A rendelés azonosítója, a napja és az értéke jelenjen meg!
+```sql
+SELECT rendeles.id, datum, SUM(db * ar) AS ertek
+FROM rendeles
+  INNER JOIN tetel ON rendeles.id = tetel.rendelesid
+  INNER JOIN termek ON tetel.termekid = termek.id
+GROUP BY rendeles.id, datum
+ORDER BY ertek DESC
 LIMIT 3;
 ```
-nevek: azonosito, osszeg
-%% sql webshop 4
-Mely **kategóriákból** adtak el összesen **legalább 100 darabot**? A kategória és a `darab` jelenjen meg, csökkenő sorrendben!
+
+%% sql webshop 6keves
+Melyik termékekből rendeltek **összesen többet**, mint amennyi most **raktáron van**? A termék neve, a készlet és a rendelt mennyiség jelenjen meg!
 ```sql
-SELECT kategoria, SUM(db) AS darab
+SELECT nev, keszlet, SUM(db) AS rendelt
 FROM termek INNER JOIN tetel ON termek.id = tetel.termekid
-GROUP BY kategoria
-HAVING darab >= 100
-ORDER BY darab DESC;
+GROUP BY termek.id, nev, keszlet
+HAVING SUM(db) > keszlet;
 ```
-nevek: darab
-%% sql webshop 4
-Minden vevőhöz írja ki a nevét, a városát és a rendelései számát (`rendelesek`), azokhoz is, akik **soha nem rendeltek**! A legkevesebbel kezdve, azonos számnál név szerint!
+
+%% sql webshop 7tartozas
+Havonta a rendelések **mekkora hányadát** nem fizették még ki? A hónap sorszáma és az arány jelenjen meg, az utóbbi `arany` néven, kerekítés nélkül, 0 és 1 közötti számként! (Segítségül: az `IF(feltétel, érték1, érték2)` függvény az első értéket adja, ha a feltétel igaz, különben a másodikat.)
 ```sql
-SELECT nev, varos, COUNT(rendeles.id) AS rendelesek
-FROM vevo LEFT JOIN rendeles ON vevo.id = rendeles.vevoid
-GROUP BY vevo.id, nev, varos
-ORDER BY rendelesek, nev;
+SELECT MONTH(datum) AS honap, SUM(IF(fizetve IS NULL, 1, 0)) / COUNT(*) AS arany
+FROM rendeles
+GROUP BY MONTH(datum);
 ```
-nevek: rendelesek
-%% sql webshop 5
-Mely termékeket rendelték meg **együtt** a **Számológéppel**, vagyis **ugyanabban a rendelésben**? A termékek neve jelenjen meg, mindegyik egyszer, ábécérendben! A Számológép ne szerepeljen.
+nevek: arany
+
+%% sql webshop 8nemvett
+Melyik vevők **nem adtak le egyetlen rendelést sem**? A nevük és a városuk jelenjen meg!
+```sql
+SELECT nev, varos
+FROM vevo LEFT JOIN rendeles ON vevo.id = rendeles.vevoid
+WHERE rendeles.id IS NULL;
+```
+
+%% sql webshop 9egyutt
+Melyik termékeket rendelték **ugyanabban a rendelésben**, amelyikben **Számológép** is volt? A termékek neve jelenjen meg ábécérendben, mindegyik csak egyszer! A Számológép ne szerepeljen!
 ```sql
 SELECT DISTINCT nev
 FROM termek INNER JOIN tetel ON termek.id = tetel.termekid
@@ -90,13 +83,12 @@ WHERE nev <> 'Számológép' AND rendelesid IN (
 )
 ORDER BY nev;
 ```
-%% sql webshop 4
-Melyek azok a termékek, amelyekből **több darabot rendeltek**, mint amennyi most **készleten van**? A név, a készlet és a `rendelt` darabszám jelenjen meg, név szerint!
+
+%% sql webshop 10masodik
+Melyik a webáruház **második legdrágább** terméke? A neve és az ára jelenjen meg! Kihasználhatja, hogy nincs két egyforma árú a legdrágábbak között. (Segítségül: a `LIMIT 4,2` az első 4 rekordot kihagyja, majd 2 rekordot jelenít meg.)
 ```sql
-SELECT nev, keszlet, SUM(db) AS rendelt
-FROM termek INNER JOIN tetel ON termek.id = tetel.termekid
-GROUP BY termek.id, nev, keszlet
-HAVING rendelt > keszlet
-ORDER BY nev;
+SELECT nev, ar
+FROM termek
+ORDER BY ar DESC
+LIMIT 1, 1;
 ```
-nevek: rendelt

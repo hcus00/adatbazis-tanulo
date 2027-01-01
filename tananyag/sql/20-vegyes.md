@@ -2,11 +2,11 @@
 ## Stratégia az emelt szintű feladathoz
 Az emelt szintű gyakorlati vizsgán az adatbázis-feladat **35 pontot** ér a 120-ból. Tervezz rá nagyjából **70 percet**. Rácsot nem használhatsz, csak SQL-utasításokat.
 1. **Olvasd végig** az egészet, és rajzold le a táblákat a kapcsolatokkal.
-2. **Adatbázis és táblák:** ha itt hibázol, minden további feladat csúszik. Ellenőrizd az egybevetést, a rekordok számát, az ékezeteket.
+2. **Futtasd a kapott .sql fájlt** (1. feladat). Pont nem jár érte, de erre épül minden: ellenőrizd, hogy megvan-e az összes tábla, vannak-e bennük rekordok, és jók-e az ékezetek.
 3. **Haladj sorban**, de ne ragadj le: öt perc után lépj tovább, később visszatérhetsz.
-4. **Minden utasítást azonnal ments** a megadott fájlba, a megadott formában.
+4. **Minden lekérdezést azonnal ments** a feladat végén megadott nevű .sql fájlba, például `3majus.sql`. Csak a fájl tartalmát értékelik.
 5. **Részpont is pont:** ha a rendezés vagy egy illesztés megvan, írd be akkor is, ha az egész nem tökéletes.
-@kulcs Egy lefutó, majdnem jó lekérdezés többet ér, mint egy üres hely.
+@kulcs A pontozás tételes: a félkész, sőt a hibaüzenettel leálló lekérdezés jó részletei is pontot érnek. Azt is mentsd el!
 ## Ellenőrző kérdések
 - Csak a **kért oszlopok** szerepelnek, a kért **névvel**?
 - A feltétel a **szövegben megadott** adatból indul, nem egy kikeresett azonosítóból?

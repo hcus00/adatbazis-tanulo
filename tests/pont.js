@@ -1,4 +1,4 @@
-/* A középszintű érettségi tételes pontozásának ellenőrzése (js/pont.js): node tests/pont.js
+/* Az érettségi mód tételes pontozásának ellenőrzése (js/pont.js): node tests/pont.js
    Minden mintamegoldás minden tétele jó legyen, a rontott megoldások pedig pontosan a megfelelő tételeket veszítsék el. */
 const fs = require("fs"), R = __dirname + "/../js/";
 const SQL = (global.SQL = require(R + "engine/sql.js")), QBE = (global.QBE = require(R + "engine/access.js")), DBS = (global.DBS = require(R + "data/db.js"));
@@ -46,6 +46,54 @@ for (const [id, nm, m, lost, exact, vw] of T) {
   if (vw) { g.vw = {}; Object.keys(vw).forEach((k) => { g.vw[k] = grid(q, vw[k]); }); }
   const s = PONT.score(q, g, !m), L = s.L.filter((_, i) => !s.got[i]).map((t) => t.k).join("");
   if (L !== lost || !!exact !== s.exact || s.cut) fail(id + " " + nm + " «" + m.replace(/\n/g, " / ") + "»: elveszett „" + L + "” (várt: „" + lost + "”), pontos mezők: " + s.exact + ", levonás: " + (s.cut || 0));
+}
+/* ---- emelt szint: SQL ---- */
+for (const e of EX.filter((x) => x.g === "e")) {
+  let tot = 2;
+  for (const q of e.parts) {
+    n++; tot += q.p; const s = PONT.score(Object.assign({}, q, { al: ["nincs_ilyen_nev"] }), q.m, false);
+    s.L.forEach((t, i) => { if (!s.got[i] && t.k !== "n") fail(e.id + " " + q.n + " mintája elbukik ezen: " + strip(t.t)); });
+    if (!s.exact) fail(e.id + " " + q.n + ": a minta mezői nem pontosak");
+    if (q.p !== PONT.sum(PONT.items(q))) fail(e.id + " " + q.n + ": " + q.p + " pont, de a tételek összege " + PONT.sum(PONT.items(q)));
+    if (PONT.score(q, q.m, false).n !== q.p) fail(e.id + " " + q.n + ": a minta nem teljes értékű");
+    if (q.st && PONT.score(q, q.st, false).n >= q.p) fail(e.id + " " + q.n + ": a kiegészítendő lekérdezés teljes pontot ér");
+  }
+  if (tot < 35 || tot > 42) fail(e.id + ": " + tot + " feladatpont");
+}
+/* [feladatsor, lekérdezés, a megoldás, elvesztett tételek kulcsai, pontosak-e a mezők] */
+const FV = "vendeg INNER JOIN foglalas ON vendeg.id = foglalas.vendegid", MA = "erkezes BETWEEN '2026-05-01' AND '2026-05-31'", SZ = "SELECT szam, tipus FROM szoba WHERE id ";
+const T2 = [
+  ["e1-szalloda", "2csaladi", "SELECT szam, tipus, ar FROM szoba WHERE ferohely > 3 AND ar < 40000 ORDER BY ar, szam", "f", 1],
+  ["e1-szalloda", "2csaladi", "SELECT szam, tipus, ar FROM szoba WHERE ferohely >= 3 AND ar < 40000 ORDER BY ar", "o", 1],
+  ["e1-szalloda", "2csaladi", "SELECT szam, tipus, ar FROM szoba WHERE ferohely >= 3 OR ar < 40000 ORDER BY ar, szam", "f", 1],
+  ["e1-szalloda", "2csaladi", "SELECT * FROM szoba WHERE ferohely >= 3 AND ar < 40000 ORDER BY 6, szam", "", 0],
+  ["e1-szalloda", "2csaladi", "SELECT szam tipus, ar FROM szoba WHERE ferohely >= 3 AND ar < 40000 ORDER BY ar, szam", "m", 0],   /* hiányzó vessző */
+  ["e1-szalloda", "2csaladi", "SELECT szam, tipus, ar FROM szoba WHERE ferohely >= 3 AND ar << 40000 ORDER BY ar, szam", "f", 1],   /* nem fut le */
+  ["e1-szalloda", "2csaladi", "SELECT szam, tipus, ar FROM szoba WHERE ORDER BY ar, szam;", "ff", 1],
+  ["e1-szalloda", "2csaladi", "ez nem is lekérdezés", "mffoo", 0],
+  ["e1-szalloda", "3majus", "SELECT nev, orszag, erkezes FROM vendeg, foglalas WHERE orszag <> 'Magyarország' AND " + MA, "m", 1],   /* nincs kapcsolat */
+  ["e1-szalloda", "3majus", "SELECT nev, orszag, erkezes FROM vendeg v, foglalas f WHERE v.id = f.vendegid AND orszag != 'Magyarország' AND erkezes >= '2026-05-01' AND erkezes < '2026-06-01'", "", 1],
+  ["e1-szalloda", "3majus", "SELECT nev, orszag, erkezes FROM vendeg, foglalas, szoba WHERE vendeg.id = vendegid AND orszag <> 'Magyarország' AND " + MA, "m", 1],   /* felesleges tábla */
+  ["e1-szalloda", "3majus", "SELECT nev, orszag FROM " + FV + " WHERE orszag <> 'Magyarország' AND " + MA, "m", 0],
+  ["e1-szalloda", "4orszagok", "SELECT orszag, COUNT(vendegid) FROM " + FV + " GROUP BY orszag", "a", 0],
+  ["e1-szalloda", "5szamla", "SELECT nev, szam, DATEDIFF(tavozas, erkezes) * ar AS fizetendo FROM " + FV + " INNER JOIN szoba ON szobaid = szoba.id ORDER BY fizetendo DESC LIMIT 5", "m", 1],   /* rossz képlet, a rendezés pontja megmarad */
+  ["e1-szalloda", "7ures", "SELECT szam, tipus FROM szoba WHERE id NOT IN (???);", "sf", 1],
+  ["e1-szalloda", "7ures", SZ + "NOT IN (SELECT szobaid FROM foglalas WHERE erkezes LIKE '2026-03%')", "", 1],
+  ["e1-szalloda", "7ures", SZ + "IN (SELECT szobaid FROM foglalas WHERE erkezes LIKE '2026-03%')", "f", 1],
+  ["e1-szalloda", "7ures", SZ + "NOT IN (SELECT szobaid FROM foglalas)", "sf", 1],
+  ["e2-autoberlo", "4bevetel", "SELECT marka, SUM(DATEDIFF(vege, kezdete) * napidij) AS b FROM auto INNER JOIN berles ON auto.rendszam = berles.rendszam WHERE vege IS NOT NULL GROUP BY marka ORDER BY b DESC", "a", 0],
+  ["e2-autoberlo", "6raktar", "SELECT rendszam, marka, tipus FROM auto WHERE rendszam NOT IN (SELECT rendszam FROM berles)", "", 1],
+  ["e2-autoberlo", "9atlag", "SELECT rendszam, tipus, napidij FROM auto WHERE gyartva > 2022 AND napidij > 15000", "sf", 1],   /* kézzel beírt érték */
+  ["e3-bajnoksag", "5sima", "SELECT datum, a.nev, b.nev, CONCAT(hazaigol, ':', vendeggol) AS eredmeny FROM csapat a, csapat b, merkozes WHERE a.id = hazaiid AND b.id = vendegid AND hazaigol - vendeggol >= 4", "f", 1],
+  ["e3-bajnoksag", "8masodik", "SELECT nev, szuletett FROM jatekos ORDER BY szuletett LIMIT 2", "t", 1],
+  ["e4-webshop", "4fuzet", "SELECT vevo.nev, varos FROM vevo, rendeles, tetel, termek WHERE vevo.id = vevoid AND rendeles.id = rendelesid AND termek.id = termekid AND kategoria = 'füzet'", "d", 1],
+  ["e4-webshop", "6keves", "SELECT nev, keszlet, SUM(db) FROM termek INNER JOIN tetel ON termek.id = termekid WHERE db > keszlet GROUP BY termek.id", "h", 1],
+  ["e5-mozi", "6telt", "SELECT nev, ROUND(SUM(nezo) / SUM(ferohely) * 100, 1) AS telt FROM terem INNER JOIN vetites ON terem.id = teremid GROUP BY nev", "n", 1],
+  ["e5-mozi", "9nagyi", "SELECT cim, datum, nezo FROM film INNER JOIN vetites ON film.id = filmid WHERE nezo > ALL (SELECT nezo FROM film INNER JOIN vetites ON film.id = filmid WHERE cim = 'Nagyi titkos élete')", "", 1],
+];
+for (const [id, nm, x, lost, exact] of T2) {
+  n++; const s = PONT.score(find(id, nm), x, false), L = s.L.filter((_, i) => !s.got[i]).map((t) => t.k).join("");
+  if (L !== lost || !!exact !== s.exact || s.cut) fail(id + " " + nm + " «" + x + "»: elveszett „" + L + "” (várt: „" + lost + "”), pontos mezők: " + s.exact + ", levonás: " + (s.cut || 0));
 }
 /* a hivatalos megoldásokban előforduló dátumalakok */
 for (const d of ["#03/20/2026#", "#20/3/2026#", "#2026.03.20.#", "#2026-03-20#"]) { n++; const db = SQL.make(DBS.meteo), r = QBE.run(QBE.parse("T naplo\nid\ndatum @hid | " + d, db), db).res; if (r.rows.length !== 4) fail("dátum " + d + ": " + r.rows.length + " sor"); }
