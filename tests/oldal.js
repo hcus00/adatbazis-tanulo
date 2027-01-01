@@ -24,6 +24,9 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   await p.evaluate(SOLVE);
   /* látható szövegben maradt jelölés: <címke>, **, ` */
   const RAW = () => { const v = document.querySelector("#v").cloneNode(true); v.querySelectorAll("code,pre,.pl,script,textarea,.qst,.sqe").forEach((x) => x.remove()); return (v.textContent.match(/.{0,20}(<\/?[a-z]+[^>]*>|\*\*|`|&[a-z]+;).{0,20}/g) || []); };
+  /* emoji nem maradhat a lapon (szövegben, listában, CSS-ben): mindet SVG-ikonnak kell felváltania, lásd tools/icons_gen.py */
+  const EMOJI = () => { const E = /(?![©®™])(?:\p{Emoji_Presentation}|\p{Extended_Pictographic})/u, o = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (E.test(t.data) && !t.parentNode.closest("script,style")) o.add(t.parentNode.tagName + "." + t.parentNode.className + ": " + t.data.trim().slice(0, 50)); document.querySelectorAll("body *").forEach((x) => ["::before", "::after"].forEach((s) => { const c = getComputedStyle(x, s).content; if (E.test(c)) o.add(x.tagName + s + " " + c); })); return [...o]; };
+  const emo = async () => (await p.evaluate(EMOJI)).forEach((x) => fail(at + ": emoji: " + x));
   let n = 0;
   for (const y of [1, 2].filter((y) => on(["access", "sql"][y - 1]))) for (let i = 0; i < N[y - 1]; i++) {
     at = (y === 1 ? "access " : "sql ") + (i + 1);
@@ -44,6 +47,7 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
     res.filter((x) => typeof x === "string").forEach((x) => fail(at + ": " + x));
     res.filter((x) => typeof x !== "string").forEach((x) => console.log(at, x.slice(1).join(" ")));
     (await p.evaluate(RAW)).forEach((x) => fail(at + ": nyers jelölés: " + x));
+    await emo();
     const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": vízszintesen túllóg " + ov + " képponttal");
   }
   if (on("resz")) {
@@ -132,7 +136,17 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   /* hibás beállítás: ismétlődő kulcs, rossz típus, pár nélküli idegen kulcs */
   const hb = await p.evaluate(() => { OWN = { n: "x", old: "", T: [ownTable("a.txt", "id\tn\n1\tx\n2\ty"), ownTable("b.txt", "aid\tn\n1\tx\n1\ty\n9\tz")] }; ownRefs(); const a = ownBuild().m.join("|"); OWN.T[1].cols[0].ref = ""; OWN.T[1].cols[0].pk = true; const b = ownBuild().m.join("|"); OWN.T[1].cols[0].pk = false; OWN.T[1].cols[1].t = "int"; return [a, b, ownBuild().m.join("|")]; });
   if (!/nincs párja/.test(hb[0]) || !/ismétlődik/.test(hb[1]) || !/nem „egész szám”/.test(hb[2])) fail("hibaüzenetek: " + hb.join(" # "));
-  await p.evaluate(() => { window.confirm = () => true; muhely(); ownDel("dump"); ownDel("Kis_bajnokság"); }); if (await p.evaluate(() => localStorage.getItem("adt-own")) !== "{}") fail("nem törlődött");
+  /* új mező: számláló kulcs, üres mező, elhagyás; a határoló és a fejléc átállítása után is megmarad */
+  at = "új mező"; await p.evaluate(() => { muhely(); ownDb(); OWN.T = [ownTable("nevek.txt", "nev\tkor\nAnna\t15\nBéla\nCili\t16")]; ownDraw(); });
+  const ob = (t) => p.locator("#ow button", { hasText: t }).click(), oc = () => p.evaluate(() => { const r = ownBuild(); return JSON.stringify(r.m || Object.values(r.D.t)[0]); });
+  await p.locator("#own").fill("ujmezo"); await ob("Számláló kulcs"); await ob("Új mező"); await p.keyboard.type("megjegyzés"); await p.keyboard.press("Tab"); await emo();
+  const um = '{"c":["id int pk ai","nev str? 50","kor int?","megjegyzés str? 50"],"i":["elsődleges kulcs","nev","kor","megjegyzés"],"r":[[1,"Anna",15,null],[2,"Béla",null,null],[3,"Cili",16,null]]}';
+  if (await oc() !== um) fail(await oc()); await p.locator(".owc input").click(); await p.locator(".owc input").click(); if (await oc() !== um) fail("fejléc átállítása után: " + await oc());
+  await p.locator("[aria-label='nevek.megjegyzés: típus']").selectOption("ai"); if (!/csak egy számláló/.test(await oc())) fail("két számláló: " + await oc()); await p.locator("[aria-label='nevek.megjegyzés: mező elhagyása']").click();
+  await p.locator("[aria-label='nevek.id: elsődleges kulcs']").click(); if (!/jelöld be kulcsnak/.test(await oc())) fail("kulcs nélküli számláló: " + await oc()); await p.locator("[aria-label='nevek.id: elsődleges kulcs']").click();
+  await ob("Kész"); await emo(); { const r = await p.evaluate(() => { const S = SQL.open([SQL.make(DBS.ujmezo)]); S.cur = S.cur || S.srv.values().next().value; S.run("USE ujmezo; INSERT INTO nevek (nev) VALUES ('Dani');"); return JSON.stringify([...S.srv.values()][0].tables.get("nevek").rows.pop()); }); if (!/^\[4,"Dani"/.test(r)) fail("a számláló nem folytatja: " + r); }
+  await p.evaluate(() => { ownDb("ujmezo"); ownAdd(0, 0); }); if (await p.evaluate(() => DBS.ujmezo.t.nevek.r[0].length) !== 3) fail("a módosítás mentés nélkül is átírta az adatbázist");
+  await p.evaluate(() => { window.confirm = () => true; muhely(); ownDel("ujmezo"); ownDel("dump"); ownDel("Kis_bajnokság"); }); if (await p.evaluate(() => localStorage.getItem("adt-own")) !== "{}") fail("nem törlődött");
 
   /* Adatnyomozó mindkét módon */
   for (const my of [false, true]) { at = "nyomozó " + my; const r = await p.evaluate((my) => { State.cs = {}; CS.my = my; const o = []; CASES.forEach((l, i) => { caseLevel(i); const r = document.querySelector("#v .rn") || document.querySelector(".rn"); if (my) { r.querySelector("textarea").value = l.m; sqCheck(r.id); } else { editors[r.id].g = QBE.parse(l.g, editors[r.id].D); qbDraw(r.id); qbCheck(r.id); } if (csStars(l.id) !== 3) o.push(l.t + ": " + csStars(l.id)); }); return o; }, my); r.forEach((x) => fail(at + " " + x)); }
@@ -162,9 +176,14 @@ let bad = 0; const fail = (m) => { bad++; console.log("✘ " + m); };
   if (on("mobil")) {
   /* aloldalak három szélességben, világos és sötét módban */
   const PG = await p.evaluate(() => ["home", "info", "muhely", "play", "ws", "cases", "exams", "projects", "sheet", "quiz", "daily", "cheat", "gloss", "awards", "review", "map"].filter((f) => typeof window[f] === "function"));
-  for (const w of [360, 820, 1280]) { await p.setViewportSize({ width: w, height: 800 }); for (const f of PG) { at = f + " " + w; await p.evaluate((f) => window[f](), f); await p.waitForTimeout(80); (await p.evaluate(RAW)).forEach((x) => fail(at + ": nyers jelölés: " + x)); const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": túllóg " + ov); } }
+  for (const w of [360, 820, 1280]) { await p.setViewportSize({ width: w, height: 800 }); for (const f of PG) { at = f + " " + w; await p.evaluate((f) => window[f](), f); await p.waitForTimeout(80); await emo(); (await p.evaluate(RAW)).forEach((x) => fail(at + ": nyers jelölés: " + x)); const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": túllóg " + ov); } }
   await p.setViewportSize({ width: 360, height: 800 });
   for (const y of [1, 2]) for (let i = 0; i < N[y - 1]; i++) { at = "mobil " + y + "-" + (i + 1); await p.evaluate(([y, i]) => openL(y, i), [y, i]); const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 0) fail(at + ": túllóg " + ov); }
+  await p.setViewportSize({ width: 1280, height: 900 });
+  for (const t of await p.evaluate(() => INFO_TABS.map((x) => x[0]))) { at = "info " + t; await p.evaluate((t) => info(t), t); await emo(); }
+  for (const x of await p.evaluate(() => PROJECTS.map((x) => x.id))) { at = "projekt " + x; await p.evaluate((x) => project(x), x); await emo(); }
+  for (const i of [0, 1]) { at = "érettségi " + i; await p.evaluate((g) => { window.confirm = () => true; const k = EX.findIndex((e) => e.g === g); exSetup(k); exRun(k); }, "ke"[i]); await emo(); await p.evaluate(() => exSubmit()); await p.waitForTimeout(100); await emo(); }
+  at = "emoji a menüben és az üzenetekben"; await p.evaluate(() => { [...document.querySelectorAll("header button")].pop().click(); toast("🎓 ✅ próba"); celebrate({ i: "🆙", t: "próba" }); }); await p.waitForTimeout(100); await emo();
   console.log("aloldalak: " + PG.join(", "));
   }
   console.log(n + " feladat átnézve, " + bad + " hiba"); await b.close(); srv.close(); process.exit(bad ? 1 : 0);

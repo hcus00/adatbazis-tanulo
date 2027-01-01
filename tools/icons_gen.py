@@ -34,6 +34,7 @@ EMO = {
     '⚔': 'swords', '🛡': 'shield', '🐉': 'castle', '📽': 'presentation', '🔊': 'volume-2', '🔇': 'volume-x', '🤖': 'bot',
     '🏁': 'flag', '🎨': 'palette', '🖌': 'brush', '🦄': 'brain-circuit', '⛳': 'flag-triangle-right', '⛶': 'maximize', '🔒': 'lock', '🃏': 'square-stack', '🛍': 'shopping-bag', '🎩': 'hat-glasses', '🕶': 'glasses', '🙂': 'smile', '☀': 'sun', '🐍': 'worm', '🔄': 'refresh-cw',
     # adatbázis
+    '🗑': 'trash-2', '➕': 'plus', '☑': 'square-check', '☐': 'square', '❗': 'circle-alert',
     '🗄': 'database', '🗃': 'table-2', '🏠': 'house', '🐾': 'paw-print', '🎬': 'clapperboard', '🏨': 'hotel', '🎛': 'sliders-horizontal', '🧮': 'calculator', '🦭': 'fish',
 }
 
@@ -44,7 +45,7 @@ COLOR = {
             'save clipboard-copy scroll-text calendar-check calendar-days users bird moon-star moon',
     'green': 'paw-print house worm check circle-check badge-check sprout tree-pine play list-checks repeat activity footprints turtle chart-line',
     'amber': 'smile lightbulb star sparkle sparkles trophy medal award crown zap key-round sun-moon sun flag-triangle-right',
-    'red': 'clapperboard bug bug-off circle-x target crosshair lock-keyhole swords flag',
+    'red': 'trash-2 circle-alert clapperboard bug bug-off circle-x target crosshair lock-keyhole swords flag',
     'orange': 'flame triangle-alert rocket volcano timer shopping-cart stairs-arrow-up-right',
     'purple': 'hat-glasses glasses square-stack graduation-cap brain gem notebook-pen wand-sparkles puzzle scan-eye flask-conical orbit tornado dice-5 shuffle '
               'chess-pawn landmark brain-circuit castle palette',
