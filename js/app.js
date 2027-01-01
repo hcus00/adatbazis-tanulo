@@ -96,6 +96,7 @@ function setV(html, cls) {
   /* sub: aloldal (a tartalom a Vissza gombbal kezdődik), asztali gépen a gomb a tartalom mellé, balra kerül */
   v.className = (cls || "") + (/^<div class="pgb noprint">/.test(html) ? " sub" : ""); v.innerHTML = html;
   document.body.classList.remove("typing");
+  if (window.dbWinX) dbWinX();   /* a táblák felugró ablaka az előző oldalhoz tartozott */
   /* a kvíz teljes képernyős nézetéből más oldalra lépve kilépünk a teljes képernyőből */
   if (document.fullscreenElement === v && cls !== "qzm") document.exitFullscreen().catch(function () {});
   /* az előző oldal lebegő „+XP” feliratai ne maradjanak az új oldalon */

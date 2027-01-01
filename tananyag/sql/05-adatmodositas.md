@@ -1,8 +1,8 @@
 # Rekordok felvétele, módosítása, törlése
 ## INSERT: új rekord
 ```sql menhely
-INSERT INTO gondozo (nev, kezdes, mentorid)
-VALUES ('Vörös Panna', '2026-02-01', 3);
+INSERT INTO gondozo (nev, kezdes)
+VALUES ('Vörös Panna', '2026-02-01');
 SELECT * FROM gondozo;
 ```
 - A mezők és az értékek **sorrendje** egyezzen meg.
@@ -109,13 +109,13 @@ WHERE datum = '2026-03-15';
 hely: A feltétel második része minden rekordra igaz.
 ~ Futtasd előbb `SELECT * FROM vetites WHERE …` alakban!
 %% sql menhely fo
-**Rácz Tamás** elhagyta a menhelyet. A gondozottjait vegye át **Orsós Dávid** (6-os azonosító), majd töröld Tamást a gondozók közül! Tamás azonosítója 8.
+**Ács Lili** elhagyta a menhelyet. A gondozottjait vegye át **Orsós Dávid** (6-os azonosító), majd töröld Lilit a gondozók közül! Lili azonosítója 7.
 ```sql
 UPDATE allat
 SET gondozoid = 6
-WHERE gondozoid = 8;
+WHERE gondozoid = 7;
 DELETE FROM gondozo
-WHERE id = 8;
+WHERE id = 7;
 ```
-~ Két utasítás kell. Amíg állat tartozik Tamáshoz, nem törölheted.
+~ Két utasítás kell. Amíg állat tartozik Lilihez, nem törölheted.
 ~ Előbb `UPDATE allat`, utána `DELETE FROM gondozo`.

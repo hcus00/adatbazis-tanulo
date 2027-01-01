@@ -27,7 +27,6 @@ MariaDB || Ingyenes, nyílt forráskódú adatbázis-kiszolgáló, a XAMPP rész
 mező || A tábla egy oszlopa, a rekordok egy tulajdonsága. || access/fogalmak
 mintaillesztés || Szöveg keresése részlet alapján a `Like` művelettel. || access/szoveg
 NULL || Hiányzó, ismeretlen adat. Nem nulla és nem üres szöveg. || access/hianyzo-adat
-önkapcsolat || A tábla idegen kulcsa saját magára mutat, például egy gondozó mentora is gondozó. || access/egyedi-kapcsolatok
 összetett kulcs || Több mezőből álló elsődleges kulcs, a mezők együttes értéke egyedi. || sql/fogalmak
 phpMyAdmin || Böngészőben futó felület a MariaDB kezeléséhez. || sql/adatbazis-a-gepen
 redundancia || Felesleges adatismétlődés, amely ellentmondásokhoz vezethet. || sql/fogalmak

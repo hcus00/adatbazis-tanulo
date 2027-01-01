@@ -30,21 +30,29 @@ var QBE = (function () {
 
   /* ---------- kifejezések olvasása ---------- */
   /* a magyar Accessben a tizedesjel vessző, a felsorolás jele pontosvessző */
-  function pre(s) {
-    return s.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'|\[[^\]]*\]|#[^#]*#|(\d),(\d)/g, function (m, a, b) { return a !== undefined ? a + "." + b : m[0] === "#" ? usDate(m) : m; });
+  function pre(s, sql, at) {
+    return s.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'|\[[^\]]*\]|#[^#]*#|(\d),(\d)/g, function (m, a, b) { return a !== undefined ? a + "." + b : m[0] === "#" ? (sql && (HUD.test(usDate(m).slice(1, -1)) || /^#\d{4}-\d\d?-\d\d?\b[^#]*#$/.test(usDate(m))) ? usDate(m) : "#" + date(m, at).v + "#") : m; });
+  }
+  /* A tervezőrács a gép területi beállítása szerint olvassa a dátumot: magyar gépen „2027. 01. 01.”, az első két pont után szóközzel. Az SQL-nézet (és a segédlekérdezés) nem magyar alakú: #2027-01-01# vagy #1/1/2027#. */
+  var HUD = /^\d{4}\. \d\d\. \d\d\.( \d{1,2}:\d\d(:\d\d)?)?$/, HUT = /^\d{1,2}:\d\d(:\d\d)?$/;
+  function date(s, at) {
+    var v = s.trim().replace(/^#\s*|\s*#$/g, "").trim(), g = /^(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?!\d)/.exec(v), ok = g && g[1] + ". " + g[2].padStart(2, "0") + ". " + g[3].padStart(2, "0") + ".", d;
+    if (HUT.test(v) && (d = SQL.normTime(v))) return { v: d, t: "time", d: "#" + d.replace(/^0(\d)/, "$1") + "#" };
+    if (HUD.test(v)) { d = SQL.normDT(v); if (d) return { v: /00:00:00$/.test(d) && !/:/.test(v) ? d.slice(0, 10) : d, t: /:/.test(v) ? "datetime" : "date", d: "#" + v + "#" }; err("Érvénytelen dátum", "Ilyen nap nincs a naptárban: <code>" + esc1(v) + "</code>.", at); }
+    err("Érvénytelen dátum", "Ez így nem jó: <code>" + esc1(s.trim()) + "</code>. Az Access a dátumot a <b>gép területi beállítása</b> szerint várja. Magyar gépen ez az alak: <code>#" + (ok && SQL.normDT(ok) ? ok : "2026. 05. 01.") + "#</code>, tehát az első két pont után <b>szóköz</b> áll, a hónap és a nap kétjegyű, és a végén is van pont. Az időpont alakja: <code>#18:30#</code>.", at);
   }
   /* #hónap/nap/év# (az SQL-nézet alakja); ha az első szám 12-nél nagyobb, akkor az a nap */
   function usDate(s) {
     return s.replace(/^#\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\b/, function (_, a, b, y) { var d = +a > 12; return "#" + y + "-" + (d ? b : a).padStart(2, "0") + "-" + (d ? a : b).padStart(2, "0"); });
   }
-  function select(t) { var P = new SQL.Parser(pre(t), true), q = P.select(); if (P.t().k !== "eof") P.bad(); return q; }
+  function select(t) { var P = new SQL.Parser(pre(t, true), true), q = P.select(); if (P.t().k !== "eof") P.bad(); return q; }
   function expr(s, at) {
     try {
-      var P = new SQL.Parser(pre(s), true), e = P.expr();
+      var P = new SQL.Parser(pre(s, /\(\s*select\b/i.test(s), at), true), e = P.expr();
       if (P.t().k !== "eof") P.bad();
       return e;
     } catch (x) {
-      if (!(x instanceof SQL.SqlError)) throw x;
+      if (!(x instanceof SQL.SqlError) || x.col != null || x.message === "Érvénytelen dátum") throw x;
       err("Szintaktikai hiba a kifejezésben", "Ezt a kifejezést nem tudom értelmezni: <code>" + esc1(s) + "</code>. " + accHint(s, x.hu), at);
     }
   }
@@ -145,28 +153,22 @@ var QBE = (function () {
     }
     /* érték a relációs jel után: szám, "szöveg", #dátum#, [mező], kifejezés vagy idézőjel nélküli szöveg */
     function operand(t, ty) {
-      t = usDate(t.trim());
+      t = t.trim();
       var m, q;
       if ((m = /^"((?:[^"]|"")*)"$/.exec(t)) || (m = /^'((?:[^']|'')*)'$/.exec(t))) {
         q = m[1].replace(/""/g, '"');
         if (/^(int|dec|bool)$/.test(ty) && !/[*?]/.test(q)) err("Adattípus-eltérés a feltételkifejezésben", "Ez a mező " + (ty === "bool" ? "Igen/Nem" : "szám") + " típusú, a feltételt ezért idézőjel nélkül kell megadni.", at);
-        if (/^(date|time|datetime)$/.test(ty) && !/[*?]/.test(q)) err("Adattípus-eltérés a feltételkifejezésben", "Ez a mező dátum/idő típusú. A dátumot nem idézőjel, hanem <code>#</code> jel zárja közre: <code>#2026.05.01.#</code>.", at);
+        if (/^(date|time|datetime)$/.test(ty) && !/[*?]/.test(q)) err("Adattípus-eltérés a feltételkifejezésben", "Ez a mező dátum/idő típusú. A dátumot nem idézőjel, hanem <code>#</code> jel zárja közre: <code>#2026. 05. 01.#</code>.", at);
         return { e: lit(q, "str"), d: '"' + m[1] + '"' };
       }
       if (/^["']/.test(t) && (t.match(/"/g) || []).length % 2) err("Érvénytelen karakterlánc", "A szöveget elkezdted, de nem zártad le idézőjellel.", at);
       if (/^\(\s*select\b/i.test(t) && closes(t)) return { e: { k: "sub", sel: sub(t.slice(1, -1)) }, d: t };
       if (/\(\s*select\b/i.test(t)) return { e: expr(t, at), d: t };   /* kifejezés, amelyben segédlekérdezés is van */
       if (/^-?\d+([.,]\d+)?$/.test(t) && ty !== "str" && !/^(date|time|datetime)$/.test(ty)) { var v = +t.replace(",", "."); return { e: { k: "lit", v: v, t: v % 1 ? "dec" : "int", sc: 0 }, d: String(v).replace(".", ",") }; }
-      if (/^#[^#]*#$/.test(t) || !/^str$/.test(ty) && (/^\d{4}[-. ]+\d{1,2}[-. ]+\d{1,2}\.?$/.test(t) || /^\d{1,2}:\d\d(:\d\d)?$/.test(t))) {
-        var s1 = t.replace(/#/g, ""), dd = SQL.normDT(s1), tt = SQL.normTime(s1);
-        if (dd && !/00:00:00$/.test(dd)) return { e: lit(dd, "datetime"), d: "#" + s1.trim() + "#" };
-        if (dd) return { e: lit(dd.slice(0, 10), "date"), d: "#" + dd.slice(0, 10).replace(/^(\d+)-(\d+)-(\d+)$/, "$1. $2. $3.") + "#" };
-        if (tt) return { e: lit(tt, "time"), d: "#" + tt.replace(/^0(\d)/, "$1") + "#" };
-        err("Érvénytelen dátum", "Ez nem létező vagy hibásan írt dátum: <code>" + esc1(t) + "</code>. Az év, hónap, nap sorrend a jó: <code>#2026.05.01.#</code>.", at);
-      }
+      if (/^#[^#]*#$/.test(t) || !/^str$/.test(ty) && (/^\d{4}[-. \/]+\d{1,2}[-. \/]+\d{1,2}\.?( +\d{1,2}:\d\d(:\d\d)?)?$/.test(t) || HUT.test(t))) { var dd = date(t, at); return { e: lit(dd.v, dd.t), d: dd.d }; }
       if (/^(igaz|true|yes|igen|hamis|false|no|nem)$/i.test(t) && ty !== "str") { var b = /^(igaz|true|yes|igen)$/i.test(t); return { e: lit(b ? 1 : 0, "bool"), d: b ? "Igaz" : "Hamis" }; }
       if (/^[\p{L}_][\p{L}\d_]*\s*\(/u.test(t) || /\[/.test(t) || ty !== "str" && /^[\d\s.,+\-*\/()]+$/.test(t)) return { e: expr(t, at), d: t };
-      if (/^(date|time|datetime)$/.test(ty) && !/[*?]/.test(t)) err("Érvénytelen dátum", "A(z) <code>" + esc1(t) + "</code> nem dátum vagy időpont. Így add meg: <code>#2026.05.01.#</code>, illetve <code>#18:30#</code>.", at);
+      if (/^(date|time|datetime)$/.test(ty) && !/[*?]/.test(t)) err("Érvénytelen dátum", "A(z) <code>" + esc1(t) + "</code> nem dátum vagy időpont. Így add meg: <code>#2026. 05. 01.#</code>, illetve <code>#18:30#</code>.", at);
       if (/^(int|dec|bool)$/.test(ty) && !/[*?]/.test(t)) err("Adattípus-eltérés a feltételkifejezésben", "Ez a mező " + (ty === "bool" ? "Igen/Nem típusú, a feltétel <code>Igaz</code> vagy <code>Hamis</code> lehet." : "szám típusú, ezért a(z) <code>" + esc1(t) + "</code> szöveggel nem hasonlítható össze. Ha egy másik mezőre gondolsz, tedd szögletes zárójelbe: <code>[" + esc1(t) + "]</code>."), at);
       return { e: lit(t, "str"), d: '"' + t.replace(/"/g, '""') + '"' };
     }

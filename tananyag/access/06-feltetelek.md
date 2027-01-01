@@ -41,7 +41,7 @@ mufaj | <>"regény"
 | Típus | A feltételben | Példa
 | szám | magában, tizedesvesszővel | `>4,5`
 | szöveg | idézőjelben | `"regény"`
-| dátum | kettős keresztek között | `#2026.03.08.#`
+| dátum | kettős keresztek között | `#2026. 03. 08.#`
 | Igen/Nem | idézőjel nélkül | `Igaz`, `Hamis`
 A szöveg köré az Access magától kiteszi az idézőjelet, a dátum köré a `#` jelet. Az érvényes feltételt azért te is tudd ellenőrizni!
 @hiba Típuskeveredés a feltételkifejezésben || Szám típusú mezőhöz szöveget írtál feltételnek, vagy fordítva. || Nézd meg a mező típusát. Mértékegységet ne írj: `>100 perc` helyett `>100`.

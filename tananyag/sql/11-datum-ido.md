@@ -39,6 +39,13 @@ FROM diak
 ORDER BY kor, nev;
 ```
 @hiba A `visszahozta - kivitel` furcsa számot ad || A MariaDB kivonásnál a dátumot számmá alakítja: `20260301 - 20260228` = 73. || Napok különbségéhez mindig `DATEDIFF`.
+## Mi volt érvényes egy adott napon?
+A `BETWEEN` két oldalán mező is állhat. Melyik könyvek voltak kint 2026. január 15-én (és azóta már vissza is hozták őket)?
+```sql konyvtar
+SELECT konyvid, kivitel, visszahozta
+FROM kolcsonzes
+WHERE '2026-01-15' BETWEEN kivitel AND visszahozta;
+```
 ## Időtartamok
 `TIMEDIFF(később, korábban)` időt ad vissza, például `00:33:41`. Percekben: `TIMESTAMPDIFF(MINUTE, …)` teljes dátum-idő értékekre, vagy `TIME_TO_SEC(TIMEDIFF(cel, rajt)) / 60`.
 ```sql futas

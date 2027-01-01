@@ -32,10 +32,11 @@ WHERE id IN (
 ```
 A `NOT IN` a „soha”, „egyszer sem” kérdések eszköze: kik **nem** vittek ki sci-fit?
 @kulcs Ha a `NOT IN` listájában `NULL` is van, az eredmény **mindig üres**. Szűrd ki: `WHERE mezo IS NOT NULL`.
+Melyik gondozóhoz nem tartozik állat? Van olyan állat, amelynek még nincs gondozója, ezért a szűrés nélkülözhetetlen:
 ```sql menhely
 SELECT nev
 FROM gondozo
-WHERE id NOT IN (SELECT mentorid FROM gondozo WHERE mentorid IS NOT NULL);
+WHERE id NOT IN (SELECT gondozoid FROM allat WHERE gondozoid IS NOT NULL);
 ```
 ## Segédlekérdezés a FROM után
 Az eredménytáblát tovább lehet kérdezni. Itt **kötelező** az álnév. Átlagosan hány könyvet vitt ki egy (kölcsönző) diák?

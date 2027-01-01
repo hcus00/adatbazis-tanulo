@@ -34,7 +34,7 @@ function exams(tab) {
     [["k", "Középszint"], ["e", "Emelt szint"]].map(function (t) { return '<button class="' + (t[0] === EXTAB ? "on" : "") + '" aria-pressed="' + (t[0] === EXTAB) + '" onclick="exams(\'' + t[0] + '\')">' + t[1] + "</button>"; }).join("") + "</div>" +
     '<div class="tx">' + (m ?
       "<p>Az emelt szintű digitális kultúra gyakorlati vizsgája 240 perces, három feladatból áll, összesen 120 pontért. Az <b>adatbázis-kezelés a 2. feladat: 35 pontot ér</b>, és 70 perc az ajánlott ideje. A feladatsorok az eddigi vizsgák felépítését követik:</p><ul><li><b>1. feladat:</b> lefuttatod a kapott <code>.sql</code> fájlt, amely létrehozza az adatbázist, a táblákat és az adatokat. Ezért nem jár pont, és itt már kész van.</li><li><b>A 2. feladattól:</b> lekérdezések <b>SQL-nyelven</b>, mindegyik a zárójelben megadott néven. A vizsgán csak a mentett <code>.sql</code> fájlok tartalmát értékelik, a futás eredményét nem.</li><li><b>Pontosan a kért mezők</b> jelenjenek meg, se több, se kevesebb!</li>" :
-      "<p>A középszintű gyakorlati vizsga 180 perces, 100 pontos. Az <b>adatbázis-kezelés 15 pontot ér</b>, és 30 perc az ajánlott ideje. A feladatsorok az eddigi vizsgák felépítését követik:</p><ul><li><b>1. feladat:</b> létrehozod az adatbázist, és importálod a szövegfájlokat a megfelelő típusokkal és kulcsokkal.</li><li><b>A 2. feladattól:</b> lekérdezések a tervezőrácson, mindegyik a zárójelben megadott néven.</li><li><b>Pontosan a kért mezők</b> jelenjenek meg, se több, se kevesebb!</li><li>Ha segédlekérdezés kell, a <b>💾 Mentés segédlekérdezésként</b> gombbal elmentheted, majd forrásként hozzáadhatod.</li>") +
+      "<p>A középszintű gyakorlati vizsga 180 perces, 100 pontos. Az <b>adatbázis-kezelés 15 pontot ér</b>, és 30 perc az ajánlott ideje. A feladatsorok az eddigi vizsgák felépítését követik:</p><ul><li><b>1. feladat:</b> létrehozod az adatbázist, és importálod a szövegfájlokat a megfelelő típusokkal és kulcsokkal, majd beállítod a táblák közötti kapcsolatokat (ezt elég egyszer, az elején).</li><li><b>A 2. feladattól:</b> lekérdezések a tervezőrácson, mindegyik a zárójelben megadott néven.</li><li><b>Pontosan a kért mezők</b> jelenjenek meg, se több, se kevesebb!</li><li>Ha segédlekérdezés kell, a <b>💾 Mentés segédlekérdezésként</b> gombbal elmentheted, majd forrásként hozzáadhatod.</li>") +
     "<li>Beadáskor <b>más adatokkal</b> is lefuttatjuk a lekérdezéseidet, ezért ne írj bele kézzel kiolvasott eredményt.</li><li>" + "A pontozás <b>tételes</b>: a hibás lekérdezés jó részletei is pontot érnek, ezért félkész megoldást is érdemes beadni." + "</li><li>Az idő lejártakor a megoldás automatikusan beadásra kerül.</li></ul><p class=\"mut\"><small>A feladatok saját készítésűek, nem hivatalos érettségi feladatok. " + "A pontozás a 2022 és 2026 közötti hivatalos javítási-értékelési útmutatók tételeit követi, de gép végzi, ezért egy tanár néha másként döntene." + "</small></p>" + exStat(EXTAB) + (m ? exRuleE() : exRule()) + "</div>" +
     EX.map(function (e, i) { return e.g === EXTAB ? exItem(e, i, ++n) : ""; }).join("") + "</div>", "nar");
 }
@@ -88,7 +88,7 @@ function exRuleE() {
 /* Hogyan pontoznak? A 15 középszintű javítási-értékelési útmutató (és a megjegyzéseik) tanulságai */
 function exRule() {
   return '<details class="exst"><summary>📝 Hogyan pontoznak?</summary><p>A 15 javítási-értékelési útmutató alapján. A javító <b>feladatpontokat</b> ad, tételenként egyet-egyet. Az összegük 15 és 25 között van, ezt váltják át lefelé kerekítve <b>15 vizsgapontra</b>. Itt is így számolunk.</p>' +
-    "<h3>Az importálás: 2 tétel</h3><ul><li><b>1 pont</b> az adatbázisért és a beolvasásért. Nem jár, ha rossz az adatbázis vagy bármelyik tábla neve, vagy hibásak az ékezetes betűk.</li><li><b>1 pont</b> a típusokért és a kulcsokért. Nem jár, ha egyetlen kulcs is hiányzik, vagy felesleges mezőt vettél fel. (Ha a feladat kéri, hogy adj hozzá azonosítót, az természetesen nem felesleges.)</li></ul>" +
+    "<h3>Az importálás: 2 tétel</h3><ul><li><b>1 pont</b> az adatbázisért és a beolvasásért. Nem jár, ha rossz az adatbázis vagy bármelyik tábla neve, vagy hibásak az ékezetes betűk.</li><li><b>1 pont</b> a típusokért, a kulcsokért és a kapcsolatokért. Nem jár, ha egyetlen kulcs is hiányzik, vagy felesleges mezőt vettél fel. (Ha a feladat kéri, hogy adj hozzá azonosítót, az természetesen nem felesleges.) A hivatalos útmutatókban a kapcsolatoknak nincs külön tételük: ott a lekérdezéseknél derül ki, hogy jók-e. Itt ezért ehhez a ponthoz számítjuk.</li></ul>" +
     "<h3>A kért mezők: 1 tétel</h3><ul><li>A legtöbb útmutatóban külön pont jár azért, ha <b>minden</b> elkészített lekérdezésben pontosan a kért mezők látszanak, és legalább három lekérdezés készült. Egy bent felejtett segédmező is elviszi: vedd ki a pipát a <b>Megjelenítés</b> sorból!</li></ul>" +
     "<h3>A lekérdezések: többnyire 2–5 tétel</h3><ul><li><b>Megjelenítés és kapcsolat:</b> a mezők látszanak, a táblák jól vannak összekötve.</li><li><b>Szűrés:</b> több feltételnél már egy jó feltétel is ér pontot, a teljes feltétel még egyet.</li><li><b>Csoportosítás</b>, <b>számítás</b> (darab, összeg, legkisebb érték), <b>csoportszűrés</b>, <b>rendezés</b>, <b>az első néhány rekord</b>, <b>ismétlődések kiszűrése</b>: külön tételek.</li><li><b>Segédlekérdezés:</b> külön pont, hogy jó értéket ad, és külön, hogy jól építetted be.</li></ul>" +
     "<h3>Amin gyakran elúszik a pont</h3><ul><li><b>Felesleges tábla</b> a lekérdezésben: ugyanaz a név többször is megjelenik.</li><li><b>Kimarad az egyenlőség:</b> a „legalább 500” feltétele <code>&gt;=500</code>, nem <code>&gt;500</code>.</li><li><b>Név alapján azonosítasz</b> valakit, pedig lehet két azonos nevű: használd az azonosítóját!</li><li><b>Az üres értékek</b> bekeverednek: növekvő rendezésnél az Access ezeket teszi előre, ezért a „legrégebbi” kereséséhez kell az <code>Is Not Null</code>.</li><li>Egy szövegrészlet keresésénél kimarad a <code>*</code> valamelyik oldalról, és a mező közepén lévő találat elvész.</li></ul>" +
@@ -110,18 +110,21 @@ function exSetup(i) {
 /* a középszintű 1. feladat: új adatbázis, majd a szövegfájlok importálása egyesével */
 function exImpText(e) {
   var T = Object.keys(DBS[e.db].t), one = T.length === 1;
-  return "Hozzon létre új adatbázist <code>" + e.db + "</code> néven, majd importálja " + (one ? "a mellékelt szövegfájlt" : "a mellékelt " + ["", "", "két", "három", "négy"][T.length] + " szövegfájlt") + " (" + T.map(function (t) { return "<code>" + t + ".txt</code>"; }).join(", ") + ") a " + (one ? "fájl" : "fájlok") + " nevével egyező táblá" + (one ? "ba" : "kba") + "! A " + (one ? "fájl tabulátorral tagolt" : "fájlok tabulátorral tagoltak") + ", UTF-8 kódolású" + (one ? "" : "ak") + ", az első sor" + (one ? "" : "uk") + " a mezőneveket tartalmazza. " + (e.ak ? "A <code>" + e.ak + "</code> táblához adjon hozzá <code>" + exKey(e) + "</code> néven egyedi azonosítót! " : "") + "Állítsa be a megfelelő típusokat és kulcsokat!";
+  return "Hozzon létre új adatbázist <code>" + e.db + "</code> néven, majd importálja " + (one ? "a mellékelt szövegfájlt" : "a mellékelt " + ["", "", "két", "három", "négy"][T.length] + " szövegfájlt") + " (" + T.map(function (t) { return "<code>" + t + ".txt</code>"; }).join(", ") + ") a " + (one ? "fájl" : "fájlok") + " nevével egyező táblá" + (one ? "ba" : "kba") + "! A " + (one ? "fájl tabulátorral tagolt" : "fájlok tabulátorral tagoltak") + ", UTF-8 kódolású" + (one ? "" : "ak") + ", az első sor" + (one ? "" : "uk") + " a mezőneveket tartalmazza. " + (e.ak ? "A <code>" + e.ak + "</code> táblához adjon hozzá <code>" + exKey(e) + "</code> néven egyedi azonosítót! " : "") + "Állítsa be a megfelelő típusokat és kulcsokat!" + (exRels(e) ? " Ezután hozza létre a táblák közötti kapcsolatokat!" : "");
 }
+/* hány kapcsolatot kell létrehozni (az egytáblás feladatsorban egyet sem) */
+function exRels(e) { var n = 0, T = DBS[e.db].t; Object.keys(T).forEach(function (t) { T[t].c.forEach(function (s) { if (dbCol(s).ref) n++; }); }); return n; }
 /* annak a kulcsmezőnek a neve, amelyet a szövegfájl nem tartalmaz */
 function exKey(e) { return DBS[e.db].t[e.ak].c.map(dbCol).filter(function (c) { return c.pk; })[0].n; }
 function exImport(e) {
   var T = Object.keys(DBS[e.db].t), H = T.map(function (t, k) { return '<div class="eximt"' + (k ? " hidden" : "") + ">" + imHtml({ ex: 1, q: { imp: imFromDb(e.db, t, t === e.ak) }, dk: "ex" + e.id + "-i" + k }) + "</div>"; }).join("");
   return '<div class="exp1" id="exp0"><p><b>1. ' + exImpText(e) + '</b></p><label class="rl" for="exdb">Üres adatbázis létrehozása: a fájl neve</label><input id="exdb" class="o" autocomplete="off" spellcheck="false" placeholder="Adatbázis1">' +
-    '<p class="rl">Külső adatok → Új adatforrás → Fájlból → Szövegfájl</p><div class="dbt" role="group" aria-label="Importálandó fájlok">' + T.map(function (t, k) { return '<button type="button" class="chip' + (k ? "" : " on") + '" aria-pressed="' + !k + '" onclick="exImTab(' + k + ')">📄 ' + t + ".txt</button>"; }).join("") + "</div>" + H +
+    '<p class="rl">Külső adatok → Új adatforrás → Fájlból → Szövegfájl</p><div class="dbt" role="group" aria-label="Importálandó fájlok és kapcsolatok">' + T.map(function (t) { return "📄 " + t + ".txt"; }).concat(exRels(e) ? ["🔗 Kapcsolatok"] : []).map(function (t, k) { return '<button type="button" class="chip' + (k ? "" : " on") + '" aria-pressed="' + !k + '" onclick="exImTab(' + k + ')">' + t + "</button>"; }).join("") + "</div>" + H +
+    (exRels(e) ? '<div class="eximt" id="exrel" hidden><p class="rl">Adatbáziseszközök → Kapcsolatok</p><p class="mut"><small>Húzd az elsődleges kulcsot a másik tábla hozzá tartozó mezőjére, vagy használd a 🔗 gombot! Elég egyszer beállítani: a táblák ezután minden lekérdezésben maguktól összekapcsolódnak. Ha egy kapcsolat kimarad, az illesztést lekérdezésenként neked kell létrehoznod.</small></p>' + qbHtml(null, { db: e.db, dk: "ex" + e.id + "-r", rel: 1 }) + "</div>" : "") +
     (T.length > 1 ? '<p class="mut"><small>A határolót, a kódlapot és a fejlécet elég az első fájlnál beállítani, a többi átveszi. A típusokat és a kulcsot minden fájlnál neked kell megadni.</small></p>' : "") + "</div>";
 }
 function exImTab(k) {
-  document.querySelectorAll(".eximt").forEach(function (x, i) { x.hidden = i !== k; });
+  document.querySelectorAll(".eximt").forEach(function (x, i) { x.hidden = i !== k; if (i === k && x.id === "exrel") qbDraw(x.querySelector(".qb").id); });
   document.querySelectorAll("#exp0 .dbt .chip").forEach(function (b, i) { b.classList.toggle("on", i === k); b.setAttribute("aria-pressed", i === k); });
 }
 /* a táblák leírása úgy, ahogy a feladatlapon áll (em: emelt szint, az idegen kulcsokkal) */
@@ -149,7 +152,7 @@ function exRun(i) {
     (em ? '<p class="mut"><small>Minden lekérdezés a kapott adatbázison fut. Ha egy szerkesztőben több utasítás van, az utolsó lekérdezés számít.</small></p>' : '<p class="mut"><small>A lekérdezések a hibátlanul importált adatbázison futnak, így az 1. feladat hibája nem viszi magával a többit.</small></p>') + '</section><section class="card exright" aria-label="Szerkesztő és értékelés"><div class="tabs extabs" role="group" aria-label="Részfeladatok">' +
     (of ? [{ n: "1. import" }] : []).concat(e.parts).map(function (q, j) { return '<button class="' + (j ? "" : "on") + '" aria-pressed="' + !j + '" onclick="exTab(' + j + ')">' + q.n + "</button>"; }).join("") + "</div>" + P +
     '<div id="exres" aria-live="polite"></div><button class="fbl" onclick="fbOpen(\'ex\')">💬 Visszajelzés erről a feladatról</button></section></div>');
-  examState = { i: i, end: min ? Date.now() + min * 60000 : 0, over: false, warned: false, ids: e.parts.map(function (_, j) { return $("exp" + (j + of)).querySelector(".rn").id; }), im: [].map.call(document.querySelectorAll(".eximt .im"), function (x) { return x.id; }) };
+  examState = { i: i, end: min ? Date.now() + min * 60000 : 0, over: false, warned: false, ids: e.parts.map(function (_, j) { return $("exp" + (j + of)).querySelector(".rn").id; }), im: [].map.call(document.querySelectorAll(".eximt .im"), function (x) { return x.id; }), rel: $("exrel") ? $("exrel").querySelector(".qb").id : null };
   examState.im.forEach(function (x) { editors[x].grp = examState.im; imDraw(x); });
   rnInit(); scrollTo(0, 0);
   clearInterval(exTick.h); exTick(); exTick.h = setInterval(exTick, 1000);
@@ -175,7 +178,7 @@ function exIn(j) { var E = editors[examState.ids[j]]; return E.qb ? E.g : sqVal(
 function exEmpty(j) { var x = exIn(j); return typeof x === "string" ? !x.trim() || x.trim() === (EX[examState.i].parts[j].st || "").trim() : !x.cols.some(function (c) { return c.f; }); }
 function exAsk() {
   var e = EX[examState.i], of = exOff(e), L = e.parts.map(function (_, j) { return j; }).filter(exEmpty).map(function (j) { return j + 2; });
-  if (of && !$("exdb").value.trim() && !examState.im.some(function (x) { return editors[x].R.u; })) L.unshift(1);
+  if (of && !$("exdb").value.trim() && !examState.im.some(function (x) { return editors[x].R.u; }) && !(examState.rel && editors[examState.rel].g.joins.length)) L.unshift(1);
   if (L.length && !confirm("Még üres: " + L.map(function (j) { return j + "."; }).join(", ") + " feladat. Így is beadod?")) return;
   exSubmit();
 }
@@ -193,18 +196,19 @@ function exLi(x, max, ttl, more) {
   var cls = x >= max ? "ok" : x ? "mid" : "no";
   return '<li class="' + cls + '"><b>' + (cls === "ok" ? "✔" : cls === "no" ? "✘" : "◐") + " " + ttl + ": " + x + "/" + max + " pont</b><br>" + more + "</li>";
 }
-/* az 1. feladat: 1 pont az adatbázisért és a hibátlan beolvasásért, 1 pont a típusokért és a kulcsokért */
+/* az 1. feladat: 1 pont az adatbázisért és a hibátlan beolvasásért, 1 pont a típusokért, a kulcsokért és a kapcsolatokért */
 function exImPts(e) {
   var nm = $("exdb").value.trim().replace(/\.accdb$/i, ""), I = [], T = [];
   if (nm.toLowerCase() !== e.db) I.push(nm ? "Az adatbázis neve <code>" + e.db + "</code> legyen, nem <code>" + esc(nm) + "</code>." : "Nem adtad meg az adatbázis nevét.");
   examState.im.forEach(function (id) { var E = editors[id], m = imEval(E), f = "<code>" + E.q.imp.f + "</code>: "; m.i.forEach(function (x) { I.push(f + x); }); if (m.i.length) T.push(f + "a hibás beolvasás miatt a típusok sem lehetnek jók."); else m.t.forEach(function (x) { T.push(f + x); }); });
+  if (examState.rel) { var rc = relCheck(editors[examState.rel], true); if (!rc.ok) T.push("Kapcsolatok: " + rc.msg); }
   return [I, T];
 }
 function exSubmit(auto) {
   var st = examState; if (!st) return;
   var e = EX[st.i], pts = 0, total = exTotal(e), em = e.g === "e", of = exOff(e), nq = 0, nx = 0, pre = "", post = "";
   var ul = function (L) { return "<ul>" + L.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>"; };
-  if (of) { var M = exImPts(e), a = M[0].length ? 0 : 1, b = M[1].length ? 0 : 1; pts = a + b; pre = exLi(a, 1, "1. feladat, adatbázis és importálás", a ? "Jó név, hibátlan beolvasás." : ul(M[0])) + exLi(b, 1, "1. feladat, típusok és kulcsok", b ? "Minden mező típusa és minden kulcs jó." : ul(M[1])); }
+  if (of) { var M = exImPts(e), a = M[0].length ? 0 : 1, b = M[1].length ? 0 : 1; pts = a + b; pre = exLi(a, 1, "1. feladat, adatbázis és importálás", a ? "Jó név, hibátlan beolvasás." : ul(M[0])) + exLi(b, 1, "1. feladat, típusok, kulcsok" + (st.rel ? " és kapcsolatok" : ""), b ? "Minden mező típusa és minden kulcs jó" + (st.rel ? ", a táblák is jól vannak összekapcsolva." : ".") : ul(M[1])); }
   var li = e.parts.map(function (q, j) {
     var mt = '<details><summary>Mintamegoldás</summary>' + (q.k === "racs" ? qbStatic(q.m, q.db, q.vw) : "<pre>" + highlight(q.m) + "</pre>") + "</details>", ttl = (j + 2) + ". feladat" + (q.n ? " (" + q.n + ")" : "");
     var g = exGrid(q, exIn(j), exEmpty(j)); pts += g.n; if (!exEmpty(j)) nq++; if (g.exact) nx++;

@@ -5,7 +5,8 @@ A **MariaDB** kiszolgálóprogram (szerver): a háttérben fut, és utasítások
 | **MariaDB** | az adatbázis-kiszolgáló; a vezérlőpulton a neve **MySQL**
 | **Apache** | webkiszolgáló, ez jeleníti meg a phpMyAdmint
 | **phpMyAdmin** | böngészőben futó kezelőfelület
-A MariaDB a MySQL-ből fejlődött ki, ezért a kettő nyelve szinte azonos.
+A XAMPP-ban tehát **MariaDB** fut. A MySQL-ből fejlődött ki, ezért a kettő nyelve szinte azonos, és a kezelőfelületeken a régi név maradt meg.
+@kulcs Ne zavarjon meg: a vezérlőpult **MySQL** modulja és a phpMyAdmin „MySQL” kezdetű üzenetei is a MariaDB-t jelentik. Az itt tanult utasítások a XAMPP MariaDB-jében futnak.
 ## Indítás
 1. Nyisd meg a **XAMPP Control Panel** programot.
 2. Indítsd el az **Apache** és a **MySQL** modult a **Start** gombbal. Zöld háttér: működik.

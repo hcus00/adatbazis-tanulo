@@ -1,4 +1,4 @@
--- Állatmenhely: Egy menhely lakói, a gondozók (mindenkinek lehet mentora egy másik gondozó) és az örökbefogadások 2024 eleje óta.
+-- Állatmenhely: Egy menhely lakói, a gondozók és az örökbefogadások 2024 eleje óta.
 -- Importálás: phpMyAdmin > Importálás > fájl kiválasztása > Indítás. A szkript az adatbázist is létrehozza.
 
 CREATE DATABASE IF NOT EXISTS menhely
@@ -9,9 +9,7 @@ CREATE TABLE gondozo (
   id INT NOT NULL AUTO_INCREMENT,
   nev VARCHAR(50),
   kezdes DATE,
-  mentorid INT,
-  PRIMARY KEY (id),
-  FOREIGN KEY (mentorid) REFERENCES gondozo(id)
+  PRIMARY KEY (id)
 );
 
 CREATE TABLE allat (
@@ -38,15 +36,15 @@ CREATE TABLE orokbefogadas (
   FOREIGN KEY (allatid) REFERENCES allat(id)
 );
 
-INSERT INTO gondozo (id, nev, kezdes, mentorid) VALUES
-  (1, 'Fehér Ágnes', '2015-03-01', NULL),
-  (2, 'Katona Péter', '2017-06-15', 1),
-  (3, 'Sipos Réka', '2019-09-01', 1),
-  (4, 'Gulyás Márk', '2021-02-10', 2),
-  (5, 'Balázs Nóra', '2022-05-02', 2),
-  (6, 'Orsós Dávid', '2023-10-01', 3),
-  (7, 'Ács Lili', '2025-01-15', 5),
-  (8, 'Rácz Tamás', '2025-11-03', NULL);
+INSERT INTO gondozo (id, nev, kezdes) VALUES
+  (1, 'Fehér Ágnes', '2015-03-01'),
+  (2, 'Katona Péter', '2017-06-15'),
+  (3, 'Sipos Réka', '2019-09-01'),
+  (4, 'Gulyás Márk', '2021-02-10'),
+  (5, 'Balázs Nóra', '2022-05-02'),
+  (6, 'Orsós Dávid', '2023-10-01'),
+  (7, 'Ács Lili', '2025-01-15'),
+  (8, 'Rácz Tamás', '2025-11-03');
 
 INSERT INTO allat (id, nev, faj, nem, szuletett, erkezett, tomeg, oltott, gondozoid) VALUES
   (1, 'Mirci', 'macska', 'hím', '2018-09-13', '2024-01-08', 4.3, 1, 6),

@@ -16,7 +16,7 @@ Mely címekre vittek pizzát az **Iskola utcába** **2026. április 13. után**?
 ```racs
 T rendeles
 cim | Like "Iskola utca*"
-datum | >#2026.04.13.#
+datum | >#2026. 04. 13.#
 ```
 %% racs pizzeria 4szamlak
 Készítsen listát, amely megadja a **2026. április 18-i** rendelések címét, a pizza nevét, a darabszámot és a `Fizetendő` összeget, a legnagyobb összeggel kezdve!
@@ -26,7 +26,7 @@ cim
 nev
 db
 Fizetendő: [ar]*[db] @desc
-datum @hid | #2026.04.18.#
+datum @hid | #2026. 04. 18.#
 ```
 nevek: Fizetendő
 %% racs pizzeria 5futarok

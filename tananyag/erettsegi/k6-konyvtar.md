@@ -26,7 +26,7 @@ Mely könyveket vitték ki **2025. december 1. és 24. között**? A cím és a 
 T konyv, kolcsonzes
 cim
 szerzo
-kivitel @hid | Between #2025.12.01.# And #2025.12.24.#
+kivitel @hid | Between #2025. 12. 01.# And #2025. 12. 24.#
 EGYEDI
 ```
 %% racs konyvtar 5ottelepules

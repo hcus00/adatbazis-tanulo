@@ -35,7 +35,7 @@ T termek
 nev
 id @hid | Not In (SELECT termekid FROM tetel INNER JOIN rendeles ON tetel.rendelesid = rendeles.id WHERE datum >= #2026-05-01#)
 ```
-Az Access SQL-nézetében a dátum nem magyar alakú: írd így, `#2026-05-01#`, vagy hónap/nap/év sorrendben, `#5/1/2026#`.
+@kulcs Az SQL-kódban a dátum **nem** a gép beállítását követi: itt `#2026-05-01#` vagy hónap/nap/év sorrendben `#5/1/2026#` kell. A rács celláiban marad a `#2026. 05. 01.#` alak.
 @kulcs „Nem … soha/májusban/ott”: előbb azokat keresd meg, akik igen, aztán vedd a többit.
 ## Összefoglalás
 - Bontsd a kérdést részkérdésekre.

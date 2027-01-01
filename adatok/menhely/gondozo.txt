@@ -1,9 +1,9 @@
-id	nev	kezdes	mentorid
-1	Fehér Ágnes	2015-03-01	
-2	Katona Péter	2017-06-15	1
-3	Sipos Réka	2019-09-01	1
-4	Gulyás Márk	2021-02-10	2
-5	Balázs Nóra	2022-05-02	2
-6	Orsós Dávid	2023-10-01	3
-7	Ács Lili	2025-01-15	5
-8	Rácz Tamás	2025-11-03	
+id	nev	kezdes
+1	Fehér Ágnes	2015. 03. 01.
+2	Katona Péter	2017. 06. 15.
+3	Sipos Réka	2019. 09. 01.
+4	Gulyás Márk	2021. 02. 10.
+5	Balázs Nóra	2022. 05. 02.
+6	Orsós Dávid	2023. 10. 01.
+7	Ács Lili	2025. 01. 15.
+8	Rácz Tamás	2025. 11. 03.

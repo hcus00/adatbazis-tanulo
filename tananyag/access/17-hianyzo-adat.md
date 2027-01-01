@@ -24,11 +24,11 @@ Adomány: Nz([adomany];0)
 ## A Null csendben kimarad
 - A `Count`, `Sum`, `Avg`, `Min`, `Max` **kihagyja** az üres értékeket.
 - A `<>5` feltételnek a Null **nem** felel meg: nem tudjuk, hogy különbözik-e.
-Kik azok a gondozók, akiknek nem az 1-es a mentora? Ha azok is kellenek, akiknek nincs mentoruk:
+Melyik állatoknak nem az 1-es gondozó a gondozója? Ha azok is kellenek, amelyeknek még nincs gondozójuk:
 ```racs menhely
-T! gondozo
+T allat
 nev
-mentorid | <>1 Or Is Null
+gondozoid | <>1 Or Is Null
 ```
 @kulcs Tagadó feltételnél mindig gondold végig: mi legyen az üresekkel?
 Az átlagnál ez nagy különbség: három adomány, 1000, 2000 és egy ismeretlen, átlaga 1500, nem 1000.
@@ -130,9 +130,9 @@ T diak, kolcsonzes, konyv
 nev
 osztaly
 cim
-Napok: #2026.05.31.#-[kivitel] @desc | >60
+Napok: #2026. 05. 31.#-[kivitel] @desc | >60
 visszahozta @hid | Is Null
 ```
 nevek: Napok
 ~ Két feltétel van: a `visszahozta` üres, és a napok száma 60-nál több.
-~ `Napok: #2026.05.31.#-[kivitel]`
+~ `Napok: #2026. 05. 31.#-[kivitel]`

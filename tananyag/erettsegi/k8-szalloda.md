@@ -17,7 +17,7 @@ Listázza ki a **2026 májusában** érkező, **reggelit is kérő** vendégek n
 ```racs
 T vendeg, foglalas
 nev
-erkezes @asc | Between #2026.05.01.# And #2026.05.31.#
+erkezes @asc | Between #2026. 05. 01.# And #2026. 05. 31.#
 reggeli @hid | Igaz
 ```
 %% racs szalloda 4tipusok

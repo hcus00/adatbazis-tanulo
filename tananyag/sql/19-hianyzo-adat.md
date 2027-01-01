@@ -69,11 +69,11 @@ FROM suti
 WHERE tomeg IS NULL OR tomeg < 90;
 ```
 %% teszt
-Hogyan keresed meg azokat, akiknek a mentora **nem** a 2-es, és azokat is, akiknek nincs mentoruk?
-- `WHERE mentorid <> 2`
-+ `WHERE mentorid <> 2 OR mentorid IS NULL`
-- `WHERE NOT mentorid = 2 AND mentorid IS NULL`
-- `WHERE mentorid <> 2 AND NULL`
+Hogyan keresed meg azokat az állatokat, amelyeknek **nem** a 2-es a gondozója, és azokat is, amelyeknek nincs gondozójuk?
+- `WHERE gondozoid <> 2`
++ `WHERE gondozoid <> 2 OR gondozoid IS NULL`
+- `WHERE NOT gondozoid = 2 AND gondozoid IS NULL`
+- `WHERE gondozoid <> 2 AND NULL`
 = A `NULL <> 2` eredménye ismeretlen, ezért külön fel kell venni.
 %% beiros
 Mi lesz `CONCAT('Kedves ', NULL)` eredménye?
